@@ -67,8 +67,10 @@ public final class MapMaker {
                 MapItemSavedData data = MapItem.getSavedData(stack, level);
                 if (data == null) continue;
                 System.arraycopy(tiles[ty * tilesX + tx], 0, data.colors, 0, data.colors.length);
-                data.locked = true; // a normal map would repaint itself with the terrain around you
                 data.setDirty();
+                // A normal map would repaint itself with the terrain around you; this is the same call
+                // the cartography table uses, and it copies the colours into a locked map.
+                MapItem.lockMap(level, stack);
                 if (tilesX * tilesY > 1) {
                     stack.setHoverName(Component.literal("Custom Map (" + (tx + 1) + ", " + (ty + 1) + ")")
                             .withStyle(s -> s.withItalic(false)));
