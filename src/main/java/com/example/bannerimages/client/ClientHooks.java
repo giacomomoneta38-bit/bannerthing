@@ -1,9 +1,13 @@
 package com.example.bannerimages.client;
 
+import com.example.bannerimages.BannerData;
 import com.example.bannerimages.BannerImages;
 import com.example.bannerimages.net.ApplyEditPacket;
 import com.example.bannerimages.net.BannerNetwork;
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.decoration.Painting;
+import net.minecraft.world.level.Level;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
@@ -14,12 +18,22 @@ import java.io.IOException;
 public final class ClientHooks {
     private ClientHooks() {}
 
-    public static void openEditor(String sessionId, byte[] preview) {
+    public static void openEditor(String sessionId, byte[] preview, int targetW, int targetH) {
         try {
-            Minecraft.getInstance().setScreen(new BannerEditorScreen(sessionId, preview));
+            Minecraft.getInstance().setScreen(new BannerEditorScreen(sessionId, preview, targetW, targetH));
         } catch (IOException | RuntimeException e) {
-            BannerImages.LOGGER.error("Could not open banner editor", e);
+            BannerImages.LOGGER.error("Could not open image editor", e);
             BannerNetwork.CHANNEL.sendToServer(ApplyEditPacket.cancel(sessionId));
+        }
+    }
+
+    /** Remember which image a painting shows (the renderer reads it back from the entity). */
+    public static void setPaintingImage(int entityId, String imageId) {
+        Level level = Minecraft.getInstance().level;
+        if (level == null) return;
+        Entity entity = level.getEntity(entityId);
+        if (entity instanceof Painting) {
+            entity.getPersistentData().putString(BannerData.KEY, imageId);
         }
     }
 }

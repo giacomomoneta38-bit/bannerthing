@@ -13,7 +13,7 @@ public final class ServerEvents {
 
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {
-        BannerCommand.register(event.getDispatcher());
+        ImageCommands.register(event.getDispatcher());
     }
 
     @SubscribeEvent

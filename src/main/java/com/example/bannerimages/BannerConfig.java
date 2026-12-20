@@ -8,6 +8,7 @@ public final class BannerConfig {
 
     private static final ForgeConfigSpec.IntValue PERMISSION_LEVEL;
     private static final ForgeConfigSpec.IntValue MAX_DOWNLOAD_MB;
+    private static final ForgeConfigSpec.IntValue MAX_MAP_GRID;
     private static final ForgeConfigSpec.BooleanValue ALLOW_PRIVATE_ADDRESSES;
 
     static {
@@ -19,6 +20,9 @@ public final class BannerConfig {
         MAX_DOWNLOAD_MB = b
                 .comment("Largest file (in MB) the server will download for one /banner.")
                 .defineInRange("maxDownloadMb", 10, 1, 50);
+        MAX_MAP_GRID = b
+                .comment("Biggest grid /map may make, per side (4 = up to 4x4 = 16 maps at once).")
+                .defineInRange("maxMapGrid", 4, 1, 8);
         ALLOW_PRIVATE_ADDRESSES = b
                 .comment("Allow links that point at localhost / LAN addresses.",
                         "Leave false on a public server; it stops players probing your network.")
@@ -34,6 +38,10 @@ public final class BannerConfig {
 
     public static long maxDownloadBytes() {
         return MAX_DOWNLOAD_MB.get() * 1024L * 1024L;
+    }
+
+    public static int maxMapGrid() {
+        return MAX_MAP_GRID.get();
     }
 
     public static boolean allowPrivateAddresses() {

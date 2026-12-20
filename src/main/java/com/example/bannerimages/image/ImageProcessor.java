@@ -47,6 +47,11 @@ public final class ImageProcessor {
         }
     }
 
+    /** Size in pixels of the finished picture (banner 256x512, painting 128px per block, map 128px per map). */
+    public record Target(int w, int h) {
+        public static final Target BANNER = new Target(WIDTH, HEIGHT);
+    }
+
     private ImageProcessor() {}
 
     /**
@@ -72,14 +77,18 @@ public final class ImageProcessor {
         }
 
         public static Crop forMode(Mode mode, int sw, int sh) {
-            double fit = Math.min((double) WIDTH / sw, (double) HEIGHT / sh);
+            return forMode(mode, sw, sh, Target.BANNER);
+        }
+
+        public static Crop forMode(Mode mode, int sw, int sh, Target t) {
+            double fit = Math.min((double) t.w() / sw, (double) t.h() / sh);
             switch (mode) {
                 case FILL: {
-                    double z = Math.max((double) WIDTH / sw, (double) HEIGHT / sh) / fit;
+                    double z = Math.max((double) t.w() / sw, (double) t.h() / sh) / fit;
                     return new Crop(0.5, 0.5, z, z);
                 }
                 case STRETCH:
-                    return new Crop(0.5, 0.5, WIDTH / (sw * fit), HEIGHT / (sh * fit));
+                    return new Crop(0.5, 0.5, t.w() / (sw * fit), t.h() / (sh * fit));
                 case FIT:
                 default:
                     return new Crop(0.5, 0.5, 1, 1);
@@ -92,12 +101,49 @@ public final class ImageProcessor {
     }
 
     public static byte[] normalize(byte[] source, Mode mode) throws ImageException {
-        BufferedImage src = decode(source);
-        return normalizeImage(src, Crop.forMode(mode, src.getWidth(), src.getHeight()));
+        return normalize(source, mode, Target.BANNER);
     }
 
     public static byte[] normalize(byte[] source, Crop crop) throws ImageException {
-        return normalizeImage(decode(source), crop);
+        return normalize(source, crop, Target.BANNER);
+    }
+
+    public static byte[] normalize(byte[] source, Mode mode, Target target) throws ImageException {
+        BufferedImage src = decode(source);
+        return normalizeImage(src, Crop.forMode(mode, src.getWidth(), src.getHeight(), target), target);
+    }
+
+    public static byte[] normalize(byte[] source, Crop crop, Target target) throws ImageException {
+        return normalizeImage(decode(source), crop, target);
+    }
+
+    /** The finished picture as pixels (used for maps, which are quantised instead of saved as PNG). */
+    public static BufferedImage renderCanvas(byte[] source, Mode mode, Target target) throws ImageException {
+        BufferedImage src = decode(source);
+        return render(src, target.w(), target.h(), Crop.forMode(mode, src.getWidth(), src.getHeight(), target).clamped());
+    }
+
+    public static BufferedImage renderCanvas(byte[] source, Crop crop, Target target) throws ImageException {
+        return render(decode(source), target.w(), target.h(), crop.clamped());
+    }
+
+    /** {width, height} of the image, read without decoding all the pixels. */
+    public static int[] dimensions(byte[] source) throws ImageException {
+        try (ImageInputStream in = new MemoryCacheImageInputStream(new ByteArrayInputStream(source))) {
+            Iterator<ImageReader> readers = ImageIO.getImageReaders(in);
+            if (!readers.hasNext()) {
+                throw new ImageException("That link isn't an image I can read (PNG, JPEG, GIF and BMP work).");
+            }
+            ImageReader reader = readers.next();
+            try {
+                reader.setInput(in, true, true);
+                return new int[]{reader.getWidth(0), reader.getHeight(0)};
+            } finally {
+                reader.dispose();
+            }
+        } catch (IOException | RuntimeException e) {
+            throw new ImageException("Could not read that image.", e);
+        }
     }
 
     /** A smaller copy for the editor GUI: same shape as the original, small enough for one packet. */
@@ -116,14 +162,14 @@ public final class ImageProcessor {
         }
     }
 
-    private static byte[] normalizeImage(BufferedImage src, Crop crop) throws ImageException {
+    private static byte[] normalizeImage(BufferedImage src, Crop crop, Target target) throws ImageException {
         crop = crop.clamped();
-        int w = WIDTH;
-        int h = HEIGHT;
+        int w = target.w();
+        int h = target.h();
         byte[] png = encode(render(src, w, h, crop));
-        while (png.length > MAX_OUTPUT_BYTES && w > 64) {
-            w = (w * 3 / 4) & ~1;
-            h = w * 2;
+        while (png.length > MAX_OUTPUT_BYTES && w > 32 && h > 32) {
+            w = Math.max(16, w * 3 / 4);
+            h = Math.max(16, h * 3 / 4);
             png = encode(render(src, w, h, crop));
         }
         if (png.length > MAX_OUTPUT_BYTES) {

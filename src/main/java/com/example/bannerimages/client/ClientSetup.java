@@ -1,6 +1,7 @@
 package com.example.bannerimages.client;
 
 import com.example.bannerimages.BannerImages;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
@@ -17,6 +18,8 @@ public final class ClientSetup {
         public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
             // Registering for the vanilla banner type replaces the vanilla renderer.
             event.registerBlockEntityRenderer(BlockEntityType.BANNER, ImageBannerRenderer::new);
+            // Same for paintings: vanilla rendering plus our image on the front when there is one.
+            event.registerEntityRenderer(EntityType.PAINTING, ImagePaintingRenderer::new);
         }
     }
 

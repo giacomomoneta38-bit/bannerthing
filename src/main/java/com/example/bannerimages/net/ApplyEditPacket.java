@@ -1,6 +1,6 @@
 package com.example.bannerimages.net;
 
-import com.example.bannerimages.BannerCommand;
+import com.example.bannerimages.ImageCommands;
 import com.example.bannerimages.EditSessions;
 import com.example.bannerimages.image.ImageProcessor;
 import net.minecraft.ChatFormatting;
@@ -60,7 +60,7 @@ public final class ApplyEditPacket {
                         .withStyle(ChatFormatting.RED));
                 return;
             }
-            BannerCommand.finishEdit(player, session, new ImageProcessor.Crop(msg.cx, msg.cy, msg.zx, msg.zy));
+            ImageCommands.finishEdit(player, session, new ImageProcessor.Crop(msg.cx, msg.cy, msg.zx, msg.zy));
         });
         c.setPacketHandled(true);
     }

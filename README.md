@@ -1,20 +1,28 @@
 # Banner Images (Forge 1.20.1)
 
-Put any picture on a real Minecraft banner:
+Put any picture on a real Minecraft banner, painting or map. The server downloads the image once and
+keeps its own copy, so dead links don't matter.
 
-    /banner https://example.com/cat.png            (fit: whole image, white cloth around it)
-    /banner https://example.com/cat.png fill       (crop to cover the whole banner)
-    /banner https://example.com/cat.png stretch    (squash to the banner shape)
-    /banner https://example.com/cat.png gui        (opens an editor: drag and zoom to choose the part that shows)
-    /banner list                                   (stored images, click one to get a banner)
-    /banner give <id>                              (another banner of a stored image)
+    /banner   <url> [fit|fill|stretch|gui]
+    /painting <url> [WxH] [fit|fill|stretch|gui]       e.g. /painting https://.../cat.png 4x3
+    /map      <url> [WxH] [fit|fill|stretch|gui] [nodither]   e.g. /map https://.../wall.png 3x2
+    /banner list        stored banner images (click one to get another banner)
+    /banner give <id>
 
-The server downloads the image once, converts it to a 256x512 PNG and keeps it in
-`<world>/banner_images/`. After that the link is never contacted again, so dead links don't
-matter, and the images are backed up with the world. `index.tsv` there records who added what.
+- **fit** (default) shows the whole image with white around it; **fill** crops to cover; **stretch** squashes.
+- **gui** opens an editor where you drag and zoom to choose what shows (see below).
+- **/painting** gives a vanilla painting item that shows your image. Size is in blocks and must be a size that
+  exists (1x1, 2x1, 1x2, 2x2, 4x2, 4x3, 4x4, ...). Leave it out and the size closest to your image's shape is used.
+  It needs a free wall space of that size. Needs the mod on clients (vanilla clients see a normal painting).
+- **/map** gives locked filled maps using Minecraft's map colours (dithered so photos look right; `nodither` turns
+  that off). `3x2` makes 6 maps, handed over left to right then top to bottom, to put in item frames. Works on
+  vanilla clients with no mod. Max grid is set by `maxMapGrid` (default 4).
+
+Banner and painting images are stored in `<world>/banner_images/` (backed up with the world); `index.tsv` there records
+who added what. Maps live in the world's normal map data.
 
 ## The editor (`gui`)
-`/banner <url> gui` opens a screen with a banner-shaped frame. Drag the image to move it, scroll to
+Adding `gui` to any of the commands opens a screen with a frame the shape of the finished picture. Drag the image to move it, scroll to
 zoom (centred on the mouse). Fit / Fill / Stretch / Center are quick presets. Turn **Lock shape** off to
 resize width and height separately (Shift+scroll = width, Ctrl+scroll = height). Press **Done** and the
 server renders exactly that crop from the original full-size download. Needs the mod on your client.
@@ -33,6 +41,7 @@ still join; they just see plain white banners.
 ## Config (`config/bannerimages-common.toml`)
 - `permissionLevel` (default 2 = ops). Set to 0 to let everyone use /banner.
 - `maxDownloadMb` (default 10)
+- `maxMapGrid` (default 4)
 - `allowPrivateAddresses` (default false: blocks links to localhost/LAN so players can't probe your network)
 
 ## How it works

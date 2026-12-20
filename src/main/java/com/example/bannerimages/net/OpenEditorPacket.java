@@ -14,25 +14,31 @@ public final class OpenEditorPacket {
 
     private final String sessionId;
     private final byte[] preview;
+    private final int targetW;
+    private final int targetH;
 
-    public OpenEditorPacket(String sessionId, byte[] preview) {
+    public OpenEditorPacket(String sessionId, byte[] preview, int targetW, int targetH) {
         this.sessionId = sessionId;
         this.preview = preview;
+        this.targetW = targetW;
+        this.targetH = targetH;
     }
 
     public static void encode(OpenEditorPacket msg, FriendlyByteBuf buf) {
         buf.writeUtf(msg.sessionId, 64);
         buf.writeByteArray(msg.preview);
+        buf.writeVarInt(msg.targetW);
+        buf.writeVarInt(msg.targetH);
     }
 
     public static OpenEditorPacket decode(FriendlyByteBuf buf) {
-        return new OpenEditorPacket(buf.readUtf(64), buf.readByteArray(MAX_BYTES));
+        return new OpenEditorPacket(buf.readUtf(64), buf.readByteArray(MAX_BYTES), buf.readVarInt(), buf.readVarInt());
     }
 
     public static void handle(OpenEditorPacket msg, Supplier<NetworkEvent.Context> ctx) {
         NetworkEvent.Context c = ctx.get();
         c.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
-                () -> () -> ClientHooks.openEditor(msg.sessionId, msg.preview)));
+                () -> () -> ClientHooks.openEditor(msg.sessionId, msg.preview, msg.targetW, msg.targetH)));
         c.setPacketHandled(true);
     }
 }

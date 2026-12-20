@@ -5,7 +5,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Holds the original download for players who are in the /banner gui editor, so the final
+ * Holds the original download for players who are in the editor (the "gui" option), so the final
  * crop can be rendered from full quality rather than from the small preview.
  * One session per player; it expires after a few minutes.
  */
@@ -13,14 +13,14 @@ public final class EditSessions {
     private static final long TTL_MS = 10 * 60 * 1000L;
     private static final Map<UUID, Session> SESSIONS = new ConcurrentHashMap<>();
 
-    public record Session(String id, byte[] source, String url, long createdMs) {}
+    public record Session(String id, byte[] source, String url, ProductRequest request, long createdMs) {}
 
     private EditSessions() {}
 
-    public static String open(UUID player, byte[] source, String url) {
+    public static String open(UUID player, byte[] source, String url, ProductRequest request) {
         purgeExpired();
         String id = UUID.randomUUID().toString();
-        SESSIONS.put(player, new Session(id, source, url, System.currentTimeMillis()));
+        SESSIONS.put(player, new Session(id, source, url, request, System.currentTimeMillis()));
         return id;
     }
 

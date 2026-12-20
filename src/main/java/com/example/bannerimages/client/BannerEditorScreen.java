@@ -32,6 +32,8 @@ public class BannerEditorScreen extends Screen {
     private final ResourceLocation texture;
     private final int texW;
     private final int texH;
+    private final int targetW;
+    private final int targetH;
 
     // View state: which point of the image is in the middle of the banner, and how big the image is.
     private double cx = 0.5;
@@ -48,9 +50,11 @@ public class BannerEditorScreen extends Screen {
     private int frameH;
     private Button lockButton;
 
-    public BannerEditorScreen(String sessionId, byte[] preview) throws IOException {
-        super(Component.literal("Banner editor"));
+    public BannerEditorScreen(String sessionId, byte[] preview, int targetW, int targetH) throws IOException {
+        super(Component.literal("Image editor"));
         this.sessionId = sessionId;
+        this.targetW = Math.max(1, targetW);
+        this.targetH = Math.max(1, targetH);
         NativeImage image = NativeImage.read(new ByteArrayInputStream(preview));
         this.texW = image.getWidth();
         this.texH = image.getHeight();
@@ -62,8 +66,12 @@ public class BannerEditorScreen extends Screen {
 
     @Override
     protected void init() {
-        frameH = Math.max(100, Math.min(height - 70, 380));
-        frameW = frameH / 2;
+        // The frame has the same shape as the finished picture (banner 1:2, painting 4:3, ...).
+        int maxH = Math.max(100, Math.min(height - 70, 380));
+        int maxW = Math.max(60, Math.min(width - BUTTON_W - 60, 420));
+        double scale = Math.min((double) maxW / targetW, (double) maxH / targetH);
+        frameW = Math.max(40, (int) Math.round(targetW * scale));
+        frameH = Math.max(40, (int) Math.round(targetH * scale));
         int totalW = frameW + 16 + BUTTON_W;
         frameX = (width - totalW) / 2;
         frameY = (height - frameH) / 2;
@@ -183,7 +191,7 @@ public class BannerEditorScreen extends Screen {
         g.blit(texture, x, y, (int) Math.round(dw), (int) Math.round(dh), 0, 0, texW, texH, texW, texH);
         g.disableScissor();
 
-        g.drawString(font, "Banner", frameX, frameY + frameH + 6, 0xAAAAAA);
+        g.drawString(font, "Finished picture", frameX, frameY + frameH + 6, 0xAAAAAA);
         super.render(g, mouseX, mouseY, partialTick);
     }
 
