@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " D ",
+    " G ",
+    " O "
+  ],
+  "key": {
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "O": {
+      "item": "minecraft:obsidian"
+    }
+  },
+  "result": {
+    "item": "minecraft:echo_shard",
+    "count": 1,
+    "nbt": "{CustomModelData:7002,UtilityPack:{Type:\"syringe\"},display:{Name:'{\"text\": \"Suspicious Syringe\", \"italic\": false, \"color\": \"light_purple\"}',Lore:['{\"text\": \"Don't ask what's in it.\", \"italic\": false, \"color\": \"gray\"}','{\"text\": \"Right-click to inject.\", \"italic\": false, \"color\": \"dark_gray\"}']}}"
+  }
+}

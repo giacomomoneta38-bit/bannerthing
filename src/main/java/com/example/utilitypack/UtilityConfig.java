@@ -1,5 +1,6 @@
 package com.example.utilitypack;
 
+import com.example.utilitypack.core.Trigger;
 import net.minecraftforge.common.ForgeConfigSpec;
 
 /** config/utilitypack-common.toml */
@@ -15,6 +16,18 @@ public final class UtilityConfig {
     private static final ForgeConfigSpec.BooleanValue SHOW_PROGRESS;
     private static final ForgeConfigSpec.BooleanValue REPLANT;
     private static final ForgeConfigSpec.BooleanValue REPLANT_NEEDS_SAPLING;
+
+    private static final ForgeConfigSpec.BooleanValue OVERCLOCK_ENABLED;
+    private static final ForgeConfigSpec.ConfigValue<String> DEFAULT_TRIGGER;
+    private static final ForgeConfigSpec.IntValue GIVE_LEVEL;
+    private static final ForgeConfigSpec.BooleanValue SLOW_OTHER_PLAYERS;
+    private static final ForgeConfigSpec.IntValue SYRINGE_SECONDS;
+    private static final ForgeConfigSpec.IntValue COMEDOWN_SECONDS;
+    private static final ForgeConfigSpec.BooleanValue AFTERIMAGES;
+    private static final ForgeConfigSpec.BooleanValue ECHO_HITS;
+
+    private static final ForgeConfigSpec.BooleanValue SMELT_ENABLED;
+    private static final ForgeConfigSpec.BooleanValue SMELT_EVERYTHING;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -39,6 +52,35 @@ public final class UtilityConfig {
         REPLANT_NEEDS_SAPLING = b.comment("If true, a sapling is taken from the player's inventory to replant. If false, replanting is free.")
                 .define("replantNeedsSapling", false);
         b.pop();
+
+        b.push("overclock");
+        OVERCLOCK_ENABLED = b.comment("Turns the whole /sandy module on or off.")
+                .define("enabled", true);
+        DEFAULT_TRIGGER = b.comment("Trigger new players start with: swap (F key), sneak (double-tap sneak) or command.",
+                        "Each player can change theirs with /sandy trigger <type>.")
+                .define("defaultTrigger", "swap", o -> o instanceof String str && Trigger.parse(str) != null);
+        GIVE_LEVEL = b.comment("Permission level needed for /sandy give and /sandy syringe.")
+                .defineInRange("giveLevel", 2, 0, 4);
+        SLOW_OTHER_PLAYERS = b.comment("Also slow other players inside the field (mobs are always slowed).")
+                .define("slowOtherPlayers", false);
+        SYRINGE_SECONDS = b.comment("How long one syringe lasts.")
+                .defineInRange("syringeSeconds", 5, 1, 120);
+        COMEDOWN_SECONDS = b.comment("Slowness and weakness after a syringe wears off. 0 = none.")
+                .defineInRange("comedownSeconds", 5, 0, 120);
+        AFTERIMAGES = b.comment("Leave glowing afterimages behind while running.")
+                .define("afterimages", true);
+        ECHO_HITS = b.comment("Melee hits are followed by delayed echo hits.")
+                .define("echoHits", true);
+        b.pop();
+
+        b.push("autoSmelt");
+        SMELT_ENABLED = b.comment("Enable the Auto Smelt enchantment's effect.",
+                        "(The enchantment itself is always registered so existing books keep working.)")
+                .define("enabled", true);
+        SMELT_EVERYTHING = b.comment("false = only ores and raw metals get smelted (iron ore, raw copper, ancient debris...).",
+                        "true = anything with a furnace recipe that the block drops (logs become charcoal, cobblestone becomes stone...).")
+                .define("smeltEverything", false);
+        b.pop();
         SPEC = b.build();
     }
 
@@ -53,4 +95,19 @@ public final class UtilityConfig {
     public static boolean showProgress() { return SHOW_PROGRESS.get(); }
     public static boolean replant() { return REPLANT.get(); }
     public static boolean replantNeedsSapling() { return REPLANT_NEEDS_SAPLING.get(); }
+
+    public static boolean overclockEnabled() { return OVERCLOCK_ENABLED.get(); }
+    public static Trigger defaultTrigger() {
+        Trigger t = Trigger.parse(DEFAULT_TRIGGER.get());
+        return t != null ? t : Trigger.SWAP;
+    }
+    public static int giveLevel() { return GIVE_LEVEL.get(); }
+    public static boolean slowOtherPlayers() { return SLOW_OTHER_PLAYERS.get(); }
+    public static int syringeTicks() { return SYRINGE_SECONDS.get() * 20; }
+    public static int comedownTicks() { return COMEDOWN_SECONDS.get() * 20; }
+    public static boolean afterimages() { return AFTERIMAGES.get(); }
+    public static boolean echoHits() { return ECHO_HITS.get(); }
+
+    public static boolean autoSmeltEnabled() { return SMELT_ENABLED.get(); }
+    public static boolean smeltEverything() { return SMELT_EVERYTHING.get(); }
 }
