@@ -5,12 +5,19 @@ Put any picture on a real Minecraft banner:
     /banner https://example.com/cat.png            (fit: whole image, white cloth around it)
     /banner https://example.com/cat.png fill       (crop to cover the whole banner)
     /banner https://example.com/cat.png stretch    (squash to the banner shape)
+    /banner https://example.com/cat.png gui        (opens an editor: drag and zoom to choose the part that shows)
     /banner list                                   (stored images, click one to get a banner)
     /banner give <id>                              (another banner of a stored image)
 
 The server downloads the image once, converts it to a 256x512 PNG and keeps it in
 `<world>/banner_images/`. After that the link is never contacted again, so dead links don't
 matter, and the images are backed up with the world. `index.tsv` there records who added what.
+
+## The editor (`gui`)
+`/banner <url> gui` opens a screen with a banner-shaped frame. Drag the image to move it, scroll to
+zoom (centred on the mouse). Fit / Fill / Stretch / Center are quick presets. Turn **Lock shape** off to
+resize width and height separately (Shift+scroll = width, Ctrl+scroll = height). Press **Done** and the
+server renders exactly that crop from the original full-size download. Needs the mod on your client.
 
 ## Build
 Needs JDK 17 and internet access to maven.minecraftforge.net.

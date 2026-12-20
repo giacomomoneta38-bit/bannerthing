@@ -49,15 +49,82 @@ public final class ImageProcessor {
 
     private ImageProcessor() {}
 
+    /**
+     * Where the image sits on the banner. Everything is relative to "fit" (whole image just
+     * inside the banner), so it doesn't depend on resolution and the GUI preview and the server
+     * agree even though the preview is smaller than the original.
+     *
+     * @param cx centre of the banner, as a fraction (0..1) across the source image
+     * @param cy centre of the banner, as a fraction (0..1) down the source image
+     * @param zx horizontal size relative to fit (1 = fit, 2 = twice as wide)
+     * @param zy vertical size relative to fit
+     */
+    public record Crop(double cx, double cy, double zx, double zy) {
+        public static final double MIN_ZOOM = 0.05;
+        public static final double MAX_ZOOM = 16.0;
+
+        public Crop clamped() throws ImageException {
+            if (!Double.isFinite(cx) || !Double.isFinite(cy) || !Double.isFinite(zx) || !Double.isFinite(zy)) {
+                throw new ImageException("Invalid crop values.");
+            }
+            return new Crop(clamp(cx, 0, 1), clamp(cy, 0, 1),
+                    clamp(zx, MIN_ZOOM, MAX_ZOOM), clamp(zy, MIN_ZOOM, MAX_ZOOM));
+        }
+
+        public static Crop forMode(Mode mode, int sw, int sh) {
+            double fit = Math.min((double) WIDTH / sw, (double) HEIGHT / sh);
+            switch (mode) {
+                case FILL: {
+                    double z = Math.max((double) WIDTH / sw, (double) HEIGHT / sh) / fit;
+                    return new Crop(0.5, 0.5, z, z);
+                }
+                case STRETCH:
+                    return new Crop(0.5, 0.5, WIDTH / (sw * fit), HEIGHT / (sh * fit));
+                case FIT:
+                default:
+                    return new Crop(0.5, 0.5, 1, 1);
+            }
+        }
+
+        private static double clamp(double v, double lo, double hi) {
+            return Math.max(lo, Math.min(hi, v));
+        }
+    }
+
     public static byte[] normalize(byte[] source, Mode mode) throws ImageException {
         BufferedImage src = decode(source);
+        return normalizeImage(src, Crop.forMode(mode, src.getWidth(), src.getHeight()));
+    }
+
+    public static byte[] normalize(byte[] source, Crop crop) throws ImageException {
+        return normalizeImage(decode(source), crop);
+    }
+
+    /** A smaller copy for the editor GUI: same shape as the original, small enough for one packet. */
+    public static byte[] preview(byte[] source) throws ImageException {
+        BufferedImage src = decode(source);
+        BufferedImage opaque = onWhite(src, 0, 0, src.getWidth(), src.getHeight());
+        int max = 768;
+        while (true) {
+            double scale = Math.min(1.0, (double) max / Math.max(opaque.getWidth(), opaque.getHeight()));
+            int pw = Math.max(1, (int) Math.round(opaque.getWidth() * scale));
+            int ph = Math.max(1, (int) Math.round(opaque.getHeight() * scale));
+            byte[] png = encode(resize(opaque, pw, ph));
+            if (png.length <= MAX_OUTPUT_BYTES) return png;
+            if (max <= 128) throw new ImageException("That image is too detailed to preview.");
+            max = max * 3 / 4;
+        }
+    }
+
+    private static byte[] normalizeImage(BufferedImage src, Crop crop) throws ImageException {
+        crop = crop.clamped();
         int w = WIDTH;
         int h = HEIGHT;
-        byte[] png = encode(render(src, w, h, mode));
+        byte[] png = encode(render(src, w, h, crop));
         while (png.length > MAX_OUTPUT_BYTES && w > 64) {
             w = (w * 3 / 4) & ~1;
             h = w * 2;
-            png = encode(render(src, w, h, mode));
+            png = encode(render(src, w, h, crop));
         }
         if (png.length > MAX_OUTPUT_BYTES) {
             throw new ImageException("That image is too detailed to store. Try a simpler one.");
@@ -90,45 +157,52 @@ public final class ImageProcessor {
         }
     }
 
-    private static BufferedImage render(BufferedImage src, int w, int h, Mode mode) {
+    private static BufferedImage render(BufferedImage src, int w, int h, Crop crop) {
         int sw = src.getWidth();
         int sh = src.getHeight();
-        switch (mode) {
-            case STRETCH:
-                return resize(onWhite(src, 0, 0, sw, sh), w, h);
-            case FILL: {
-                // Largest centred region of the source with a 1:2 shape.
-                int cw;
-                int ch;
-                if ((long) sw * 2 > sh) { // wider than 1:2 -> crop the sides
-                    ch = sh;
-                    cw = Math.max(1, sh / 2);
-                } else {                  // narrower than 1:2 -> crop top and bottom
-                    cw = sw;
-                    ch = Math.min(sh, sw * 2);
-                }
-                int cx = (sw - cw) / 2;
-                int cy = (sh - ch) / 2;
-                return resize(onWhite(src, cx, cy, cw, ch), w, h);
-            }
-            case FIT:
-            default: {
-                double scale = Math.min((double) w / sw, (double) h / sh);
-                int dw = Math.max(1, (int) Math.round(sw * scale));
-                int dh = Math.max(1, (int) Math.round(sh * scale));
-                BufferedImage scaled = resize(onWhite(src, 0, 0, sw, sh), dw, dh);
-                BufferedImage canvas = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
-                Graphics2D g = canvas.createGraphics();
-                try {
-                    g.setColor(Color.WHITE);
-                    g.fillRect(0, 0, w, h);
-                    g.drawImage(scaled, (w - dw) / 2, (h - dh) / 2, null);
-                } finally {
-                    g.dispose();
-                }
-                return canvas;
-            }
+        BufferedImage canvas = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = canvas.createGraphics();
+        try {
+            g.setColor(Color.WHITE);
+            g.fillRect(0, 0, w, h);
+
+            // Where the whole image would land on the canvas.
+            double fit = Math.min((double) w / sw, (double) h / sh);
+            double dw = sw * fit * crop.zx();
+            double dh = sh * fit * crop.zy();
+            double dx = w / 2.0 - crop.cx() * dw;
+            double dy = h / 2.0 - crop.cy() * dh;
+
+            // Only the part that lands on the canvas matters; cropping first keeps zoomed-in
+            // renders cheap and sharp.
+            int vx0 = Math.max(0, (int) Math.floor(dx));
+            int vy0 = Math.max(0, (int) Math.floor(dy));
+            int vx1 = Math.min(w, (int) Math.ceil(dx + dw));
+            int vy1 = Math.min(h, (int) Math.ceil(dy + dh));
+            if (vx1 <= vx0 || vy1 <= vy0) return canvas;
+
+            int ix0 = clampInt((int) Math.floor((vx0 - dx) / dw * sw), 0, sw - 1);
+            int iy0 = clampInt((int) Math.floor((vy0 - dy) / dh * sh), 0, sh - 1);
+            int ix1 = clampInt((int) Math.ceil((vx1 - dx) / dw * sw), ix0 + 1, sw);
+            int iy1 = clampInt((int) Math.ceil((vy1 - dy) / dh * sh), iy0 + 1, sh);
+
+            double pxX = dw / sw; // canvas pixels per source pixel, horizontally
+            double pxY = dh / sh;
+            int rx = (int) Math.round(dx + ix0 * pxX);
+            int ry = (int) Math.round(dy + iy0 * pxY);
+            int rw = Math.max(1, (int) Math.round((ix1 - ix0) * pxX));
+            int rh = Math.max(1, (int) Math.round((iy1 - iy0) * pxY));
+
+            BufferedImage region = onWhite(src, ix0, iy0, ix1 - ix0, iy1 - iy0);
+            g.drawImage(resize(region, rw, rh), rx, ry, null);
+        } finally {
+            g.dispose();
         }
+        return canvas;
+    }
+
+    private static int clampInt(int v, int lo, int hi) {
+        return Math.max(lo, Math.min(hi, v));
     }
 
     /** Copies a region onto opaque white so transparency and odd colour models become plain RGB. */
