@@ -20,9 +20,6 @@ jobs:
         with:
           gradle-version: 8.1.1
 
-      - name: Unpack sources
-        run: unzip -o src.zip
-
       - name: Build
         run: gradle build --no-daemon
 
