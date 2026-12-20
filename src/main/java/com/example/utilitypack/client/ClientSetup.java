@@ -1,0 +1,35 @@
+package com.example.utilitypack.client;
+
+import com.example.utilitypack.UtilityPack;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import org.lwjgl.glfw.GLFW;
+
+/** Mod-bus client setup: the keybind and the spine layer. */
+@Mod.EventBusSubscriber(modid = UtilityPack.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+public final class ClientSetup {
+    /** Rebindable in Options > Controls > Key Binds > Utility Pack. */
+    public static final KeyMapping SANDEVISTAN_KEY = new KeyMapping("key.utilitypack.sandevistan",
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, "key.categories.utilitypack");
+
+    private ClientSetup() {}
+
+    @SubscribeEvent
+    public static void onKeys(RegisterKeyMappingsEvent event) {
+        event.register(SANDEVISTAN_KEY);
+    }
+
+    @SubscribeEvent
+    public static void onLayers(EntityRenderersEvent.AddLayers event) {
+        for (String skin : event.getSkins()) {
+            PlayerRenderer renderer = event.getSkin(skin);
+            if (renderer != null) renderer.addLayer(new SpineLayer(renderer));
+        }
+    }
+}

@@ -30,7 +30,6 @@ import net.minecraftforge.common.loot.IGlobalLootModifier;
 import net.minecraftforge.common.loot.LootModifier;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Optional;
@@ -44,12 +43,6 @@ import java.util.function.Supplier;
  * properly when they use the resource pack.
  */
 public final class AutoSmelt {
-    public static final DeferredRegister<Enchantment> ENCHANTMENTS =
-            DeferredRegister.create(ForgeRegistries.ENCHANTMENTS, UtilityPack.MODID);
-
-    public static final RegistryObject<Enchantment> AUTO_SMELT =
-            ENCHANTMENTS.register("auto_smelt", AutoSmeltEnchantment::new);
-
     public static final DeferredRegister<Codec<? extends IGlobalLootModifier>> LOOT =
             DeferredRegister.create(ForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, UtilityPack.MODID);
 
@@ -101,7 +94,7 @@ public final class AutoSmelt {
             ItemStack tool = context.getParamOrNull(LootContextParams.TOOL);
             BlockState state = context.getParamOrNull(LootContextParams.BLOCK_STATE);
             if (tool == null || state == null) return loot;
-            if (EnchantmentHelper.getTagEnchantmentLevel(AUTO_SMELT.get(), tool) <= 0) return loot;
+            if (EnchantmentHelper.getTagEnchantmentLevel(com.example.utilitypack.registry.ModEnchantments.AUTO_SMELT.get(), tool) <= 0) return loot;
 
             ServerLevel level = context.getLevel();
             RecipeManager recipes = level.getRecipeManager();

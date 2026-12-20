@@ -1,0 +1,15 @@
+{
+  "item.utilitypack.sandevistan": "Sandevistan",
+  "item.utilitypack.suspicious_syringe": "Suspicious Syringe",
+  "item.utilitypack.jarona": "Jarona",
+  "enchantment.utilitypack.auto_smelt": "Auto Smelt",
+  "enchantment.utilitypack.parry": "Parry",
+  "key.categories.utilitypack": "Utility Pack",
+  "key.utilitypack.sandevistan": "Sandevistan",
+  "death.attack.utilitypack.jarona": "%1$s was Jarona'd",
+  "death.attack.utilitypack.jarona.player": "%1$s was Jarona'd by %2$s",
+  "subtitles.utilitypack.parry_activate": "Parry ready",
+  "subtitles.utilitypack.parry_hit": "Parry!",
+  "subtitles.utilitypack.jarona": "JARONA!",
+  "subtitles.utilitypack.jarona_hit": "Jarona hits"
+}

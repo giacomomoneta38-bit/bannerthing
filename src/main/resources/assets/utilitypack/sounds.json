@@ -1,0 +1,26 @@
+{
+  "parry_activate": {
+    "subtitle": "subtitles.utilitypack.parry_activate",
+    "sounds": [
+      "utilitypack:parry_activate"
+    ]
+  },
+  "parry_hit": {
+    "subtitle": "subtitles.utilitypack.parry_hit",
+    "sounds": [
+      "utilitypack:parry_hit"
+    ]
+  },
+  "jarona": {
+    "subtitle": "subtitles.utilitypack.jarona",
+    "sounds": [
+      "utilitypack:jarona"
+    ]
+  },
+  "jarona_hit": {
+    "subtitle": "subtitles.utilitypack.jarona_hit",
+    "sounds": [
+      "utilitypack:jarona_hit"
+    ]
+  }
+}

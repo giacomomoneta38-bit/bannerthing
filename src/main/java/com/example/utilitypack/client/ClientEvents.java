@@ -1,0 +1,100 @@
+package com.example.utilitypack.client;
+
+import com.example.utilitypack.UtilityPack;
+import com.example.utilitypack.net.Net;
+import com.example.utilitypack.registry.ModSounds;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.client.resources.sounds.TickableSoundInstance;
+import net.minecraft.sounds.SoundSource;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
+import net.minecraftforge.client.event.ComputeFovModifierEvent;
+import net.minecraftforge.client.event.RenderGuiEvent;
+import net.minecraftforge.client.event.RenderLevelStageEvent;
+import net.minecraftforge.client.event.sound.PlaySoundEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+/** Forge-bus client events. */
+@Mod.EventBusSubscriber(modid = UtilityPack.MODID, value = Dist.CLIENT)
+public final class ClientEvents {
+    private ClientEvents() {}
+
+    @SubscribeEvent
+    public static void onClientTick(TickEvent.ClientTickEvent event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (event.phase == TickEvent.Phase.START) {
+            ClientTimeSlow.tick();
+            ClientPackets.tickDash();
+            return;
+        }
+        while (ClientSetup.SANDEVISTAN_KEY.consumeClick()) {
+            if (mc.player != null) Net.CHANNEL.sendToServer(new Net.ToggleSandy());
+        }
+        Afterimages.tick();
+        ScreenFx.tick();
+        ClientPackets.tickParry();
+    }
+
+    @SubscribeEvent
+    public static void onRenderLevel(RenderLevelStageEvent event) {
+        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
+            Afterimages.render(event.getPoseStack(), event.getCamera(), event.getPartialTick());
+        }
+    }
+
+    @SubscribeEvent
+    public static void onGuiPre(RenderGuiEvent.Pre event) {
+        ScreenFx.render(event.getPartialTick());
+    }
+
+    @SubscribeEvent
+    public static void onGuiPost(RenderGuiEvent.Post event) {
+        Minecraft mc = Minecraft.getInstance();
+        int w = event.getWindow().getGuiScaledWidth(), h = event.getWindow().getGuiScaledHeight();
+        float f = ClientPackets.flash(event.getPartialTick());
+        if (mc.player != null && Afterimages.flashing(mc.player.getId())) f = Math.max(f, 0.3f);
+        if (f > 0.01f) {
+            int a = (int) (Math.min(1f, f) * 170);
+            event.getGuiGraphics().fill(0, 0, w, h, (a << 24) | 0xFFFFFF);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onFov(ComputeFovModifierEvent event) {
+        float k = ScreenFx.fovFactor(Minecraft.getInstance().getFrameTime());
+        if (k != 1f) event.setNewFovModifier(event.getNewFovModifier() * k);
+    }
+
+    @SubscribeEvent
+    public static void onSound(PlaySoundEvent event) {
+        SoundInstance s = event.getSound();
+        if (s == null) return;
+        if (ClientPackets.muting() && !s.getLocation().equals(ModSounds.PARRY_HIT.getId())) {
+            event.setSound(null);
+            return;
+        }
+        double slow = ClientTimeSlow.localSlow();
+        if (slow <= 0 || s.isLooping() || s instanceof TickableSoundInstance) return;
+        if (s.getLocation().getNamespace().equals(UtilityPack.MODID)) return;
+        SoundSource src = s.getSource();
+        if (src == SoundSource.MASTER || src == SoundSource.MUSIC || src == SoundSource.RECORDS || src == SoundSource.AMBIENT) return;
+        event.setSound(new PitchedSound(s, (float) Math.max(0.55, 1.0 - 0.5 * slow)));
+    }
+
+    @SubscribeEvent
+    public static void onRespawnOrDimension(ClientPlayerNetworkEvent.Clone event) {
+        ClientTimeSlow.clear();
+        Afterimages.clear();
+    }
+
+    @SubscribeEvent
+    public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
+        ClientTimeSlow.clear();
+        Afterimages.clear();
+        ScreenFx.reset();
+        ClientPackets.reset();
+    }
+}

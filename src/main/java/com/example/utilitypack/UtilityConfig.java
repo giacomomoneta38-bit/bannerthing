@@ -1,6 +1,5 @@
 package com.example.utilitypack;
 
-import com.example.utilitypack.core.Trigger;
 import net.minecraftforge.common.ForgeConfigSpec;
 
 /** config/utilitypack-common.toml */
@@ -18,13 +17,15 @@ public final class UtilityConfig {
     private static final ForgeConfigSpec.BooleanValue REPLANT_NEEDS_SAPLING;
 
     private static final ForgeConfigSpec.BooleanValue OVERCLOCK_ENABLED;
-    private static final ForgeConfigSpec.ConfigValue<String> DEFAULT_TRIGGER;
     private static final ForgeConfigSpec.IntValue GIVE_LEVEL;
     private static final ForgeConfigSpec.BooleanValue SLOW_OTHER_PLAYERS;
     private static final ForgeConfigSpec.IntValue SYRINGE_SECONDS;
     private static final ForgeConfigSpec.IntValue COMEDOWN_SECONDS;
-    private static final ForgeConfigSpec.BooleanValue AFTERIMAGES;
-    private static final ForgeConfigSpec.BooleanValue ECHO_HITS;
+    private static final ForgeConfigSpec.IntValue PARRY_COOLDOWN;
+    private static final ForgeConfigSpec.DoubleValue PARRY_HOMING;
+    private static final ForgeConfigSpec.IntValue JARONA_PERCENT;
+    private static final ForgeConfigSpec.ConfigValue<String> JARONA_BASIS;
+    private static final ForgeConfigSpec.IntValue JARONA_COOLDOWN;
 
     private static final ForgeConfigSpec.BooleanValue SMELT_ENABLED;
     private static final ForgeConfigSpec.BooleanValue SMELT_EVERYTHING;
@@ -56,21 +57,31 @@ public final class UtilityConfig {
         b.push("overclock");
         OVERCLOCK_ENABLED = b.comment("Turns the whole /sandy module on or off.")
                 .define("enabled", true);
-        DEFAULT_TRIGGER = b.comment("Trigger new players start with: swap (F key), sneak (double-tap sneak) or command.",
-                        "Each player can change theirs with /sandy trigger <type>.")
-                .define("defaultTrigger", "swap", o -> o instanceof String str && Trigger.parse(str) != null);
         GIVE_LEVEL = b.comment("Permission level needed for /sandy give and /sandy syringe.")
                 .defineInRange("giveLevel", 2, 0, 4);
-        SLOW_OTHER_PLAYERS = b.comment("Also slow other players inside the field (mobs are always slowed).")
-                .define("slowOtherPlayers", false);
+        SLOW_OTHER_PLAYERS = b.comment("Also slow other players inside the field (mobs, projectiles and items are always slowed).",
+                        "Players are slowed through their movement speed, everything else really runs at the slowed tick rate.")
+                .define("slowOtherPlayers", true);
         SYRINGE_SECONDS = b.comment("How long one syringe lasts.")
                 .defineInRange("syringeSeconds", 5, 1, 120);
         COMEDOWN_SECONDS = b.comment("Slowness and weakness after a syringe wears off. 0 = none.")
                 .defineInRange("comedownSeconds", 5, 0, 120);
-        AFTERIMAGES = b.comment("Leave glowing afterimages behind while running.")
-                .define("afterimages", true);
-        ECHO_HITS = b.comment("Melee hits are followed by delayed echo hits.")
-                .define("echoHits", true);
+        b.pop();
+
+        b.push("parry");
+        PARRY_COOLDOWN = b.comment("Extra ticks (20 = 1 s) after a parry window before the sword can parry again.")
+                .defineInRange("cooldownTicks", 10, 0, 200);
+        PARRY_HOMING = b.comment("How hard reflected projectiles steer toward their original shooter each tick (0 = none, 1 = instant).")
+                .defineInRange("homing", 0.08, 0.0, 1.0);
+        b.pop();
+
+        b.push("jarona");
+        JARONA_PERCENT = b.comment("Damage as a percent of someone's max health. Ignores armor and does not wear it down.")
+                .defineInRange("damagePercent", 25, 1, 100);
+        JARONA_BASIS = b.comment("Whose max health the percent is taken from: target (the one hit) or user (the one dashing).")
+                .define("damageBasis", "target", o -> "target".equals(o) || "user".equals(o));
+        JARONA_COOLDOWN = b.comment("Seconds before Jarona can be used again.")
+                .defineInRange("cooldownSeconds", 2, 0, 600);
         b.pop();
 
         b.push("autoSmelt");
@@ -97,16 +108,15 @@ public final class UtilityConfig {
     public static boolean replantNeedsSapling() { return REPLANT_NEEDS_SAPLING.get(); }
 
     public static boolean overclockEnabled() { return OVERCLOCK_ENABLED.get(); }
-    public static Trigger defaultTrigger() {
-        Trigger t = Trigger.parse(DEFAULT_TRIGGER.get());
-        return t != null ? t : Trigger.SWAP;
-    }
     public static int giveLevel() { return GIVE_LEVEL.get(); }
     public static boolean slowOtherPlayers() { return SLOW_OTHER_PLAYERS.get(); }
     public static int syringeTicks() { return SYRINGE_SECONDS.get() * 20; }
     public static int comedownTicks() { return COMEDOWN_SECONDS.get() * 20; }
-    public static boolean afterimages() { return AFTERIMAGES.get(); }
-    public static boolean echoHits() { return ECHO_HITS.get(); }
+    public static int parryCooldown() { return PARRY_COOLDOWN.get(); }
+    public static double parryHoming() { return PARRY_HOMING.get(); }
+    public static double jaronaFraction() { return JARONA_PERCENT.get() / 100.0; }
+    public static boolean jaronaFromUser() { return "user".equals(JARONA_BASIS.get()); }
+    public static int jaronaCooldownTicks() { return JARONA_COOLDOWN.get() * 20; }
 
     public static boolean autoSmeltEnabled() { return SMELT_ENABLED.get(); }
     public static boolean smeltEverything() { return SMELT_EVERYTHING.get(); }

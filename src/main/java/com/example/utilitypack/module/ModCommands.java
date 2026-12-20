@@ -1,30 +1,40 @@
 package com.example.utilitypack.module;
 
 import com.example.utilitypack.UtilityConfig;
+import com.example.utilitypack.UtilityPack;
 import com.example.utilitypack.core.Grades;
-import com.example.utilitypack.core.Trigger;
+import com.example.utilitypack.item.SandevistanItem;
+import com.example.utilitypack.registry.ModItems;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+
+import java.util.List;
+import java.util.Optional;
 
 /**
- * /sandy give [player] [grade]        - implant (the only way to get one)
- * /sandy syringe [player] [count]     - syringes, for testing (they are craftable too)
- * /sandy toggle | status | trigger <swap|sneak|command>   - for the player themself
+ * /sandy give [player] [grade]     - the implant (the ONLY way to get one)
+ * /sandy syringe [player] [count]  - syringes (also craftable)
+ * /sandy toggle | status
+ * /jarona [player]                 - Jarona (command only)
  */
-final class OverclockCommands {
-    private OverclockCommands() {}
+public class ModCommands {
+    private static final ResourceLocation SYRINGE_RECIPE = new ResourceLocation(UtilityPack.MODID, "suspicious_syringe");
 
-    static void register(CommandDispatcher<CommandSourceStack> d) {
+    @SubscribeEvent
+    public void onRegister(RegisterCommandsEvent event) {
+        CommandDispatcher<CommandSourceStack> d = event.getDispatcher();
         d.register(Commands.literal("sandy")
                 .then(Commands.literal("give")
                         .requires(s -> s.hasPermission(UtilityConfig.giveLevel()))
@@ -49,56 +59,50 @@ final class OverclockCommands {
                         }))
                 .then(Commands.literal("status")
                         .executes(c -> {
-                            ServerPlayer p = c.getSource().getPlayerOrException();
-                            String text = Overclock.status(p);
+                            String text = Overclock.status(c.getSource().getPlayerOrException());
                             c.getSource().sendSuccess(() -> Component.literal(text), false);
                             return 1;
-                        }))
-                .then(Commands.literal("trigger")
-                        .executes(c -> showTrigger(c))
-                        .then(Commands.argument("type", StringArgumentType.word())
-                                .suggests((ctx, b) -> SharedSuggestionProvider.suggest(
-                                        new String[]{"swap", "sneak", "command"}, b))
-                                .executes(c -> setTrigger(c, StringArgumentType.getString(c, "type"))))));
+                        })));
+        d.register(Commands.literal("jarona")
+                .requires(s -> s.hasPermission(UtilityConfig.giveLevel()))
+                .executes(c -> giveJarona(c, c.getSource().getPlayerOrException()))
+                .then(Commands.argument("player", EntityArgument.player())
+                        .executes(c -> giveJarona(c, EntityArgument.getPlayer(c, "player")))));
     }
 
     private static int giveImplant(CommandContext<CommandSourceStack> c, ServerPlayer target, int grade) {
-        give(target, OverclockItems.implant(grade));
+        give(target, SandevistanItem.create(grade));
         c.getSource().sendSuccess(() -> Component.literal("Gave " + target.getGameProfile().getName()
                 + " a Sandevistan " + Grades.of(grade).label()), true);
         return 1;
     }
 
     private static int giveSyringe(CommandContext<CommandSourceStack> c, ServerPlayer target, int count) {
-        give(target, OverclockItems.syringe(count));
+        give(target, new ItemStack(ModItems.SUSPICIOUS_SYRINGE.get(), count));
         c.getSource().sendSuccess(() -> Component.literal("Gave " + target.getGameProfile().getName()
                 + " " + count + " Suspicious Syringe" + (count == 1 ? "" : "s")), true);
         return 1;
     }
 
+    private static int giveJarona(CommandContext<CommandSourceStack> c, ServerPlayer target) {
+        give(target, new ItemStack(ModItems.JARONA.get()));
+        c.getSource().sendSuccess(() -> Component.literal("Gave " + target.getGameProfile().getName() + " Jarona"), true);
+        return 1;
+    }
+
     private static void give(ServerPlayer target, ItemStack stack) {
-        if (!target.getInventory().add(stack)) {
-            target.drop(stack, false);
-        }
+        if (!target.getInventory().add(stack)) target.drop(stack, false);
     }
 
-    private static int showTrigger(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
-        ServerPlayer p = c.getSource().getPlayerOrException();
-        Trigger t = Overclock.triggerOf(p);
-        c.getSource().sendSuccess(() -> Component.literal("Trigger: " + t.id + " (" + t.description + ")"
-                + "  |  options: swap, sneak, command"), false);
-        return 1;
-    }
-
-    private static int setTrigger(CommandContext<CommandSourceStack> c, String name) throws CommandSyntaxException {
-        ServerPlayer p = c.getSource().getPlayerOrException();
-        Trigger t = Trigger.parse(name);
-        if (t == null) {
-            c.getSource().sendFailure(Component.literal("Unknown trigger. Use swap, sneak or command."));
-            return 0;
-        }
-        Overclock.setTrigger(p, t);
-        c.getSource().sendSuccess(() -> Component.literal("Trigger set: " + t.description), false);
-        return 1;
+    /**
+     * The syringe recipe has no advancement, so it never shows in the recipe book. Crafting it once
+     * would normally add it to the book; take it straight back out so it stays secret.
+     */
+    @SubscribeEvent
+    public void onPlayerTick(TickEvent.PlayerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer p)) return;
+        if (p.tickCount % 20 != 0 || !p.getRecipeBook().contains(SYRINGE_RECIPE)) return;
+        Optional<? extends Recipe<?>> recipe = p.server.getRecipeManager().byKey(SYRINGE_RECIPE);
+        recipe.ifPresent(r -> p.resetRecipes(List.of(r)));
     }
 }
