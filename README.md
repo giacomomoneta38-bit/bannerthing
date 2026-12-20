@@ -22,10 +22,19 @@ Banner and painting images are stored in `<world>/banner_images/` (backed up wit
 who added what. Maps live in the world's normal map data.
 
 ## The editor (`gui`)
-Adding `gui` to any of the commands opens a screen with a frame the shape of the finished picture. Drag the image to move it, scroll to
-zoom (centred on the mouse). Fit / Fill / Stretch / Center are quick presets. Turn **Lock shape** off to
-resize width and height separately (Shift+scroll = width, Ctrl+scroll = height). Press **Done** and the
-server renders exactly that crop from the original full-size download. Needs the mod on your client.
+Add `gui` to `/banner`, `/painting` or `/map` to open the editor. The frame in the middle has the shape of the finished
+picture, and the part of the image that will be cut off is shown dimmed. Hover any button or slider for a tooltip.
+
+- **Presets:** Fit, Fill, Stretch.
+- **Size & position:** drag the image, scroll to zoom (towards the mouse), or use the sliders. *Lock shape* off lets you set
+  width and height separately.
+- **Rotate & flip:** 90 degree turns and mirroring.
+- **Background:** colour used for any space the image doesn't cover (and behind transparent images).
+- **View:** thirds grid, dim/hide the cut-off part. **Reset all** undoes everything.
+- **Keys:** arrows nudge (Shift = faster), + / - zoom, G grid, R reset, Enter create, Esc cancel.
+
+Press **Create** and the server renders exactly what you see from the original full-size download.
+The editor needs the mod on your client.
 
 ## Build
 Needs JDK 17 and internet access to maven.minecraftforge.net.

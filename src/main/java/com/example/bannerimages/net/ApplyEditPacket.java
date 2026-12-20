@@ -1,7 +1,7 @@
 package com.example.bannerimages.net;
 
-import com.example.bannerimages.ImageCommands;
 import com.example.bannerimages.EditSessions;
+import com.example.bannerimages.ImageCommands;
 import com.example.bannerimages.image.ImageProcessor;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.FriendlyByteBuf;
@@ -19,18 +19,27 @@ public final class ApplyEditPacket {
     private final float cy;
     private final float zx;
     private final float zy;
+    private final int rot;
+    private final boolean flipX;
+    private final boolean flipY;
+    private final int bg;
 
-    public ApplyEditPacket(String sessionId, boolean apply, float cx, float cy, float zx, float zy) {
+    public ApplyEditPacket(String sessionId, boolean apply, float cx, float cy, float zx, float zy,
+                           int rot, boolean flipX, boolean flipY, int bg) {
         this.sessionId = sessionId;
         this.apply = apply;
         this.cx = cx;
         this.cy = cy;
         this.zx = zx;
         this.zy = zy;
+        this.rot = rot;
+        this.flipX = flipX;
+        this.flipY = flipY;
+        this.bg = bg;
     }
 
     public static ApplyEditPacket cancel(String sessionId) {
-        return new ApplyEditPacket(sessionId, false, 0.5F, 0.5F, 1F, 1F);
+        return new ApplyEditPacket(sessionId, false, 0.5F, 0.5F, 1F, 1F, 0, false, false, 0xFFFFFF);
     }
 
     public static void encode(ApplyEditPacket msg, FriendlyByteBuf buf) {
@@ -40,11 +49,16 @@ public final class ApplyEditPacket {
         buf.writeFloat(msg.cy);
         buf.writeFloat(msg.zx);
         buf.writeFloat(msg.zy);
+        buf.writeByte(msg.rot);
+        buf.writeBoolean(msg.flipX);
+        buf.writeBoolean(msg.flipY);
+        buf.writeInt(msg.bg);
     }
 
     public static ApplyEditPacket decode(FriendlyByteBuf buf) {
         return new ApplyEditPacket(buf.readUtf(64), buf.readBoolean(),
-                buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat());
+                buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(),
+                buf.readByte(), buf.readBoolean(), buf.readBoolean(), buf.readInt());
     }
 
     public static void handle(ApplyEditPacket msg, Supplier<NetworkEvent.Context> ctx) {
@@ -52,15 +66,16 @@ public final class ApplyEditPacket {
         c.enqueueWork(() -> {
             ServerPlayer player = c.getSender();
             if (player == null) return;
-            // A session only exists if this player ran /banner <url> gui, so it doubles as the permission check.
+            // A session only exists if this player ran the command with "gui", so it doubles as the permission check.
             EditSessions.Session session = EditSessions.take(player.getUUID(), msg.sessionId);
             if (!msg.apply) return;
             if (session == null) {
-                player.sendSystemMessage(Component.literal("That editor session expired. Run /banner again.")
+                player.sendSystemMessage(Component.literal("That editor session expired. Run the command again.")
                         .withStyle(ChatFormatting.RED));
                 return;
             }
-            ImageCommands.finishEdit(player, session, new ImageProcessor.Crop(msg.cx, msg.cy, msg.zx, msg.zy));
+            ImageCommands.finishEdit(player, session, new ImageProcessor.Crop(
+                    msg.cx, msg.cy, msg.zx, msg.zy, msg.rot, msg.flipX, msg.flipY, msg.bg));
         });
         c.setPacketHandled(true);
     }

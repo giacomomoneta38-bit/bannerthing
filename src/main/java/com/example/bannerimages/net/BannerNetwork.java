@@ -6,7 +6,7 @@ import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class BannerNetwork {
-    private static final String PROTOCOL = "3";
+    private static final String PROTOCOL = "4";
 
     /** Marked optional on both sides so vanilla clients (who just see white banners) can still join. */
     public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder

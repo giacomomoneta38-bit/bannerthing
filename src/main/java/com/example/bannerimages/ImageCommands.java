@@ -160,8 +160,14 @@ public final class ImageCommands {
                 }
                 String sessionId = EditSessions.open(player.getUUID(), f.source(), o.url(), f.request());
                 ImageProcessor.Target t = f.request().target();
+                ProductRequest r = f.request();
+                String title = switch (r.kind()) {
+                    case BANNER -> "Banner";
+                    case PAINTING -> "Painting " + r.w() + "x" + r.h() + " blocks";
+                    case MAP -> r.w() * r.h() == 1 ? "Map" : "Maps " + r.w() + "x" + r.h();
+                };
                 BannerNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
-                        new OpenEditorPacket(sessionId, f.preview(), t.w(), t.h()));
+                        new OpenEditorPacket(sessionId, f.preview(), t.w(), t.h(), title));
             }));
         } else {
             runJob(player, o.url(), () -> {

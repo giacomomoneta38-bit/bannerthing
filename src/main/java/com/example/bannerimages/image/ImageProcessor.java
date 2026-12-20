@@ -64,16 +64,23 @@ public final class ImageProcessor {
      * @param zx horizontal size relative to fit (1 = fit, 2 = twice as wide)
      * @param zy vertical size relative to fit
      */
-    public record Crop(double cx, double cy, double zx, double zy) {
+    public record Crop(double cx, double cy, double zx, double zy,
+                       int rot, boolean flipX, boolean flipY, int bg) {
         public static final double MIN_ZOOM = 0.05;
         public static final double MAX_ZOOM = 16.0;
+
+        /** Plain crop: no rotation or flipping, white background. */
+        public Crop(double cx, double cy, double zx, double zy) {
+            this(cx, cy, zx, zy, 0, false, false, 0xFFFFFF);
+        }
 
         public Crop clamped() throws ImageException {
             if (!Double.isFinite(cx) || !Double.isFinite(cy) || !Double.isFinite(zx) || !Double.isFinite(zy)) {
                 throw new ImageException("Invalid crop values.");
             }
             return new Crop(clamp(cx, 0, 1), clamp(cy, 0, 1),
-                    clamp(zx, MIN_ZOOM, MAX_ZOOM), clamp(zy, MIN_ZOOM, MAX_ZOOM));
+                    clamp(zx, MIN_ZOOM, MAX_ZOOM), clamp(zy, MIN_ZOOM, MAX_ZOOM),
+                    rot & 3, flipX, flipY, bg & 0xFFFFFF);
         }
 
         public static Crop forMode(Mode mode, int sw, int sh) {
@@ -124,7 +131,9 @@ public final class ImageProcessor {
     }
 
     public static BufferedImage renderCanvas(byte[] source, Crop crop, Target target) throws ImageException {
-        return render(decode(source), target.w(), target.h(), crop.clamped());
+        crop = crop.clamped();
+        BufferedImage src = ImageTransform.apply(decode(source), crop.rot(), crop.flipX(), crop.flipY());
+        return render(src, target.w(), target.h(), crop);
     }
 
     /** {width, height} of the image, read without decoding all the pixels. */
@@ -149,7 +158,7 @@ public final class ImageProcessor {
     /** A smaller copy for the editor GUI: same shape as the original, small enough for one packet. */
     public static byte[] preview(byte[] source) throws ImageException {
         BufferedImage src = decode(source);
-        BufferedImage opaque = onWhite(src, 0, 0, src.getWidth(), src.getHeight());
+        BufferedImage opaque = src.getColorModel().hasAlpha() ? toArgb(src) : toRgb(src);
         int max = 768;
         while (true) {
             double scale = Math.min(1.0, (double) max / Math.max(opaque.getWidth(), opaque.getHeight()));
@@ -164,6 +173,7 @@ public final class ImageProcessor {
 
     private static byte[] normalizeImage(BufferedImage src, Crop crop, Target target) throws ImageException {
         crop = crop.clamped();
+        src = ImageTransform.apply(src, crop.rot(), crop.flipX(), crop.flipY());
         int w = target.w();
         int h = target.h();
         byte[] png = encode(render(src, w, h, crop));
@@ -209,7 +219,7 @@ public final class ImageProcessor {
         BufferedImage canvas = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
         Graphics2D g = canvas.createGraphics();
         try {
-            g.setColor(Color.WHITE);
+            g.setColor(new Color(crop.bg()));
             g.fillRect(0, 0, w, h);
 
             // Where the whole image would land on the canvas.
@@ -239,7 +249,7 @@ public final class ImageProcessor {
             int rw = Math.max(1, (int) Math.round((ix1 - ix0) * pxX));
             int rh = Math.max(1, (int) Math.round((iy1 - iy0) * pxY));
 
-            BufferedImage region = onWhite(src, ix0, iy0, ix1 - ix0, iy1 - iy0);
+            BufferedImage region = onColor(src, ix0, iy0, ix1 - ix0, iy1 - iy0, crop.bg());
             g.drawImage(resize(region, rw, rh), rx, ry, null);
         } finally {
             g.dispose();
@@ -251,18 +261,33 @@ public final class ImageProcessor {
         return Math.max(lo, Math.min(hi, v));
     }
 
-    /** Copies a region onto opaque white so transparency and odd colour models become plain RGB. */
-    private static BufferedImage onWhite(BufferedImage src, int x, int y, int w, int h) {
+    /** Copies a region onto an opaque colour so transparency and odd colour models become plain RGB. */
+    private static BufferedImage onColor(BufferedImage src, int x, int y, int w, int h, int rgb) {
         BufferedImage out = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
         Graphics2D g = out.createGraphics();
         try {
-            g.setColor(Color.WHITE);
+            g.setColor(new Color(rgb));
             g.fillRect(0, 0, w, h);
             g.drawImage(src, 0, 0, w, h, x, y, x + w, y + h, null);
         } finally {
             g.dispose();
         }
         return out;
+    }
+
+    private static BufferedImage toArgb(BufferedImage src) {
+        BufferedImage out = new BufferedImage(src.getWidth(), src.getHeight(), BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = out.createGraphics();
+        try {
+            g.drawImage(src, 0, 0, null);
+        } finally {
+            g.dispose();
+        }
+        return out;
+    }
+
+    private static BufferedImage toRgb(BufferedImage src) {
+        return onColor(src, 0, 0, src.getWidth(), src.getHeight(), 0xFFFFFF);
     }
 
     /** Halves repeatedly while far larger than the target, which keeps big photos from aliasing. */
@@ -276,7 +301,8 @@ public final class ImageProcessor {
     }
 
     private static BufferedImage step(BufferedImage in, int w, int h) {
-        BufferedImage out = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
+        int type = in.getColorModel().hasAlpha() ? BufferedImage.TYPE_INT_ARGB : BufferedImage.TYPE_INT_RGB;
+        BufferedImage out = new BufferedImage(w, h, type);
         Graphics2D g = out.createGraphics();
         try {
             g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);

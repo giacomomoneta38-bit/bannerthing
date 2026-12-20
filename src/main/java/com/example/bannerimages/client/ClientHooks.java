@@ -18,9 +18,9 @@ import java.io.IOException;
 public final class ClientHooks {
     private ClientHooks() {}
 
-    public static void openEditor(String sessionId, byte[] preview, int targetW, int targetH) {
+    public static void openEditor(String sessionId, byte[] preview, int targetW, int targetH, String title) {
         try {
-            Minecraft.getInstance().setScreen(new BannerEditorScreen(sessionId, preview, targetW, targetH));
+            Minecraft.getInstance().setScreen(new BannerEditorScreen(sessionId, preview, targetW, targetH, title));
         } catch (IOException | RuntimeException e) {
             BannerImages.LOGGER.error("Could not open image editor", e);
             BannerNetwork.CHANNEL.sendToServer(ApplyEditPacket.cancel(sessionId));
