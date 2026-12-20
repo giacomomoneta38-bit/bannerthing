@@ -15,6 +15,7 @@ public final class ClientPackets {
 
     public static void zone(Net.Zone m) {
         ClientTimeSlow.setZone(m.entityId(), m.active(), m.radius(), m.slow());
+        if (m.active()) SandevistanLoop.start(m.entityId());
     }
 
     public static void trail(Net.Trail m) {

@@ -22,5 +22,38 @@
     "sounds": [
       "utilitypack:jarona_hit"
     ]
+  },
+  "sandevistan_activate": {
+    "subtitle": "subtitles.utilitypack.sandevistan_activate",
+    "sounds": [
+      {
+        "name": "utilitypack:sandevistan_activate"
+      }
+    ]
+  },
+  "sandevistan_loop": {
+    "subtitle": "subtitles.utilitypack.sandevistan_loop",
+    "sounds": [
+      {
+        "name": "utilitypack:sandevistan_loop"
+      }
+    ]
+  },
+  "sandevistan_end": {
+    "subtitle": "subtitles.utilitypack.sandevistan_end",
+    "sounds": [
+      {
+        "name": "utilitypack:sandevistan_end"
+      }
+    ]
+  },
+  "spiderman": {
+    "subtitle": "subtitles.utilitypack.spiderman",
+    "sounds": [
+      {
+        "name": "utilitypack:spiderman",
+        "stream": true
+      }
+    ]
   }
 }

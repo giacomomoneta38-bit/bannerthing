@@ -15,6 +15,11 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> PARRY_HIT = make("parry_hit");
     public static final RegistryObject<SoundEvent> JARONA = make("jarona");
     public static final RegistryObject<SoundEvent> JARONA_HIT = make("jarona_hit");
+    public static final RegistryObject<SoundEvent> SANDEVISTAN_ACTIVATE = make("sandevistan_activate");
+    public static final RegistryObject<SoundEvent> SANDEVISTAN_LOOP = make("sandevistan_loop");
+    public static final RegistryObject<SoundEvent> SANDEVISTAN_END = make("sandevistan_end");
+    /** Not used by anything: /playsound utilitypack:spiderman ... */
+    public static final RegistryObject<SoundEvent> SPIDERMAN = make("spiderman");
 
     private ModSounds() {}
 

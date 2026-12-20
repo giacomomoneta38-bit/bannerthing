@@ -5,6 +5,7 @@ import com.example.utilitypack.core.Grades;
 import com.example.utilitypack.core.HeatModel;
 import com.example.utilitypack.item.SandevistanItem;
 import com.example.utilitypack.net.Net;
+import com.example.utilitypack.registry.ModSounds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.network.chat.Component;
@@ -115,8 +116,7 @@ public class Overclock {
         TimeSlow.set(p, stats.radius(), stats.slow());
         Net.toLevel(p, new Net.Zone(p.getId(), true, (float) stats.radius(), (float) stats.slow()));
         ServerLevel level = p.serverLevel();
-        level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.0f, 1.7f);
-        level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.PLAYERS, 0.8f, 0.6f);
+        level.playSound(null, p.getX(), p.getY(), p.getZ(), ModSounds.SANDEVISTAN_ACTIVATE.get(), SoundSource.PLAYERS, 1.2f, 1.0f);
     }
 
     private static void deactivate(ServerPlayer p, State s) {
@@ -124,7 +124,7 @@ public class Overclock {
         s.active = false;
         s.syringe = false;
         stopField(p);
-        p.level().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 1.0f, 1.5f);
+        p.level().playSound(null, p.getX(), p.getY(), p.getZ(), ModSounds.SANDEVISTAN_END.get(), SoundSource.PLAYERS, 1.2f, 1.0f);
     }
 
     private static void stopField(ServerPlayer p) {
@@ -142,7 +142,7 @@ public class Overclock {
         ServerLevel level = p.serverLevel();
         level.sendParticles(RED, p.getX(), p.getEyeY() - 0.1, p.getZ(), 20, 0.25, 0.2, 0.25, 0.02);
         level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.GENERIC_EXTINGUISH_FIRE, SoundSource.PLAYERS, 1.0f, 0.7f);
-        level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 1.0f, 0.5f);
+        level.playSound(null, p.getX(), p.getY(), p.getZ(), ModSounds.SANDEVISTAN_END.get(), SoundSource.PLAYERS, 1.2f, 0.8f);
         say(p, "// SYSTEM OVERHEAT", ChatFormatting.RED);
     }
 
