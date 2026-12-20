@@ -23,6 +23,15 @@ jobs:
       - name: Build
         run: gradle build --no-daemon
 
+      - name: Check jar contents
+        run: |
+          for j in build/libs/*.jar; do
+            echo "== $j"
+            unzip -p "$j" META-INF/MANIFEST.MF | grep -i mixin || echo "NO MixinConfigs in manifest"
+            unzip -l "$j" | grep -E "refmap|mixins.json" || echo "NO mixin files"
+            unzip -p "$j" utilitypack.refmap.json | head -c 1500 || true
+          done
+
       - name: Upload jar
         uses: actions/upload-artifact@v4
         with:
