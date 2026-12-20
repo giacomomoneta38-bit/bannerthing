@@ -53,11 +53,8 @@ public final class AutoSmelt {
     public static final DeferredRegister<Codec<? extends IGlobalLootModifier>> LOOT =
             DeferredRegister.create(ForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, UtilityPack.MODID);
 
-    public static final Supplier<Codec<SmeltModifier>> CODEC = Suppliers.memoize(() ->
-            RecordCodecBuilder.create(inst -> LootModifier.codecStart(inst).apply(inst, SmeltModifier::new)));
-
     static {
-        LOOT.register("auto_smelt", CODEC);
+        LOOT.register("auto_smelt", SmeltModifier.CODEC);
     }
 
     private AutoSmelt() {}
@@ -90,6 +87,9 @@ public final class AutoSmelt {
     }
 
     public static class SmeltModifier extends LootModifier {
+        public static final Supplier<Codec<SmeltModifier>> CODEC = Suppliers.memoize(() ->
+                RecordCodecBuilder.create(inst -> codecStart(inst).apply(inst, SmeltModifier::new)));
+
         public SmeltModifier(LootItemCondition[] conditions) {
             super(conditions);
         }

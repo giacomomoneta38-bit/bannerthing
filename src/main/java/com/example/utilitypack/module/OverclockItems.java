@@ -56,7 +56,7 @@ public final class OverclockItems {
         stack.setHoverName(Component.literal("Suspicious Syringe")
                 .withStyle(s -> s.withItalic(false).withColor(ChatFormatting.LIGHT_PURPLE)));
         lore(stack,
-                line("Don't ask what's in it.", ChatFormatting.GRAY),
+                line("Do not ask what is in it.", ChatFormatting.GRAY),
                 line("Right-click to inject.", ChatFormatting.DARK_GRAY));
     }
 
