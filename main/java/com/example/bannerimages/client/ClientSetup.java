@@ -1,0 +1,30 @@
+package com.example.bannerimages.client;
+
+import com.example.bannerimages.BannerImages;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
+import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+public final class ClientSetup {
+    private ClientSetup() {}
+
+    @Mod.EventBusSubscriber(modid = BannerImages.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+    public static final class ModBus {
+        @SubscribeEvent
+        public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+            // Registering for the vanilla banner type replaces the vanilla renderer.
+            event.registerBlockEntityRenderer(BlockEntityType.BANNER, ImageBannerRenderer::new);
+        }
+    }
+
+    @Mod.EventBusSubscriber(modid = BannerImages.MODID, value = Dist.CLIENT)
+    public static final class ForgeBus {
+        @SubscribeEvent
+        public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+            ClientImageCache.clear();
+        }
+    }
+}
