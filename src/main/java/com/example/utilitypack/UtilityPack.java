@@ -1,6 +1,7 @@
 package com.example.utilitypack;
 
 import com.example.utilitypack.module.AutoSmelt;
+import com.example.utilitypack.module.FinalRide;
 import com.example.utilitypack.module.Jarona;
 import com.example.utilitypack.module.ModCommands;
 import com.example.utilitypack.module.Overclock;
@@ -39,6 +40,7 @@ public class UtilityPack {
         MinecraftForge.EVENT_BUS.register(new Overclock());
         MinecraftForge.EVENT_BUS.register(new Parry());
         MinecraftForge.EVENT_BUS.register(new Jarona());
+        MinecraftForge.EVENT_BUS.register(new FinalRide());
         MinecraftForge.EVENT_BUS.register(new ModCommands());
     }
 }

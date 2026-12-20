@@ -17,7 +17,6 @@ public final class UtilityConfig {
     private static final ForgeConfigSpec.BooleanValue REPLANT_NEEDS_SAPLING;
 
     private static final ForgeConfigSpec.BooleanValue OVERCLOCK_ENABLED;
-    private static final ForgeConfigSpec.IntValue GIVE_LEVEL;
     private static final ForgeConfigSpec.BooleanValue SLOW_OTHER_PLAYERS;
     private static final ForgeConfigSpec.IntValue SYRINGE_SECONDS;
     private static final ForgeConfigSpec.IntValue COMEDOWN_SECONDS;
@@ -57,8 +56,6 @@ public final class UtilityConfig {
         b.push("overclock");
         OVERCLOCK_ENABLED = b.comment("Turns the whole /sandy module on or off.")
                 .define("enabled", true);
-        GIVE_LEVEL = b.comment("Permission level needed for /sandy give and /sandy syringe.")
-                .defineInRange("giveLevel", 2, 0, 4);
         SLOW_OTHER_PLAYERS = b.comment("Also slow other players inside the field (mobs, projectiles and items are always slowed).",
                         "Players are slowed through their movement speed, everything else really runs at the slowed tick rate.")
                 .define("slowOtherPlayers", true);
@@ -69,8 +66,8 @@ public final class UtilityConfig {
         b.pop();
 
         b.push("parry");
-        PARRY_COOLDOWN = b.comment("Extra ticks (20 = 1 s) after a parry window before the sword can parry again.")
-                .defineInRange("cooldownTicks", 10, 0, 200);
+        PARRY_COOLDOWN = b.comment("Extra ticks (20 = 1 s) after a parry window ends before you can parry again. 0 = right away.")
+                .defineInRange("cooldownTicks", 0, 0, 200);
         PARRY_HOMING = b.comment("How hard reflected projectiles steer toward their original shooter each tick (0 = none, 1 = instant).")
                 .defineInRange("homing", 0.08, 0.0, 1.0);
         b.pop();
@@ -108,7 +105,6 @@ public final class UtilityConfig {
     public static boolean replantNeedsSapling() { return REPLANT_NEEDS_SAPLING.get(); }
 
     public static boolean overclockEnabled() { return OVERCLOCK_ENABLED.get(); }
-    public static int giveLevel() { return GIVE_LEVEL.get(); }
     public static boolean slowOtherPlayers() { return SLOW_OTHER_PLAYERS.get(); }
     public static int syringeTicks() { return SYRINGE_SECONDS.get() * 20; }
     public static int comedownTicks() { return COMEDOWN_SECONDS.get() * 20; }

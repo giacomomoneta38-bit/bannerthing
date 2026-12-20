@@ -46,7 +46,7 @@ public class SandevistanLoop extends AbstractTickableSoundInstance {
     public void tick() {
         Minecraft mc = Minecraft.getInstance();
         Entity e = mc.level == null ? null : mc.level.getEntity(entityId);
-        if (e == null || e.isRemoved() || !ClientTimeSlow.isOwner(e)) {
+        if (e == null || e.isRemoved() || !ClientTimeSlow.isSlowOwner(e)) {
             PLAYING.remove(entityId, this);
             this.stop();
             return;

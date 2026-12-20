@@ -2,6 +2,7 @@ package com.example.utilitypack.net;
 
 import com.example.utilitypack.UtilityPack;
 import com.example.utilitypack.module.Overclock;
+import com.example.utilitypack.module.Parry;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,7 +19,7 @@ import java.util.function.Supplier;
 
 /** Everything the server and the client tell each other. The mod is required on both sides. */
 public final class Net {
-    private static final String PROTOCOL = "1";
+    private static final String PROTOCOL = "2";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
             .named(new ResourceLocation(UtilityPack.MODID, "main"))
@@ -33,6 +34,12 @@ public final class Net {
         int id = 0;
         CHANNEL.messageBuilder(ToggleSandy.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(ToggleSandy::encode).decoder(ToggleSandy::decode).consumerMainThread(ToggleSandy::handle).add();
+        CHANNEL.messageBuilder(ParryRequest.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(ParryRequest::encode).decoder(ParryRequest::decode).consumerMainThread(ParryRequest::handle).add();
+        CHANNEL.messageBuilder(FinalRideFx.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(FinalRideFx::encode).decoder(FinalRideFx::decode).consumerMainThread(FinalRideFx::handle).add();
+        CHANNEL.messageBuilder(Holo.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(Holo::encode).decoder(Holo::decode).consumerMainThread(Holo::handle).add();
         CHANNEL.messageBuilder(Zone.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(Zone::encode).decoder(Zone::decode).consumerMainThread(Zone::handle).add();
         CHANNEL.messageBuilder(Trail.class, id++, NetworkDirection.PLAY_TO_CLIENT)
@@ -68,15 +75,50 @@ public final class Net {
         }
     }
 
+    /** Right-click with a sword: sent straight from the input, so it works whatever you're looking at. */
+    public record ParryRequest() {
+        static void encode(ParryRequest m, FriendlyByteBuf b) {}
+        static ParryRequest decode(FriendlyByteBuf b) { return new ParryRequest(); }
+        static void handle(ParryRequest m, Supplier<NetworkEvent.Context> ctx) {
+            ServerPlayer p = ctx.get().getSender();
+            if (p != null) Parry.open(p);
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
     // ------------------------------------------------------------------ server -> client
 
-    /** A time-slow field around an entity switched on/off. entityId -1 = forget all fields. */
-    public record Zone(int entityId, boolean active, float radius, float slow) {
+    /** Final Ride: phase 0 = start (play the song), 1 = screen goes black, 2 = subtitle line, 3 = back to normal. */
+    public record FinalRideFx(byte phase, String text) {
+        public static final byte START = 0, BLACK = 1, LINE = 2, END = 3;
+        static void encode(FinalRideFx m, FriendlyByteBuf b) { b.writeByte(m.phase); b.writeUtf(m.text, 256); }
+        static FinalRideFx decode(FriendlyByteBuf b) { return new FinalRideFx(b.readByte(), b.readUtf(256)); }
+        static void handle(FinalRideFx m, Supplier<NetworkEvent.Context> ctx) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.example.utilitypack.client.ClientPackets.finalRide(m));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** A Cyberpunk-style holo message popup. */
+    public record Holo(String from, String message) {
+        static void encode(Holo m, FriendlyByteBuf b) { b.writeUtf(m.from, 64); b.writeUtf(m.message, 1024); }
+        static Holo decode(FriendlyByteBuf b) { return new Holo(b.readUtf(64), b.readUtf(1024)); }
+        static void handle(Holo m, Supplier<NetworkEvent.Context> ctx) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.example.utilitypack.client.HoloMessages.show(m.from(), m.message()));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** A time field around an entity switched on/off. entityId -1 = forget all fields. stop = time stop (Final Ride). */
+    public record Zone(int entityId, boolean active, float radius, float slow, boolean stop) {
+        public Zone(int entityId, boolean active, float radius, float slow) {
+            this(entityId, active, radius, slow, false);
+        }
         static void encode(Zone m, FriendlyByteBuf b) {
-            b.writeInt(m.entityId); b.writeBoolean(m.active); b.writeFloat(m.radius); b.writeFloat(m.slow);
+            b.writeInt(m.entityId); b.writeBoolean(m.active); b.writeFloat(m.radius); b.writeFloat(m.slow); b.writeBoolean(m.stop);
         }
         static Zone decode(FriendlyByteBuf b) {
-            return new Zone(b.readInt(), b.readBoolean(), b.readFloat(), b.readFloat());
+            return new Zone(b.readInt(), b.readBoolean(), b.readFloat(), b.readFloat(), b.readBoolean());
         }
         static void handle(Zone m, Supplier<NetworkEvent.Context> ctx) {
             DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.example.utilitypack.client.ClientPackets.zone(m));

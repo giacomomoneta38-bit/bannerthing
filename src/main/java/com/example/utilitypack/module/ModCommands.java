@@ -1,12 +1,13 @@
 package com.example.utilitypack.module;
 
-import com.example.utilitypack.UtilityConfig;
+import com.example.utilitypack.net.Net;
 import com.example.utilitypack.UtilityPack;
 import com.example.utilitypack.core.Grades;
 import com.example.utilitypack.item.SandevistanItem;
 import com.example.utilitypack.registry.ModItems;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -20,6 +21,7 @@ import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -28,16 +30,20 @@ import java.util.Optional;
  * /sandy syringe [player] [count]  - syringes (also craftable)
  * /sandy toggle | status
  * /jarona [player]                 - Jarona (command only)
+ * /holomessage <targets> <from> <message>  - Cyberpunk holo message popup
+ * All operator-only.
  */
 public class ModCommands {
+    private static final int OP = 2;
     private static final ResourceLocation SYRINGE_RECIPE = new ResourceLocation(UtilityPack.MODID, "suspicious_syringe");
 
     @SubscribeEvent
     public void onRegister(RegisterCommandsEvent event) {
         CommandDispatcher<CommandSourceStack> d = event.getDispatcher();
+        // every command is operators only (permission level 2)
         d.register(Commands.literal("sandy")
+                .requires(s -> s.hasPermission(OP))
                 .then(Commands.literal("give")
-                        .requires(s -> s.hasPermission(UtilityConfig.giveLevel()))
                         .executes(c -> giveImplant(c, c.getSource().getPlayerOrException(), 3))
                         .then(Commands.argument("player", EntityArgument.player())
                                 .executes(c -> giveImplant(c, EntityArgument.getPlayer(c, "player"), 3))
@@ -45,7 +51,6 @@ public class ModCommands {
                                         .executes(c -> giveImplant(c, EntityArgument.getPlayer(c, "player"),
                                                 IntegerArgumentType.getInteger(c, "grade"))))))
                 .then(Commands.literal("syringe")
-                        .requires(s -> s.hasPermission(UtilityConfig.giveLevel()))
                         .executes(c -> giveSyringe(c, c.getSource().getPlayerOrException(), 1))
                         .then(Commands.argument("player", EntityArgument.player())
                                 .executes(c -> giveSyringe(c, EntityArgument.getPlayer(c, "player"), 1))
@@ -63,8 +68,16 @@ public class ModCommands {
                             c.getSource().sendSuccess(() -> Component.literal(text), false);
                             return 1;
                         })));
+        d.register(Commands.literal("holomessage")
+                .requires(s -> s.hasPermission(OP))
+                .then(Commands.argument("targets", EntityArgument.players())
+                        .then(Commands.argument("from", StringArgumentType.string())
+                                .then(Commands.argument("message", StringArgumentType.greedyString())
+                                        .executes(c -> holo(c, EntityArgument.getPlayers(c, "targets"),
+                                                StringArgumentType.getString(c, "from"),
+                                                StringArgumentType.getString(c, "message")))))));
         d.register(Commands.literal("jarona")
-                .requires(s -> s.hasPermission(UtilityConfig.giveLevel()))
+                .requires(s -> s.hasPermission(OP))
                 .executes(c -> giveJarona(c, c.getSource().getPlayerOrException()))
                 .then(Commands.argument("player", EntityArgument.player())
                         .executes(c -> giveJarona(c, EntityArgument.getPlayer(c, "player")))));
@@ -88,6 +101,14 @@ public class ModCommands {
         give(target, new ItemStack(ModItems.JARONA.get()));
         c.getSource().sendSuccess(() -> Component.literal("Gave " + target.getGameProfile().getName() + " Jarona"), true);
         return 1;
+    }
+
+    private static int holo(CommandContext<CommandSourceStack> c, Collection<ServerPlayer> targets, String from, String message) {
+        String f = from.length() > 48 ? from.substring(0, 48) : from;
+        String m = message.length() > 512 ? message.substring(0, 512) : message;
+        for (ServerPlayer p : targets) Net.toPlayer(p, new Net.Holo(f, m));
+        c.getSource().sendSuccess(() -> Component.literal("Holo message sent to " + targets.size() + " player" + (targets.size() == 1 ? "" : "s")), true);
+        return targets.size();
     }
 
     private static void give(ServerPlayer target, ItemStack stack) {

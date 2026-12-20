@@ -20,15 +20,15 @@ public final class Grades {
     }
 
     private static final Stats[] TABLE = {
-            new Stats("Mk.I",   0.60, 24, 7.0,  8.0,  8),
-            new Stats("Mk.II",  0.70, 28, 6.0,  8.0, 10),
-            new Stats("Mk.III", 0.78, 32, 5.0,  9.0, 10),
-            new Stats("Mk.IV",  0.85, 40, 4.5,  9.0, 12),
-            new Stats("Mk.V",   0.90, 48, 4.0, 10.0, 12),
+            new Stats("Mk.I",   0.65, 24, 7.0,  8.0,  8),
+            new Stats("Mk.II",  0.75, 28, 6.0,  8.0, 10),
+            new Stats("Mk.III", 0.82, 32, 5.0,  9.0, 10),
+            new Stats("Mk.IV",  0.88, 40, 4.5,  9.0, 12),
+            new Stats("Mk.V",   0.92, 48, 4.0, 10.0, 12),
     };
 
     /** What a syringe gives for its few seconds (no heat). */
-    public static final Stats SYRINGE = new Stats("Syringe", 0.80, 32, 0.0, 9.0, 0);
+    public static final Stats SYRINGE = new Stats("Syringe", 0.85, 32, 0.0, 9.0, 0);
 
     public static final int MIN_GRADE = 1;
     public static final int MAX_GRADE = TABLE.length;

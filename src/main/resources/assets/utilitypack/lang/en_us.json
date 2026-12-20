@@ -5,7 +5,7 @@
   "enchantment.utilitypack.auto_smelt": "Auto Smelt",
   "enchantment.utilitypack.parry": "Parry",
   "key.categories.utilitypack": "Utility Pack",
-  "key.utilitypack.sandevistan": "Sandevistan",
+  "key.utilitypack.sandevistan": "Quick Action",
   "death.attack.utilitypack.jarona": "%1$s was Jarona'd",
   "death.attack.utilitypack.jarona.player": "%1$s was Jarona'd by %2$s",
   "subtitles.utilitypack.parry_activate": "Parry ready",
@@ -15,5 +15,14 @@
   "subtitles.utilitypack.sandevistan_activate": "Sandevistan activates",
   "subtitles.utilitypack.sandevistan_loop": "Sandevistan hums",
   "subtitles.utilitypack.sandevistan_end": "Sandevistan shuts down",
-  "subtitles.utilitypack.spiderman": "Spider-Man"
+  "subtitles.utilitypack.spiderman": "Spider-Man",
+  "item.utilitypack.final_ride": "Final Ride",
+  "death.attack.utilitypack.final_ride": "%1$s took the Final Ride",
+  "death.attack.utilitypack.final_ride.player": "%1$s took the Final Ride",
+  "death.attack.utilitypack.final_ride_punch": "%1$s was sent to the moon",
+  "death.attack.utilitypack.final_ride_punch.player": "%1$s was sent to the moon by %2$s",
+  "subtitles.utilitypack.final_ride": "Final Ride",
+  "subtitles.utilitypack.donut": "Impact",
+  "subtitles.utilitypack.heavy_punch": "Heavy punch",
+  "subtitles.utilitypack.holomessage": "Holo message"
 }

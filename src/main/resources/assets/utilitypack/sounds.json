@@ -55,5 +55,41 @@
         "stream": true
       }
     ]
+  },
+  "final_ride": {
+    "subtitle": "subtitles.utilitypack.final_ride",
+    "sounds": [
+      {
+        "name": "utilitypack:final_ride",
+        "stream": true
+      }
+    ]
+  },
+  "donut": {
+    "subtitle": "subtitles.utilitypack.donut",
+    "sounds": [
+      {
+        "name": "utilitypack:donut",
+        "stream": false
+      }
+    ]
+  },
+  "heavy_punch": {
+    "subtitle": "subtitles.utilitypack.heavy_punch",
+    "sounds": [
+      {
+        "name": "utilitypack:heavy_punch",
+        "stream": false
+      }
+    ]
+  },
+  "holomessage": {
+    "subtitle": "subtitles.utilitypack.holomessage",
+    "sounds": [
+      {
+        "name": "utilitypack:holomessage",
+        "stream": false
+      }
+    ]
   }
 }

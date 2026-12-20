@@ -53,9 +53,9 @@ public class Jarona {
     private static final Map<UUID, Run> RUNS = new HashMap<>();
 
     public static boolean start(ServerPlayer p) {
-        if (RUNS.containsKey(p.getUUID())) return false;
+        if (RUNS.containsKey(p.getUUID()) || TimeSlow.isFrozen(p)) return false;
         RUNS.put(p.getUUID(), new Run(direction(p)));
-        p.level().playSound(null, p.getX(), p.getY(), p.getZ(), ModSounds.JARONA.get(), SoundSource.PLAYERS, 1.5f, 1.0f);
+        p.level().playSound(null, p, ModSounds.JARONA.get(), SoundSource.PLAYERS, 1.5f, 1.0f); // follows the player
         Net.toTrackingAndSelf(p, new Net.Trail(p.getId(), Net.Trail.FLASH, WINDUP));
         return true;
     }

@@ -18,6 +18,10 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> SANDEVISTAN_ACTIVATE = make("sandevistan_activate");
     public static final RegistryObject<SoundEvent> SANDEVISTAN_LOOP = make("sandevistan_loop");
     public static final RegistryObject<SoundEvent> SANDEVISTAN_END = make("sandevistan_end");
+    public static final RegistryObject<SoundEvent> FINAL_RIDE = make("final_ride");
+    public static final RegistryObject<SoundEvent> DONUT = make("donut");
+    public static final RegistryObject<SoundEvent> HEAVY_PUNCH = make("heavy_punch");
+    public static final RegistryObject<SoundEvent> HOLOMESSAGE = make("holomessage");
     /** Not used by anything: /playsound utilitypack:spiderman ... */
     public static final RegistryObject<SoundEvent> SPIDERMAN = make("spiderman");
 

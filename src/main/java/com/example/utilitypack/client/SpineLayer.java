@@ -31,7 +31,7 @@ public class SpineLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Ab
         ps.translate(0.0, 0.375, 0.2);
         ps.mulPose(Axis.YP.rotationDegrees(180f));
         ps.scale(0.75f, -0.75f, -0.75f);
-        int l = ClientTimeSlow.isOwner(player) ? 0xF000F0 : light;
+        int l = ClientTimeSlow.isSlowOwner(player) ? 0xF000F0 : light;
         Minecraft.getInstance().getItemRenderer().renderStatic(player, stack, ItemDisplayContext.NONE, false, ps, buffers,
                 player.level(), l, OverlayTexture.NO_OVERLAY, player.getId());
         ps.popPose();

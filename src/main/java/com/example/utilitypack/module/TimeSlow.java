@@ -12,22 +12,26 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Server side of the slowed time. Every entity (mob, arrow, item, falling block, TNT...) inside an
- * active field only gets some of its ticks, so it really runs in slow motion: movement, AI, attack
- * timers, fuses, gravity, all of it. Players are left alone here (their own client moves them);
- * Overclock slows them through movement speed instead.
+ * Server side of slowed / stopped time. Every non-player entity inside an active field only gets
+ * some of its ticks (or none, when time is stopped), so it really runs in slow motion.
+ * Players are frozen or slowed separately (their own client moves them).
  *
- * Called from ServerLevelMixin for every entity tick.
+ * A "stop" field (Final Ride) covers the whole dimension and freezes everything except its owner,
+ * including Sandevistan users.
  */
 public final class TimeSlow {
-    public record Zone(ServerPlayer owner, double radius, double slow) {}
+    public record Zone(ServerPlayer owner, double radius, double slow, boolean stop) {}
 
     private static final Map<UUID, Zone> ZONES = new HashMap<>();
 
     private TimeSlow() {}
 
     public static void set(ServerPlayer owner, double radius, double slow) {
-        ZONES.put(owner.getUUID(), new Zone(owner, radius, slow));
+        ZONES.put(owner.getUUID(), new Zone(owner, radius, slow, false));
+    }
+
+    public static void setStop(ServerPlayer owner) {
+        ZONES.put(owner.getUUID(), new Zone(owner, 1.0E7, 1.0, true));
     }
 
     public static void remove(ServerPlayer owner) {
@@ -42,16 +46,33 @@ public final class TimeSlow {
         return ZONES.values();
     }
 
+    /** Owner of a Sandevistan (slow, not stop) field. */
     public static boolean isOwner(Entity e) {
-        return e instanceof Player && ZONES.containsKey(e.getUUID());
+        Zone z = e instanceof Player ? ZONES.get(e.getUUID()) : null;
+        return z != null && !z.stop;
     }
 
-    /** Strongest slow affecting this spot (0 = none). Owners are never slowed. */
+    /** True if someone else's time stop holds this player in place. */
+    public static boolean isFrozen(Entity e) {
+        if (ZONES.isEmpty()) return false;
+        for (Zone z : ZONES.values()) {
+            if (z.stop && z.owner != e && z.owner.level() == e.level()) return true;
+        }
+        return false;
+    }
+
+    /** Strongest slow affecting this spot (0 = none, 1 = stopped). */
     public static double slowAt(Entity e) {
-        if (ZONES.isEmpty() || isOwner(e)) return 0;
+        if (ZONES.isEmpty()) return 0;
         double slow = 0;
+        boolean owner = isOwner(e);
         for (Zone z : ZONES.values()) {
             if (z.owner.level() != e.level() || !z.owner.isAlive()) continue;
+            if (z.stop) {
+                if (z.owner != e) return 1.0;
+                continue;
+            }
+            if (owner) continue;
             if (e.distanceToSqr(z.owner) <= z.radius * z.radius) slow = Math.max(slow, z.slow);
         }
         return slow;

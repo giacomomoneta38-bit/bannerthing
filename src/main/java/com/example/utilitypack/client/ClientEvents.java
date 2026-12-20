@@ -10,6 +10,12 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.ComputeFovModifierEvent;
+import net.minecraftforge.client.event.InputEvent;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import com.example.utilitypack.registry.ModEnchantments;
 import net.minecraftforge.client.event.RenderGuiEvent;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.client.event.sound.PlaySoundEvent;
@@ -36,6 +42,8 @@ public final class ClientEvents {
         Afterimages.tick();
         ScreenFx.tick();
         ClientPackets.tickParry();
+        ClientPackets.tickFinalRide();
+        HoloMessages.tick();
     }
 
     @SubscribeEvent
@@ -59,6 +67,21 @@ public final class ClientEvents {
         if (f > 0.01f) {
             int a = (int) (Math.min(1f, f) * 170);
             event.getGuiGraphics().fill(0, 0, w, h, (a << 24) | 0xFFFFFF);
+        }
+        HoloMessages.render(event.getGuiGraphics(), event.getPartialTick());
+        ClientPackets.renderFinalRide(event.getGuiGraphics(), w, h, event.getPartialTick());
+    }
+
+    /** Right-click with a Parry sword: ask the server for a window, whatever you're aiming at. */
+    @SubscribeEvent
+    public static void onUseKey(InputEvent.InteractionKeyMappingTriggered event) {
+        if (!event.isUseItem() || event.getHand() != InteractionHand.MAIN_HAND) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) return;
+        ItemStack stack = mc.player.getMainHandItem();
+        if (stack.getItem() instanceof SwordItem
+                && EnchantmentHelper.getTagEnchantmentLevel(ModEnchantments.PARRY.get(), stack) > 0) {
+            Net.CHANNEL.sendToServer(new Net.ParryRequest());
         }
     }
 
@@ -96,5 +119,6 @@ public final class ClientEvents {
         Afterimages.clear();
         ScreenFx.reset();
         ClientPackets.reset();
+        HoloMessages.clear();
     }
 }

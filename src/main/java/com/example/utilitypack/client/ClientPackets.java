@@ -14,8 +14,8 @@ public final class ClientPackets {
     // ---------------------------------------------------------------- time fields
 
     public static void zone(Net.Zone m) {
-        ClientTimeSlow.setZone(m.entityId(), m.active(), m.radius(), m.slow());
-        if (m.active()) SandevistanLoop.start(m.entityId());
+        ClientTimeSlow.setZone(m.entityId(), m.active(), m.radius(), m.slow(), m.stop());
+        if (m.active() && !m.stop()) SandevistanLoop.start(m.entityId());
     }
 
     public static void trail(Net.Trail m) {
@@ -88,7 +88,59 @@ public final class ClientPackets {
         return (prevFlash + (flash - prevFlash) * partial) / 6f;
     }
 
+    // ---------------------------------------------------------------- Final Ride
+
+    private static boolean black;
+    private static String line;
+    private static int lineAge;
+    private static net.minecraft.client.resources.sounds.SoundInstance song;
+
+    public static void finalRide(Net.FinalRideFx m) {
+        Minecraft mc = Minecraft.getInstance();
+        switch (m.phase()) {
+            case Net.FinalRideFx.START -> {
+                if (song != null) mc.getSoundManager().stop(song);
+                song = SimpleSoundInstance.forUI(ModSounds.FINAL_RIDE.get(), 1.0f, 1.0f);
+                mc.getSoundManager().play(song);
+            }
+            case Net.FinalRideFx.BLACK -> black = true;
+            case Net.FinalRideFx.LINE -> {
+                black = true;
+                line = m.text();
+                lineAge = 0;
+            }
+            default -> {
+                black = false;
+                line = null;
+            }
+        }
+    }
+
+    public static void tickFinalRide() {
+        if (line != null) lineAge++;
+    }
+
+    /** Black screen with our own subtitle, drawn over everything. */
+    public static void renderFinalRide(net.minecraft.client.gui.GuiGraphics g, int w, int h, float partial) {
+        if (!black) return;
+        g.fill(0, 0, w, h, 0xFF000000);
+        if (line == null) return;
+        Minecraft mc = Minecraft.getInstance();
+        float a = Math.min(1f, (lineAge + partial) / 15f);
+        int alpha = Math.max(4, (int) (a * 255));
+        float scale = 1.5f;
+        var pose = g.pose();
+        pose.pushPose();
+        pose.translate(w / 2f, h * 0.72f, 0);
+        pose.scale(scale, scale, 1f);
+        int tw = mc.font.width(line);
+        g.drawString(mc.font, line, -tw / 2, 0, (alpha << 24) | 0xF2F2F2, false);
+        pose.popPose();
+    }
+
     public static void reset() {
+        black = false;
+        line = null;
         dashTicks = 0;
         flash = prevFlash = 0;
         if (muteUntil >= 0) Minecraft.getInstance().getSoundManager().resume();

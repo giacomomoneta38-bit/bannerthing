@@ -60,25 +60,18 @@ public class Overclock {
 
     // ------------------------------------------------------------------ public API
 
-    /** Key press or /sandy toggle. */
+    /** Key press or /sandy toggle. Silent unless you're actually wearing one (it's a secret). */
     public static void toggle(ServerPlayer p) {
-        if (!UtilityConfig.overclockEnabled()) return;
+        if (!UtilityConfig.overclockEnabled() || TimeSlow.isFrozen(p)) return;
         State s = STATES.get(p.getUUID());
         if (s != null && s.active) {
-            if (s.syringe) say(p, "The syringe has to run its course.", ChatFormatting.GRAY);
-            else deactivate(p, s);
+            if (!s.syringe) deactivate(p, s);
             return;
         }
         int grade = SandevistanItem.grade(p.getItemBySlot(EquipmentSlot.HEAD));
-        if (grade == 0) {
-            say(p, "You need a Sandevistan in your head slot.", ChatFormatting.GRAY);
-            return;
-        }
+        if (grade == 0) return;
         s = STATES.computeIfAbsent(p.getUUID(), k -> new State());
-        if (!s.heat.canActivate()) {
-            say(p, s.heat.crashed() ? "Overheated. Cooling down..." : "Too hot. Let it cool.", ChatFormatting.RED);
-            return;
-        }
+        if (!s.heat.canActivate()) return;
         activate(p, s, Grades.of(grade), false, 0);
     }
 
@@ -86,10 +79,7 @@ public class Overclock {
     public static boolean injectSyringe(ServerPlayer p) {
         if (!UtilityConfig.overclockEnabled()) return false;
         State s = STATES.computeIfAbsent(p.getUUID(), k -> new State());
-        if (s.active) {
-            say(p, "Already running.", ChatFormatting.GRAY);
-            return false;
-        }
+        if (s.active || TimeSlow.isFrozen(p)) return false;
         p.level().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.HONEY_DRINK, SoundSource.PLAYERS, 1.0f, 0.6f);
         activate(p, s, Grades.SYRINGE, true, UtilityConfig.syringeTicks());
         return true;
@@ -115,8 +105,7 @@ public class Overclock {
         s.stats = stats;
         TimeSlow.set(p, stats.radius(), stats.slow());
         Net.toLevel(p, new Net.Zone(p.getId(), true, (float) stats.radius(), (float) stats.slow()));
-        ServerLevel level = p.serverLevel();
-        level.playSound(null, p.getX(), p.getY(), p.getZ(), ModSounds.SANDEVISTAN_ACTIVATE.get(), SoundSource.PLAYERS, 1.2f, 1.0f);
+        p.level().playSound(null, p, ModSounds.SANDEVISTAN_ACTIVATE.get(), SoundSource.PLAYERS, 1.2f, 1.0f);
     }
 
     private static void deactivate(ServerPlayer p, State s) {
@@ -124,7 +113,7 @@ public class Overclock {
         s.active = false;
         s.syringe = false;
         stopField(p);
-        p.level().playSound(null, p.getX(), p.getY(), p.getZ(), ModSounds.SANDEVISTAN_END.get(), SoundSource.PLAYERS, 1.2f, 1.0f);
+        p.level().playSound(null, p, ModSounds.SANDEVISTAN_END.get(), SoundSource.PLAYERS, 1.2f, 1.0f);
     }
 
     private static void stopField(ServerPlayer p) {
@@ -232,15 +221,16 @@ public class Overclock {
         double r2 = st.radius() * st.radius();
         for (ServerPlayer other : owner.serverLevel().players()) {
             if (other == owner || TimeSlow.isOwner(other) || other.isSpectator() || other.distanceToSqr(owner) > r2) continue;
+            double amount = Math.min(0.95, st.slow() + 0.1); // players get it a bit harder than the world
             AttributeInstance speed = other.getAttribute(Attributes.MOVEMENT_SPEED);
             if (speed != null && speed.getModifier(SLOWED_ID) == null) {
                 speed.addTransientModifier(new AttributeModifier(SLOWED_ID, "utilitypack.slowed",
-                        -st.slow(), AttributeModifier.Operation.MULTIPLY_TOTAL));
+                        -amount, AttributeModifier.Operation.MULTIPLY_TOTAL));
             }
             AttributeInstance atk = other.getAttribute(Attributes.ATTACK_SPEED);
             if (atk != null && atk.getModifier(SLOWED_ATK_ID) == null) {
                 atk.addTransientModifier(new AttributeModifier(SLOWED_ATK_ID, "utilitypack.slowed_attack",
-                        -st.slow(), AttributeModifier.Operation.MULTIPLY_TOTAL));
+                        -amount, AttributeModifier.Operation.MULTIPLY_TOTAL));
             }
             PLAYER_SLOW.put(other.getUUID(), now + 6);
         }
@@ -299,7 +289,7 @@ public class Overclock {
         Net.toPlayer(p, new Net.Zone(-1, false, 0, 0));
         for (TimeSlow.Zone z : TimeSlow.zones()) {
             if (z.owner().level() == p.level()) {
-                Net.toPlayer(p, new Net.Zone(z.owner().getId(), true, (float) z.radius(), (float) z.slow()));
+                Net.toPlayer(p, new Net.Zone(z.owner().getId(), true, (float) z.radius(), (float) z.slow(), z.stop()));
             }
         }
     }

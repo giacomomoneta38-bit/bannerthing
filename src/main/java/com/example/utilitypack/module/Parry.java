@@ -11,7 +11,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.AbstractHurtingProjectile;
@@ -26,7 +26,6 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.ProjectileImpactEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
@@ -36,8 +35,8 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * ULTRAKILL-style parry. Right-click a sword with Parry to open a short window. A projectile that
- * hits you inside it does nothing to you; it flies back at twice the speed it hit you with, gently
+ * ULTRAKILL-style parry. Right-click a sword with Parry to open a short window of full i-frames.
+ * A projectile that hits you inside it does nothing to you; it flies back at twice the speed it hit you with, gently
  * homing on whoever shot it.
  */
 public class Parry {
@@ -57,23 +56,30 @@ public class Parry {
 
     // ------------------------------------------------------------------ opening the window
 
-    @SubscribeEvent
-    public void onRightClick(PlayerInteractEvent.RightClickItem event) {
-        if (event.getLevel().isClientSide() || !(event.getEntity() instanceof ServerPlayer p)) return;
-        ItemStack stack = event.getItemStack();
+    /** Ticks added to every window to cover the trip from your click to the server. */
+    private static final int LATENCY_GRACE = 2;
+    /** player -> first tick they may parry again */
+    private static final Map<UUID, Long> NEXT = new HashMap<>();
+
+    /**
+     * Called from the client's right-click (ParryRequest), whatever you're looking at: air, a block,
+     * or an entity. While the window is open you have full i-frames; projectiles get sent back.
+     */
+    public static void open(ServerPlayer p) {
+        if (TimeSlow.isFrozen(p) || !p.isAlive() || p.isSpectator()) return;
+        ItemStack stack = p.getMainHandItem();
         if (!(stack.getItem() instanceof SwordItem)) return;
         int level = EnchantmentHelper.getTagEnchantmentLevel(ModEnchantments.PARRY.get(), stack);
-        if (level <= 0 || p.getCooldowns().isOnCooldown(stack.getItem())) return;
+        if (level <= 0) return;
+        long now = p.level().getGameTime();
+        Long next = NEXT.get(p.getUUID());
+        if (next != null && now < next) return;
 
         int window = ModEnchantments.ParryEnchantment.windowTicks(level);
-        long now = p.level().getGameTime();
-        WINDOWS.put(p.getUUID(), now + window);
-        p.getCooldowns().addCooldown(stack.getItem(), window + UtilityConfig.parryCooldown());
-        p.swing(event.getHand(), true);
-        p.level().playSound(null, p.getX(), p.getY(), p.getZ(), ModSounds.PARRY_ACTIVATE.get(), SoundSource.PLAYERS, 1.0f, 1.0f);
-
-        event.setCanceled(true);
-        event.setCancellationResult(InteractionResult.SUCCESS);
+        WINDOWS.put(p.getUUID(), now + window + LATENCY_GRACE);
+        NEXT.put(p.getUUID(), now + window + Math.max(1, UtilityConfig.parryCooldown()));
+        p.swing(InteractionHand.MAIN_HAND, true);
+        p.level().playSound(null, p, ModSounds.PARRY_ACTIVATE.get(), SoundSource.PLAYERS, 1.0f, 1.0f);
     }
 
     private static boolean inWindow(ServerPlayer p) {
@@ -108,7 +114,7 @@ public class Parry {
         parried(p, proj.position());
     }
 
-    /** Anything projectile-ish that still gets through during the window or the immunity is cancelled. */
+    /** The window and the moment after a parry are full i-frames: no damage of any kind. */
     @SubscribeEvent
     public void onAttack(LivingAttackEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer p)) return;
@@ -116,9 +122,9 @@ public class Parry {
             event.setCanceled(true);
             return;
         }
-        if (inWindow(p) && event.getSource().is(DamageTypeTags.IS_PROJECTILE)) {
+        if (inWindow(p)) {
             event.setCanceled(true);
-            parried(p, p.getEyePosition());
+            if (event.getSource().is(DamageTypeTags.IS_PROJECTILE)) parried(p, p.getEyePosition());
         }
     }
 
@@ -207,12 +213,14 @@ public class Parry {
     public void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         WINDOWS.remove(event.getEntity().getUUID());
         IMMUNE.remove(event.getEntity().getUUID());
+        NEXT.remove(event.getEntity().getUUID());
     }
 
     @SubscribeEvent
     public void onServerStopping(ServerStoppingEvent event) {
         WINDOWS.clear();
         IMMUNE.clear();
+        NEXT.clear();
         HOMING.clear();
     }
 }

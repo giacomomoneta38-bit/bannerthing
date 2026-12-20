@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "utilitypack:jarona"
+    "utilitypack:jarona",
+    "utilitypack:final_ride"
   ]
 }
