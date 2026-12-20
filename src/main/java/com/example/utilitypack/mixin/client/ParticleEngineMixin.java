@@ -18,7 +18,7 @@ public abstract class ParticleEngineMixin {
 
     // Forge's render overload (with the Frustum). Optional: if it ever changes, particles just move in steps.
     @ModifyVariable(method = "render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;Lnet/minecraft/client/renderer/LightTexture;Lnet/minecraft/client/Camera;FLnet/minecraft/client/renderer/culling/Frustum;)V",
-            at = @At("HEAD"), argsOnly = true, require = 0)
+            at = @At("HEAD"), argsOnly = true, require = 0, remap = false)
     private float utilitypack$smoothParticles(float partialTick) {
         return ClientTimeSlow.particlePartial(partialTick);
     }
