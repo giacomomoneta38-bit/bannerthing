@@ -58,3 +58,20 @@ Config: `config/utilitypack-common.toml`.
 - **/holomessage `<targets> <from> <message>`**: a Cyberpunk-style holo popup with a sound, e.g. `/holomessage @a "Jackie Welles" Choom, where you at?`
 
 All commands are operator-only.
+
+## Legendary swords (command / creative only)
+- **Dawnwalker**: Dawn builds while held. Right-click Sunrise wave, sneak + right-click Daybreak, **V** at 100 for Solstice.
+- **Nightfall**: Entropy builds on hits. Right-click Eclipse, sneak + right-click Eventide, **V** at 100 for Eternal Night.
+- **Chronos**: slows projectiles near you, faster swings, **V** at 100 freezes enemies within 10 blocks for 4 s.
+- Dawnwalker vs Nightfall: resonance within 12 blocks; answer a blocked strike within 1.5 s to start the duel. The winner gets Heart / Crown / Essence and THE LAST SOVEREIGN.
+
+## Lore structures (rare, generate on their own)
+Fallen Kingdom (plains/savanna/meadow), Forgotten Settlement (forests), Deepworks (mine, with the Sovereign Altar at the bottom),
+Celestial Citadel (floating at y≈150, vault + guardians), The Witness (very rare; its statue points to the Witness's Rest 700-1100 blocks away).
+
+## The Underthrone
+Right-click the Sovereign Altar holding Dawnwalker or Nightfall (everyone within 6 blocks comes along). Kaelor, the First Sovereign,
+only takes damage from those two swords, and his Aegis alternates which one he resists. The altar at the entrance takes you home.
+
+## Mimic Knight
+Every 7 Minecraft days one appears for a random survival player (one at a time). `/mimic summon <player>` to test.
