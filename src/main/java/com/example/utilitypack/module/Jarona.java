@@ -266,13 +266,30 @@ public class Jarona {
         for (Finish f : done) {
             TimeSlow.release(f.victim());
             Vec3 at = f.victim().getBoundingBox().getCenter();
-            f.victim().level().playSound(null, at.x, at.y, at.z, ModSounds.JARONA_HIT.get(), SoundSource.PLAYERS, 1.6f, 1.0f);
-            kill(f.victim(), FINISHER, f.user());
+            // lift the black screen first: while it's up the client mutes every other sound,
+            // which is what swallowed the hit before
             if (f.victim() instanceof ServerPlayer vp) Net.toPlayer(vp, new Net.CineFx(Net.CineFx.END, 0, ""));
             boolean more = false;
             for (Finish g : FINISHES) if (g.user() == f.user()) more = true;
             if (!more) Net.toPlayer(f.user(), new Net.CineFx(Net.CineFx.END, 0, ""));
+            kill(f.victim(), FINISHER, f.user());
+            // and land the hit a couple of ticks later, once the screen is back
+            LATE_HITS.add(new LateHit((ServerLevel) f.victim().level(), at, now + 2));
         }
+    }
+
+    private record LateHit(ServerLevel level, Vec3 at, long when) {}
+
+    private static final List<LateHit> LATE_HITS = new ArrayList<>();
+
+    private static void tickLateHits(long now) {
+        if (LATE_HITS.isEmpty()) return;
+        LATE_HITS.removeIf(h -> {
+            if (now < h.when()) return false;
+            h.level().playSound(null, h.at().x, h.at().y, h.at().z, ModSounds.JARONA_HIT.get(), SoundSource.PLAYERS, 1.6f, 1.0f);
+            h.level().sendParticles(ParticleTypes.FLASH, h.at().x, h.at().y, h.at().z, 1, 0, 0, 0, 0);
+            return true;
+        });
     }
 
     private static void kill(LivingEntity victim, ResourceKey<DamageType> type, ServerPlayer user) {
@@ -446,6 +463,7 @@ public class Jarona {
         if (event.phase != TickEvent.Phase.END) return;
         long now = event.getServer().overworld().getGameTime();
         tickFinishers(now);
+        tickLateHits(now);
         tickLasts(now);
         if ((now & 63) == 0) IMMUNE.values().removeIf(t -> t < now);
     }
