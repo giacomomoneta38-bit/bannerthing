@@ -26,6 +26,7 @@ public final class ModTabs {
                 out.accept(ModItems.HEALING_STAFF_2.get());
                 out.accept(ModItems.HEALING_STAFF_3.get());
                 out.accept(ModItems.RAIN_BOOTS.get());
+                out.accept(ModItems.RED_SCARF.get());
                 out.accept(ModItems.BULLY.get());
                 out.accept(ModItems.GENIUS.get());
                 out.accept(ModItems.SALESMAN.get());

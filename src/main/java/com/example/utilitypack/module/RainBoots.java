@@ -33,7 +33,7 @@ import java.util.function.Supplier;
  * raindrop. No fall damage in the rain. Very rare chest loot.
  */
 public class RainBoots {
-    public static final int HOP_COOLDOWN = 8; // keeps the server's anti-fly check happy (you always fall a little)
+    public static final int HOP_COOLDOWN = 9; // keeps the server's anti-fly check happy (you always fall a little)
     private static final Map<UUID, Long> LAST = new HashMap<>();
 
     public static boolean wearing(LivingEntity e) {

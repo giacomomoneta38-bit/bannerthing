@@ -22,7 +22,7 @@ import java.util.function.Supplier;
 
 /** Everything the server and the client tell each other. The mod is required on both sides. */
 public final class Net {
-    private static final String PROTOCOL = "4";
+    private static final String PROTOCOL = "5";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
             .named(new ResourceLocation(UtilityPack.MODID, "main"))
@@ -59,6 +59,8 @@ public final class Net {
                 .encoder(OpenEyeEditor::encode).decoder(OpenEyeEditor::decode).consumerMainThread(OpenEyeEditor::handle).add();
         CHANNEL.messageBuilder(Music.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(Music::encode).decoder(Music::decode).consumerMainThread(Music::handle).add();
+        CHANNEL.messageBuilder(Whip.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(Whip::encode).decoder(Whip::decode).consumerMainThread(Whip::handle).add();
         CHANNEL.messageBuilder(Zone.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(Zone::encode).decoder(Zone::decode).consumerMainThread(Zone::handle).add();
         CHANNEL.messageBuilder(Trail.class, id++, NetworkDirection.PLAY_TO_CLIENT)
@@ -146,6 +148,16 @@ public final class Net {
         static OpenEyeEditor decode(FriendlyByteBuf b) { return new OpenEyeEditor(b.readFloat(), b.readFloat(), b.readFloat()); }
         static void handle(OpenEyeEditor m, Supplier<NetworkEvent.Context> ctx) {
             DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.example.utilitypack.client.EyeEditorScreen.open(m.spacing(), m.height(), m.depth()));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** Draw a Scarf Whip from this player for `ticks`. */
+    public record Whip(int entityId, int ticks) {
+        static void encode(Whip m, FriendlyByteBuf b) { b.writeInt(m.entityId); b.writeVarInt(m.ticks); }
+        static Whip decode(FriendlyByteBuf b) { return new Whip(b.readInt(), b.readVarInt()); }
+        static void handle(Whip m, Supplier<NetworkEvent.Context> ctx) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.example.utilitypack.client.ScarfClient.whip(m.entityId()));
             ctx.get().setPacketHandled(true);
         }
     }

@@ -5,6 +5,7 @@ import com.example.utilitypack.item.BullyItem;
 import com.example.utilitypack.item.FinalRideItem;
 import com.example.utilitypack.item.GeniusItem;
 import com.example.utilitypack.item.RainBootsMaterial;
+import com.example.utilitypack.item.RedScarfItem;
 import com.example.utilitypack.item.SalesmanItem;
 import net.minecraft.world.item.ArmorItem;
 import com.example.utilitypack.item.HealingStaffItem;
@@ -43,6 +44,10 @@ public final class ModItems {
     /** Very rare chest loot. Hop on the raindrops. */
     public static final RegistryObject<ArmorItem> RAIN_BOOTS = ITEMS.register("rain_boots",
             () -> new ArmorItem(RainBootsMaterial.INSTANCE, ArmorItem.Type.BOOTS, new Item.Properties().rarity(Rarity.RARE)));
+
+    /** Ralsei's scarf. Crafted. */
+    public static final RegistryObject<RedScarfItem> RED_SCARF = ITEMS.register("red_scarf",
+            () -> new RedScarfItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
 
     // admin items (not obtainable in survival)
     public static final RegistryObject<BullyItem> BULLY = ITEMS.register("bully",

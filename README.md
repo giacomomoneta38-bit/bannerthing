@@ -22,12 +22,13 @@ Install the jar on the **server and every client** (it has client visuals, a key
   - Tier 1: 25 % + 3 hearts, 10 s cooldown.
   - Greater: 35 % + 2 hearts, 15 s cooldown. Crafted from the staff, 4 diamond blocks, 2 emerald blocks and 2 golden apples.
   - Supreme: 50 % + 3 hearts, 20 s cooldown. Crafted from the Greater staff, 5 netherite ingots, 2 enchanted golden apples, a totem and a nether star.
-- **Rain Boots** (1.5 % of chests): while rain falls on you, tap jump in mid-air to hop off the raindrops. No fall damage in the rain.
+- **Rain Boots** (1.5 % of chests): while rain falls on you, tap jump in mid-air to hop off the raindrops (35 % higher than before). No fall damage in the rain.
 - **Bully** [admin]: 3-heart punches through armor, 75 % damage reduction while held, door kicks (`/bully gui` sets the eye glow).
   - Right-click: toggle the ambience; below 2 hearts: ENRAGED for 60 s.
   - Sneak + hold 5 s: RAGE for the length of the rage theme.
 - **Genius** [admin]: right-click toggles the theme; sneak + hold 3 s plays theme 2.
 - **Salesman** [admin]: right-click shoots yellow shots. Sneak + hold 3 s plays the theme; do it again during the theme for [BIG] mode ([BIG SHOT]s).
+- **Red Scarf** (crafted: 5 red wool, 2 pink wool, 1 string): hold it in either hand to wear it, and healing is boosted 33 %, both what you receive and what your Healing Staff gives. Sneak + right-click: Scarf Whip, an 8-block lash.
 - Creative tab "Utility Pack" has every item.
 
 Config: `config/utilitypack-common.toml`.

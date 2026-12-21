@@ -29,7 +29,7 @@ public final class RainBootsClient {
         if (!RainBoots.wearing(p) || !RainBoots.inRain(p)) return;
 
         cooldown = RainBoots.HOP_COOLDOWN;
-        p.setDeltaMovement(p.getDeltaMovement().x, 0.32, p.getDeltaMovement().z);
+        p.setDeltaMovement(p.getDeltaMovement().x, 0.432, p.getDeltaMovement().z);
         p.fallDistance = 0;
         for (int i = 0; i < 6; i++) {
             mc.level.addParticle(ParticleTypes.SPLASH, p.getX() + (p.getRandom().nextDouble() - 0.5) * 0.6, p.getY(),

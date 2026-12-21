@@ -67,12 +67,35 @@ public final class OmegaClient {
 
     public static void clear() {
         STATES.clear();
+        CHARGING.clear();
         THEMES.clear();
         Jarona.OMEGA_CLIENT.clear();
     }
 
+    private static final Map<Integer, FollowSound> CHARGING = new HashMap<>();
+
+    /** Sneaking + holding Jarona (not yet Omega) = charging. */
+    private static boolean charging(Entity e) {
+        return e instanceof net.minecraft.world.entity.player.Player p && p.isAlive() && p.isUsingItem() && p.isCrouching()
+                && p.getUseItem().is(com.example.utilitypack.registry.ModItems.JARONA.get()) && !Jarona.OMEGA_CLIENT.contains(p.getId());
+    }
+
+    private static void tickCharging(Minecraft mc) {
+        CHARGING.values().removeIf(FollowSound::isStopped);
+        for (net.minecraft.world.entity.player.Player p : mc.level.players()) {
+            if (!charging(p) || CHARGING.containsKey(p.getId())) continue;
+            FollowSound s = new FollowSound(ModSounds.OMEGA_POWERING_UP.get(), p, false, id -> {
+                Entity e = Minecraft.getInstance().level == null ? null : Minecraft.getInstance().level.getEntity(id);
+                return e != null && charging(e);
+            });
+            CHARGING.put(p.getId(), s);
+            mc.getSoundManager().play(s);
+        }
+    }
+
     public static void tick() {
         Minecraft mc = Minecraft.getInstance();
+        if (mc.level != null) tickCharging(mc);
         if (mc.level == null || STATES.isEmpty()) return;
         for (int id : STATES.keySet()) {
             Entity e = mc.level.getEntity(id);

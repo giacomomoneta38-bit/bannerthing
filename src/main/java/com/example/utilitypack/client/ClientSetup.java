@@ -37,7 +37,10 @@ public final class ClientSetup {
     public static void onLayers(EntityRenderersEvent.AddLayers event) {
         for (String skin : event.getSkins()) {
             PlayerRenderer renderer = event.getSkin(skin);
-            if (renderer != null) renderer.addLayer(new SpineLayer(renderer));
+            if (renderer != null) {
+                renderer.addLayer(new SpineLayer(renderer));
+                renderer.addLayer(new ScarfLayer(renderer));
+            }
         }
     }
 }

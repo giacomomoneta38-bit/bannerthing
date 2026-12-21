@@ -274,5 +274,22 @@
         "attenuation_distance": 48
       }
     ]
+  },
+  "last_jarona_clash_loop": {
+    "subtitle": "subtitles.utilitypack.last_jarona_clash_loop",
+    "sounds": [
+      {
+        "name": "utilitypack:last_jarona_clash_loop"
+      }
+    ]
+  },
+  "omega_powering_up": {
+    "subtitle": "subtitles.utilitypack.omega_powering_up",
+    "sounds": [
+      {
+        "name": "utilitypack:omega_powering_up",
+        "attenuation_distance": 32
+      }
+    ]
   }
 }

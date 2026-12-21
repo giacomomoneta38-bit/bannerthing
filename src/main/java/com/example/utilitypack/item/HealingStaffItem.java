@@ -1,5 +1,6 @@
 package com.example.utilitypack.item;
 
+import com.example.utilitypack.module.Scarf;
 import com.example.utilitypack.net.Net;
 import com.example.utilitypack.registry.ModSounds;
 import net.minecraft.ChatFormatting;
@@ -53,8 +54,9 @@ public class HealingStaffItem extends Item {
         ServerPlayer target = aim(user);
         if (target == null) return InteractionResultHolder.fail(stack);
 
-        float amount = Math.min(heal(target.getMaxHealth()), target.getMaxHealth() - target.getHealth());
-        target.heal(heal(target.getMaxHealth()));
+        float give = heal(target.getMaxHealth()) * (Scarf.holding(user) ? Scarf.HEAL_BONUS : 1f);
+        float amount = Math.min(give, target.getMaxHealth() - target.getHealth());
+        target.heal(give);
         ServerLevel sl = user.serverLevel();
         sl.playSound(null, target, ModSounds.HEAL.get(), SoundSource.PLAYERS, 1.2f, 1.0f);
         sl.sendParticles(ParticleTypes.HAPPY_VILLAGER, target.getX(), target.getY(1.0), target.getZ(), 14, 0.45, 0.6, 0.45, 0.1);

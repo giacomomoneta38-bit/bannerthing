@@ -55,6 +55,7 @@ public final class ClientEvents {
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
             Afterimages.render(event.getPoseStack(), event.getCamera(), event.getPartialTick());
             HealNumbers.render(event.getPoseStack(), event.getCamera(), event.getPartialTick());
+            ScarfClient.render(event.getPoseStack(), event.getCamera(), event.getPartialTick());
         }
     }
 
@@ -121,6 +122,7 @@ public final class ClientEvents {
         Cinematics.reset();
         OmegaClient.clear();
         MusicClient.clear();
+        ScarfClient.clear();
     }
 
     @SubscribeEvent
@@ -133,7 +135,9 @@ public final class ClientEvents {
         Cinematics.reset();
         OmegaClient.clear();
         MusicClient.clear();
+        ScarfClient.clear();
         HealNumbers.clear();
         MusicClient.clear();
+        ScarfClient.clear();
     }
 }

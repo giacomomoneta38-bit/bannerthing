@@ -59,5 +59,10 @@
   "subtitles.utilitypack.genius_theme": "Genius theme",
   "subtitles.utilitypack.genius_theme_2": "Genius theme",
   "subtitles.utilitypack.salesman_theme": "Salesman theme",
-  "subtitles.utilitypack.salesman_big_theme": "[BIG] theme"
+  "subtitles.utilitypack.salesman_big_theme": "[BIG] theme",
+  "item.utilitypack.red_scarf": "Red Scarf",
+  "subtitles.utilitypack.last_jarona_clash_loop": "Clash",
+  "subtitles.utilitypack.omega_powering_up": "Powering up",
+  "death.attack.utilitypack.scarf_whip": "%1$s was whipped",
+  "death.attack.utilitypack.scarf_whip.player": "%1$s was whipped by %2$s's scarf"
 }

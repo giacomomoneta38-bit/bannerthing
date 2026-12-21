@@ -32,6 +32,22 @@ public final class Cinematics {
     private static int qteResultAge = -1;
     private static boolean qteSuccess;
 
+    private static net.minecraft.client.resources.sounds.SoundInstance clashLoop;
+
+    private static void startClash() {
+        Minecraft mc = Minecraft.getInstance();
+        stopClash();
+        clashLoop = new SimpleSoundInstance(ModSounds.LAST_JARONA_CLASH_LOOP.getId(), net.minecraft.sounds.SoundSource.MASTER,
+                1.0f, 1.0f, net.minecraft.util.RandomSource.create(), true, 0,
+                net.minecraft.client.resources.sounds.SoundInstance.Attenuation.NONE, 0, 0, 0, true);
+        mc.getSoundManager().play(clashLoop);
+    }
+
+    private static void stopClash() {
+        if (clashLoop != null) Minecraft.getInstance().getSoundManager().stop(clashLoop);
+        clashLoop = null;
+    }
+
     private static String sub;
     private static int subAge, subTicks;
 
@@ -63,9 +79,11 @@ public final class Cinematics {
                 mode = Mode.HUSH;
                 age = 0;
                 mc.getSoundManager().stop();
+                startClash();
             }
             case Net.CineFx.QTE -> {
                 mc.getSoundManager().stop();
+                startClash();
                 mode = Mode.QTE;
                 age = 0;
                 qteSent = false;
@@ -73,6 +91,7 @@ public final class Cinematics {
                 while (mc.options.keyJump.consumeClick()) { } // ignore presses from before the prompt
             }
             case Net.CineFx.DIALOGUE -> {
+                stopClash();
                 mode = Mode.DIALOGUE;
                 age = 0;
                 lines = Arrays.asList(m.text().split("\n"));
@@ -83,6 +102,7 @@ public final class Cinematics {
                 subTicks = Math.max(20, m.ticks());
             }
             default -> {
+                stopClash();
                 boolean wasActive = mode != Mode.NONE;
                 mode = Mode.NONE;
                 lines = List.of();
@@ -228,6 +248,7 @@ public final class Cinematics {
     }
 
     public static void reset() {
+        stopClash();
         mode = Mode.NONE;
         lines = List.of();
         sub = null;
