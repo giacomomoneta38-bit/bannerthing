@@ -18,9 +18,10 @@ import java.io.IOException;
 public final class ClientHooks {
     private ClientHooks() {}
 
-    public static void openEditor(String sessionId, byte[] preview, int targetW, int targetH, String title) {
+    public static void openEditor(String sessionId, byte[] preview, int targetW, int targetH, String title,
+                                  boolean bed, boolean pillow, boolean lock) {
         try {
-            Minecraft.getInstance().setScreen(new BannerEditorScreen(sessionId, preview, targetW, targetH, title));
+            Minecraft.getInstance().setScreen(new BannerEditorScreen(sessionId, preview, targetW, targetH, title, bed, pillow, lock));
         } catch (IOException | RuntimeException e) {
             BannerImages.LOGGER.error("Could not open image editor", e);
             BannerNetwork.CHANNEL.sendToServer(ApplyEditPacket.cancel(sessionId));

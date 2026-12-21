@@ -31,6 +31,13 @@ public final class ClientImageCache {
      * Returns the texture for an id, or null while it is still being fetched
      * (the first call asks the server for it) or if it isn't available.
      */
+    private static final java.util.Map<String, int[]> SIZES = new java.util.HashMap<>();
+
+    /** {width, height} of a loaded image, or null. */
+    public static int[] size(String id) {
+        return SIZES.get(id);
+    }
+
     public static ResourceLocation get(String id) {
         ResourceLocation ready = READY.get(id);
         if (ready != null) return ready;
@@ -59,6 +66,7 @@ public final class ClientImageCache {
             ResourceLocation location = new ResourceLocation(BannerImages.MODID, "banner/" + id);
             Minecraft.getInstance().getTextureManager().register(location, texture);
             READY.put(id, location);
+            SIZES.put(id, new int[]{image.getWidth(), image.getHeight()});
         } catch (IOException | RuntimeException e) {
             BannerImages.LOGGER.warn("Could not load banner image {}", id, e);
             FAILED.add(id);
@@ -67,6 +75,7 @@ public final class ClientImageCache {
 
     /** Called when leaving a world/server so textures don't pile up and failures get retried. */
     public static void clear() {
+        SIZES.clear();
         for (ResourceLocation location : READY.values()) {
             Minecraft.getInstance().getTextureManager().release(location);
         }

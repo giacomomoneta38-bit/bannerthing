@@ -52,6 +52,18 @@ public final class ImageProcessor {
         public static final Target BANNER = new Target(WIDTH, HEIGHT);
     }
 
+    /** A rectangle of the canvas that the crop is measured against (normally the whole canvas). */
+    public record Frame(int x, int y, int w, int h) {
+        public static Frame whole(Target t) {
+            return new Frame(0, 0, t.w(), t.h());
+        }
+
+        Frame scaled(double sx, double sy) {
+            return new Frame((int) Math.round(x * sx), (int) Math.round(y * sy),
+                    Math.max(1, (int) Math.round(w * sx)), Math.max(1, (int) Math.round(h * sy)));
+        }
+    }
+
     private ImageProcessor() {}
 
     /**
@@ -117,11 +129,20 @@ public final class ImageProcessor {
 
     public static byte[] normalize(byte[] source, Mode mode, Target target) throws ImageException {
         BufferedImage src = decode(source);
-        return normalizeImage(src, Crop.forMode(mode, src.getWidth(), src.getHeight(), target), target);
+        return normalizeImage(src, Crop.forMode(mode, src.getWidth(), src.getHeight(), target), target, Frame.whole(target));
     }
 
     public static byte[] normalize(byte[] source, Crop crop, Target target) throws ImageException {
-        return normalizeImage(decode(source), crop, target);
+        return normalizeImage(decode(source), crop, target, Frame.whole(target));
+    }
+
+    public static byte[] normalize(byte[] source, Mode mode, Target target, Frame frame) throws ImageException {
+        BufferedImage src = decode(source);
+        return normalizeImage(src, Crop.forMode(mode, src.getWidth(), src.getHeight(), new Target(frame.w(), frame.h())), target, frame);
+    }
+
+    public static byte[] normalize(byte[] source, Crop crop, Target target, Frame frame) throws ImageException {
+        return normalizeImage(decode(source), crop, target, frame);
     }
 
     /** The finished picture as pixels (used for maps, which are quantised instead of saved as PNG). */
@@ -171,16 +192,16 @@ public final class ImageProcessor {
         }
     }
 
-    private static byte[] normalizeImage(BufferedImage src, Crop crop, Target target) throws ImageException {
+    private static byte[] normalizeImage(BufferedImage src, Crop crop, Target target, Frame frame) throws ImageException {
         crop = crop.clamped();
         src = ImageTransform.apply(src, crop.rot(), crop.flipX(), crop.flipY());
         int w = target.w();
         int h = target.h();
-        byte[] png = encode(render(src, w, h, crop));
+        byte[] png = encode(render(src, w, h, crop, frame));
         while (png.length > MAX_OUTPUT_BYTES && w > 32 && h > 32) {
             w = Math.max(16, w * 3 / 4);
             h = Math.max(16, h * 3 / 4);
-            png = encode(render(src, w, h, crop));
+            png = encode(render(src, w, h, crop, frame.scaled((double) w / target.w(), (double) h / target.h())));
         }
         if (png.length > MAX_OUTPUT_BYTES) {
             throw new ImageException("That image is too detailed to store. Try a simpler one.");
@@ -214,6 +235,10 @@ public final class ImageProcessor {
     }
 
     private static BufferedImage render(BufferedImage src, int w, int h, Crop crop) {
+        return render(src, w, h, crop, new Frame(0, 0, w, h));
+    }
+
+    private static BufferedImage render(BufferedImage src, int w, int h, Crop crop, Frame frame) {
         int sw = src.getWidth();
         int sh = src.getHeight();
         BufferedImage canvas = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
@@ -222,12 +247,12 @@ public final class ImageProcessor {
             g.setColor(new Color(crop.bg()));
             g.fillRect(0, 0, w, h);
 
-            // Where the whole image would land on the canvas.
-            double fit = Math.min((double) w / sw, (double) h / sh);
+            // Where the whole image would land on the canvas (sized and centred on the frame).
+            double fit = Math.min((double) frame.w() / sw, (double) frame.h() / sh);
             double dw = sw * fit * crop.zx();
             double dh = sh * fit * crop.zy();
-            double dx = w / 2.0 - crop.cx() * dw;
-            double dy = h / 2.0 - crop.cy() * dh;
+            double dx = frame.x() + frame.w() / 2.0 - crop.cx() * dw;
+            double dy = frame.y() + frame.h() / 2.0 - crop.cy() * dh;
 
             // Only the part that lands on the canvas matters; cropping first keeps zoomed-in
             // renders cheap and sharp.

@@ -58,7 +58,8 @@ public final class ImageCommands {
     }
 
     /** Everything typed after the URL. */
-    private record Options(String url, ImageProcessor.Mode mode, boolean gui, boolean dither, int w, int h) {}
+    private record Options(String url, ImageProcessor.Mode mode, boolean gui, boolean dither, int w, int h,
+                           boolean pillow, boolean lock) {}
 
     private ImageCommands() {}
 
@@ -99,6 +100,8 @@ public final class ImageCommands {
         ImageProcessor.Mode mode = ImageProcessor.Mode.FIT;
         boolean gui = false;
         boolean dither = true;
+        boolean pillow = false;
+        boolean lock = false;
         int w = 0;
         int h = 0;
         for (int i = 1; i < tokens.length; i++) {
@@ -106,6 +109,13 @@ public final class ImageCommands {
             Matcher size = SIZE.matcher(t);
             if (t.equals("gui")) {
                 gui = true;
+            } else if (t.equals("pillow")) {
+                if (kind != ProductRequest.Kind.BED) throw error("'pillow' only applies to /bed.");
+                pillow = true;
+            } else if (t.equals("lock")) {
+                if (kind != ProductRequest.Kind.BED) throw error("'lock' only applies to /bed.");
+                lock = true;
+                pillow = true; // locking to the blanket only means something when the pillow is covered
             } else if (t.equals("nodither")) {
                 if (kind != ProductRequest.Kind.MAP) throw error("'nodither' only applies to /map.");
                 dither = false;
@@ -133,7 +143,7 @@ public final class ImageCommands {
                 throw error("There's no " + w + "x" + h + " painting. Sizes: " + PaintingData.describeSizes() + ".");
             }
         }
-        return new Options(tokens[0], mode, gui, dither, w, h);
+        return new Options(tokens[0], mode, gui, dither, w, h, pillow, lock);
     }
 
     // ------------------------------------------------------------------ flow
@@ -149,7 +159,7 @@ public final class ImageCommands {
         final MinecraftServer server = ctx.getSource().getServer();
         final String uploader = player.getGameProfile().getName();
         final ProductRequest base = kind == ProductRequest.Kind.BANNER ? ProductRequest.banner()
-                : kind == ProductRequest.Kind.BED ? ProductRequest.bed()
+                : kind == ProductRequest.Kind.BED ? ProductRequest.bed(o.pillow(), o.lock())
                 : new ProductRequest(kind, o.w(), o.h(), o.dither());
 
         ctx.getSource().sendSuccess(() -> Component.literal("Downloading image...").withStyle(ChatFormatting.GRAY), false);
@@ -178,7 +188,8 @@ public final class ImageCommands {
                     case MAP -> r.w() * r.h() == 1 ? "Map" : "Maps " + r.w() + "x" + r.h();
                 };
                 BannerNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
-                        new OpenEditorPacket(sessionId, f.preview(), t.w(), t.h(), title));
+                        new OpenEditorPacket(sessionId, f.preview(), t.w(), t.h(), title,
+                                r.kind() == ProductRequest.Kind.BED, r.pillow(), r.lock()));
             }));
         } else {
             runJob(player, o.url(), () -> {
@@ -193,11 +204,14 @@ public final class ImageCommands {
     private record Fetched(byte[] source, ProductRequest request, byte[] preview) {}
 
     /** Called when the player presses Done in the editor. */
-    public static void finishEdit(ServerPlayer player, EditSessions.Session session, ImageProcessor.Crop crop) {
+    public static void finishEdit(ServerPlayer player, EditSessions.Session session, ImageProcessor.Crop crop,
+                                  boolean pillow, boolean lock) {
         player.sendSystemMessage(Component.literal("Rendering...").withStyle(ChatFormatting.GRAY));
         String uploader = player.getGameProfile().getName();
+        ProductRequest req = session.request().kind() == ProductRequest.Kind.BED
+                ? ProductRequest.bed(pillow, lock) : session.request();
         runJob(player, session.url(), () ->
-                produce(session.request(), session.source(), null, crop, session.url(), uploader));
+                produce(req, session.source(), null, crop, session.url(), uploader));
     }
 
     /** Paintings without a size pick the one whose shape best matches the image. */
@@ -232,8 +246,8 @@ public final class ImageCommands {
         }
 
         byte[] png = crop != null
-                ? ImageProcessor.normalize(source, crop, target)
-                : ImageProcessor.normalize(source, mode, target);
+                ? ImageProcessor.normalize(source, crop, target, req.frame())
+                : ImageProcessor.normalize(source, mode, target, req.frame());
         String id = ImageStore.save(png, url, uploader);
 
         if (req.kind() == ProductRequest.Kind.PAINTING) {

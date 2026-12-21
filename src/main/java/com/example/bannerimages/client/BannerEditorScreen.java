@@ -49,14 +49,33 @@ public class BannerEditorScreen extends Screen {
 
     private record Label(String text, int x, int y) {}
 
+    /** Bed picture sizes (kept in step with ProductRequest). */
+    private static final class ProductRequestSizes {
+        static final int W = com.example.bannerimages.ProductRequest.BED_W;
+        static final int BLANKET = com.example.bannerimages.ProductRequest.BLANKET_H;
+        static final int WHOLE = com.example.bannerimages.ProductRequest.WHOLE_H;
+    }
+
     private final String sessionId;
     private final String title;
     private final ResourceLocation texture;
     private final int[] basePixels;
     private final int baseW;
     private final int baseH;
-    private final int targetW;
-    private final int targetH;
+    private int targetW;
+    private int targetH;
+
+    // Beds: does the picture cover the pillow, and is it fitted to the blanket only?
+    private final boolean bed;
+    private boolean pillow;
+    private boolean lockBlanket;
+    // The whole picture on screen (for most things the same as the fit frame below).
+    private int canvasX;
+    private int canvasY;
+    private int canvasW;
+    private int canvasH;
+    private Button pillowButton;
+    private Button blanketButton;
 
     // Size of the picture as currently shown (after rotation).
     private int texW;
@@ -112,11 +131,20 @@ public class BannerEditorScreen extends Screen {
 
     public BannerEditorScreen(String sessionId, byte[] preview, int targetW, int targetH, String title)
             throws IOException {
+        this(sessionId, preview, targetW, targetH, title, false, false, false);
+    }
+
+    public BannerEditorScreen(String sessionId, byte[] preview, int targetW, int targetH, String title,
+                              boolean bed, boolean pillow, boolean lock) throws IOException {
         super(Component.literal(title));
         this.sessionId = sessionId;
         this.title = title;
         this.targetW = Math.max(1, targetW);
         this.targetH = Math.max(1, targetH);
+        this.bed = bed;
+        this.pillow = pillow;
+        this.lockBlanket = pillow && lock;
+        if (bed) bedSize();
 
         int w;
         int h;
@@ -171,14 +199,27 @@ public class BannerEditorScreen extends Screen {
         viewY0 = 30;
         viewY1 = Math.max(viewY0 + 60, height - 54);
 
-        // The frame has the same shape as the finished picture.
+        // The canvas has the same shape as the finished picture. For a bed with the pillow uncovered,
+        // leave room above it to draw the pillow.
         int maxW = Math.max(40, viewX1 - viewX0 - 16);
         int maxH = Math.max(40, viewY1 - viewY0 - 16);
-        double scale = Math.min((double) maxW / targetW, (double) maxH / targetH);
-        frameW = Math.max(20, (int) Math.round(targetW * scale));
-        frameH = Math.max(20, (int) Math.round(targetH * scale));
-        frameX = viewX0 + (viewX1 - viewX0 - frameW) / 2;
-        frameY = viewY0 + (viewY1 - viewY0 - frameH) / 2;
+        int shownH = bed && !pillow ? targetH * ProductRequestSizes.WHOLE / ProductRequestSizes.BLANKET : targetH;
+        double scale = Math.min((double) maxW / targetW, (double) maxH / shownH);
+        canvasW = Math.max(20, (int) Math.round(targetW * scale));
+        canvasH = Math.max(20, (int) Math.round(targetH * scale));
+        canvasX = viewX0 + (viewX1 - viewX0 - canvasW) / 2;
+        int shownPx = (int) Math.round(shownH * scale);
+        canvasY = viewY0 + (viewY1 - viewY0 - shownPx) / 2 + (shownPx - canvasH);
+        // The fit frame: what fit / fill / stretch and the sliders are measured against.
+        frameX = canvasX;
+        frameW = canvasW;
+        if (bed && pillow && lockBlanket) {
+            frameH = (int) Math.round(canvasH * (double) ProductRequestSizes.BLANKET / ProductRequestSizes.WHOLE);
+            frameY = canvasY + canvasH - frameH;
+        } else {
+            frameH = canvasH;
+            frameY = canvasY;
+        }
 
         // ---- left panel: presets, size, position
         int x = leftX + pad;
@@ -247,6 +288,18 @@ public class BannerEditorScreen extends Screen {
         button("Reset all", x, y, inner, this::resetAll,
                 "Undo every change: size, position, rotation, flips and background. (shortcut: R)");
         y += 22;
+        if (bed) {
+            labels.add(new Label("BED", x, y));
+            y += 11;
+            pillowButton = button(pillowLabel(), x, y, inner, this::togglePillow,
+                    "Covered: the picture runs over the pillow too.\nUncovered: the pillow stays a plain pillow.");
+            y += 20;
+            blanketButton = button(blanketLabel(), x, y, inner, this::toggleBlanket,
+                    "Blanket: Fit / Fill / Stretch and the sliders work on the blanket only, and anything\n"
+                            + "past its top edge spills onto the pillow.\nWhole bed: they work on the whole bed top.");
+            blanketButton.active = pillow;
+            y += 22;
+        }
         rightBottom = y + pad - 2;
 
         // ---- bottom buttons
@@ -441,10 +494,38 @@ public class BannerEditorScreen extends Screen {
         syncSliders();
     }
 
+    // ------------------------------------------------------------------ beds
+
+    private void bedSize() {
+        targetW = ProductRequestSizes.W;
+        targetH = pillow ? ProductRequestSizes.WHOLE : ProductRequestSizes.BLANKET;
+    }
+
+    private Component pillowLabel() {
+        return Component.literal("Pillow: " + (pillow ? "Covered" : "Uncovered"));
+    }
+
+    private Component blanketLabel() {
+        return Component.literal("Fit to: " + (pillow && lockBlanket ? "Blanket" : "Whole bed"));
+    }
+
+    private void togglePillow() {
+        pillow = !pillow;
+        if (!pillow) lockBlanket = false;
+        bedSize();
+        rebuildWidgets();
+    }
+
+    private void toggleBlanket() {
+        if (!pillow) return;
+        lockBlanket = !lockBlanket;
+        rebuildWidgets();
+    }
+
     private void done() {
         submitted = true;
         BannerNetwork.CHANNEL.sendToServer(new ApplyEditPacket(sessionId, true,
-                (float) cx, (float) cy, (float) zx, (float) zy, rot, flipX, flipY, bg));
+                (float) cx, (float) cy, (float) zx, (float) zy, rot, flipX, flipY, bg, pillow, pillow && lockBlanket));
         onClose();
     }
 
@@ -483,7 +564,8 @@ public class BannerEditorScreen extends Screen {
         drawSwatches(g, mouseX, mouseY);
 
         String info = "Zoom " + (lockAspect ? pct(zx) : pct(zx) + " x " + pct(zy))
-                + "   |   Final picture " + targetW + " x " + targetH + " px";
+                + "   |   Final picture " + targetW + " x " + targetH + " px"
+                + (bed ? (pillow ? (lockBlanket ? "  |  Fitted to the blanket" : "  |  Covers the pillow") : "  |  Blanket only") : "");
         g.drawCenteredString(font, info, (viewX0 + viewX1) / 2, viewY1 + 6, GRAY);
 
         super.render(g, mouseX, mouseY, partialTick);
@@ -520,10 +602,12 @@ public class BannerEditorScreen extends Screen {
         }
 
         // The part that will be kept, at full brightness, on the chosen background.
-        g.fill(frameX, frameY, frameX + frameW, frameY + frameH, 0xFF000000 | bg);
-        g.enableScissor(frameX, frameY, frameX + frameW, frameY + frameH);
+        g.fill(canvasX, canvasY, canvasX + canvasW, canvasY + canvasH, 0xFF000000 | bg);
+        g.enableScissor(canvasX, canvasY, canvasX + canvasW, canvasY + canvasH);
         g.blit(texture, ix, iy, iw, ih, 0, 0, texW, texH, texW, texH);
         g.disableScissor();
+
+        if (bed) drawBedGuides(g);
 
         if (showGrid) {
             int line = 0x99FFFFFF;
@@ -537,8 +621,28 @@ public class BannerEditorScreen extends Screen {
             g.fill(cxp, cyp - 4, cxp + 1, cyp + 5, 0xFFFFD27F);
         }
 
-        outline(g, frameX - 1, frameY - 1, frameW + 2, frameH + 2, WHITE);
+        outline(g, canvasX - 1, canvasY - 1, canvasW + 2, canvasH + 2, WHITE);
         outline(g, viewX0, viewY0, viewX1 - viewX0, viewY1 - viewY0, PANEL_BORDER);
+    }
+
+    /** Shows where the pillow is: drawn plain above the picture, or marked on it when covered. */
+    private void drawBedGuides(GuiGraphics g) {
+        int pillowH = (int) Math.round(canvasW * 6.0 / 16.0); // the pillow is 6 px of the 16 px wide bed
+        if (!pillow) {
+            int py = canvasY - pillowH - 2;
+            g.fill(canvasX, py, canvasX + canvasW, py + pillowH, 0xFFE8E8E8);
+            int ins = canvasW * 3 / 16;
+            g.fill(canvasX + ins, py + 2, canvasX + canvasW - ins, py + pillowH - 2, 0xFFFFFFFF);
+            outline(g, canvasX, py, canvasW, pillowH, 0xFF9A9A9A);
+            g.drawCenteredString(font, "pillow", canvasX + canvasW / 2, py + pillowH / 2 - 4, 0xFF707070);
+        } else {
+            int line = canvasY + pillowH;
+            for (int x = canvasX; x < canvasX + canvasW; x += 6) {
+                g.fill(x, line, Math.min(x + 3, canvasX + canvasW), line + 1, lockBlanket ? 0xFFFFD27F : 0x99FFFFFF);
+            }
+            g.drawString(font, "pillow", canvasX + 3, canvasY + 3, 0xCCFFFFFF, true);
+            if (lockBlanket) outline(g, frameX, frameY, frameW, frameH, 0xFFFFD27F);
+        }
     }
 
     private void drawSwatches(GuiGraphics g, int mouseX, int mouseY) {

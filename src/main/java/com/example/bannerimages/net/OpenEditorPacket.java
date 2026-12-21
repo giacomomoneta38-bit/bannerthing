@@ -17,8 +17,15 @@ public final class OpenEditorPacket {
     private final int targetW;
     private final int targetH;
     private final String title;
+    private final boolean bed;
+    private final boolean pillow;
+    private final boolean lock;
 
-    public OpenEditorPacket(String sessionId, byte[] preview, int targetW, int targetH, String title) {
+    public OpenEditorPacket(String sessionId, byte[] preview, int targetW, int targetH, String title,
+                            boolean bed, boolean pillow, boolean lock) {
+        this.bed = bed;
+        this.pillow = pillow;
+        this.lock = lock;
         this.title = title;
         this.sessionId = sessionId;
         this.preview = preview;
@@ -32,16 +39,21 @@ public final class OpenEditorPacket {
         buf.writeVarInt(msg.targetW);
         buf.writeVarInt(msg.targetH);
         buf.writeUtf(msg.title, 64);
+        buf.writeBoolean(msg.bed);
+        buf.writeBoolean(msg.pillow);
+        buf.writeBoolean(msg.lock);
     }
 
     public static OpenEditorPacket decode(FriendlyByteBuf buf) {
-        return new OpenEditorPacket(buf.readUtf(64), buf.readByteArray(MAX_BYTES), buf.readVarInt(), buf.readVarInt(), buf.readUtf(64));
+        return new OpenEditorPacket(buf.readUtf(64), buf.readByteArray(MAX_BYTES), buf.readVarInt(), buf.readVarInt(), buf.readUtf(64),
+                buf.readBoolean(), buf.readBoolean(), buf.readBoolean());
     }
 
     public static void handle(OpenEditorPacket msg, Supplier<NetworkEvent.Context> ctx) {
         NetworkEvent.Context c = ctx.get();
         c.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
-                () -> () -> ClientHooks.openEditor(msg.sessionId, msg.preview, msg.targetW, msg.targetH, msg.title)));
+                () -> () -> ClientHooks.openEditor(msg.sessionId, msg.preview, msg.targetW, msg.targetH, msg.title,
+                        msg.bed, msg.pillow, msg.lock)));
         c.setPacketHandled(true);
     }
 }

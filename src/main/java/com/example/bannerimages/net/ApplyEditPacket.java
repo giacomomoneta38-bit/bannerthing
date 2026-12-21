@@ -23,9 +23,18 @@ public final class ApplyEditPacket {
     private final boolean flipX;
     private final boolean flipY;
     private final int bg;
+    private final boolean pillow;
+    private final boolean lock;
 
     public ApplyEditPacket(String sessionId, boolean apply, float cx, float cy, float zx, float zy,
                            int rot, boolean flipX, boolean flipY, int bg) {
+        this(sessionId, apply, cx, cy, zx, zy, rot, flipX, flipY, bg, false, false);
+    }
+
+    public ApplyEditPacket(String sessionId, boolean apply, float cx, float cy, float zx, float zy,
+                           int rot, boolean flipX, boolean flipY, int bg, boolean pillow, boolean lock) {
+        this.pillow = pillow;
+        this.lock = lock;
         this.sessionId = sessionId;
         this.apply = apply;
         this.cx = cx;
@@ -53,12 +62,14 @@ public final class ApplyEditPacket {
         buf.writeBoolean(msg.flipX);
         buf.writeBoolean(msg.flipY);
         buf.writeInt(msg.bg);
+        buf.writeBoolean(msg.pillow);
+        buf.writeBoolean(msg.lock);
     }
 
     public static ApplyEditPacket decode(FriendlyByteBuf buf) {
         return new ApplyEditPacket(buf.readUtf(64), buf.readBoolean(),
                 buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(),
-                buf.readByte(), buf.readBoolean(), buf.readBoolean(), buf.readInt());
+                buf.readByte(), buf.readBoolean(), buf.readBoolean(), buf.readInt(), buf.readBoolean(), buf.readBoolean());
     }
 
     public static void handle(ApplyEditPacket msg, Supplier<NetworkEvent.Context> ctx) {
@@ -75,7 +86,7 @@ public final class ApplyEditPacket {
                 return;
             }
             ImageCommands.finishEdit(player, session, new ImageProcessor.Crop(
-                    msg.cx, msg.cy, msg.zx, msg.zy, msg.rot, msg.flipX, msg.flipY, msg.bg));
+                    msg.cx, msg.cy, msg.zx, msg.zy, msg.rot, msg.flipX, msg.flipY, msg.bg), msg.pillow, msg.lock);
         });
         c.setPacketHandled(true);
     }
