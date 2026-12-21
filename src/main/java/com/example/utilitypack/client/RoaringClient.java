@@ -54,6 +54,24 @@ public final class RoaringClient {
     private static int endTicks, endTotal;
     private static String endName = "";
     private static Loop music;
+    private static SoundInstance credits;
+
+    /** Lyrics, timed to the credits songs (seconds from the start of the song). */
+    private static final double[] DARK_T = {4.14, 8.28, 12.41, 16.55, 20.69, 24.83, 28.97, 33.10, 37.24, 41.38, 45.52, 49.66, 53.02};
+    private static final String[] DARK_L = {"We walked the road together,", "I smiled and held the flame,", "you never saw the shadow",
+            "was waiting in my name.", "The fountain sang in silence,", "the sky forgot its blue,", "and every star went out tonight",
+            "for everyone but you.", "I said the dark was patient,", "I said it never sleeps\u2014", "now there's no one left awake",
+            "and no light left to keep.", ""};
+    private static final double[] LIGHT_T = {4.14, 8.28, 12.41, 16.55, 20.69, 24.83, 28.97, 33.10, 37.24, 41.38, 45.52, 49.66, 53.79};
+    private static final String[] LIGHT_L = {"We walked the road together,", "you smiled and held the flame,", "I never saw the shadow",
+            "was waiting in your name.", "The fountain fell to silence,", "the sky remembered blue,", "and every star came home tonight",
+            "for everyone but you.", "You said the dark was patient,", "you said it never sleeps\u2014", "then we'll keep the light awake",
+            "for as long as it keeps.", ""};
+
+    private static void stopCredits() {
+        if (credits != null) Minecraft.getInstance().getSoundManager().stop(credits);
+        credits = null;
+    }
 
     private RoaringClient() {}
 
@@ -73,16 +91,14 @@ public final class RoaringClient {
             finalForm = false;
         }
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level != null && (was != RoaringShared.active() || mc.level.getGameTime() % 100 == 0))
-            for (Player p : mc.level.players()) p.refreshDisplayName();
+        // names above heads follow the state ("THE USURPER" on, then off again)
+        if (mc.level != null) for (Player p : mc.level.players()) p.refreshDisplayName();
     }
 
     public static void cine(byte kind, int ticks, String text) {
         switch (kind) {
             case Net.RoaringCine.REVEAL -> {
                 revealTicks = revealTotal = ticks;
-                Minecraft.getInstance().getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
-                        net.minecraft.sounds.SoundEvents.ENDER_DRAGON_GROWL, 0.5f, 0.6f));
             }
             case Net.RoaringCine.MUSIC_STOP -> {
                 musicStopped = true;
@@ -105,6 +121,15 @@ public final class RoaringClient {
                 endKind = kind;
                 endTicks = endTotal = ticks;
                 endName = text;
+                // the credits song: the Usurper's if they won, the survivors' otherwise (the beaten Usurper hears theirs too)
+                musicStopped = true;
+                stopMusic();
+                stopCredits();
+                Minecraft mc = Minecraft.getInstance();
+                mc.getMusicManager().stopPlaying();
+                credits = net.minecraft.client.resources.sounds.SimpleSoundInstance.forMusic(
+                        kind == Net.RoaringCine.END_DARK ? ModSounds.CREDITS_DARK.get() : ModSounds.CREDITS_LIGHT.get());
+                mc.getSoundManager().play(credits);
             }
             case Net.RoaringCine.RESTORE -> {
                 stopMusic();
@@ -147,7 +172,13 @@ public final class RoaringClient {
 
         if (revealTicks > 0) revealTicks--;
         if (corruptTicks > 0) corruptTicks--;
-        if (endTicks > 0 && --endTicks == 0) endKind = -1;
+        if (endTicks > 0) {
+            mc.getMusicManager().stopPlaying(); // nothing talks over the credits
+            if (--endTicks == 0) {
+                endKind = -1;
+                credits = null;
+            }
+        }
 
         RandomSource r = mc.level.random;
         Vec3 p = mc.player.position();
@@ -387,11 +418,40 @@ public final class RoaringClient {
                 g.drawCenteredString(mc.font, small, w / 2, h / 2 + 14, (ta << 24) | 0xD0D0D0);
                 if (endKind == Net.RoaringCine.END_DARK && !endName.isEmpty())
                     g.drawCenteredString(mc.font, endName + " - The One Who Started It All", w / 2, h / 2 + 30, (ta << 24) | 0x907080);
+                drawLyrics(g, mc, w, h, age + partial, ta);
             }
         }
     }
 
+    /** The current line of the credits song, fading in and out, with the line before it dimmed above. */
+    private static void drawLyrics(GuiGraphics g, Minecraft mc, int w, int h, float ageTicks, int alpha) {
+        boolean dark = endKind == Net.RoaringCine.END_DARK;
+        double[] times = dark ? DARK_T : LIGHT_T;
+        String[] lines = dark ? DARK_L : LIGHT_L;
+        double t = ageTicks / 20.0;
+        int cur = -1;
+        for (int i = 0; i < times.length; i++) if (t >= times[i]) cur = i;
+        if (cur < 0) return;
+        int col = dark ? 0xC06070 : 0xF0D890;
+        double into = t - times[cur];
+        float fadeIn = (float) Math.min(1, into / 0.6);
+        int a = (int) (alpha * fadeIn);
+        int y = (int) (h * 0.72f);
+        if (cur > 0 && !lines[cur - 1].isEmpty()) {
+            int pa = (int) (alpha * 0.35f * (1 - fadeIn * 0.5f));
+            if (pa > 4) g.drawCenteredString(mc.font, lines[cur - 1], w / 2, y - 14, (pa << 24) | 0x808080);
+        }
+        if (a > 4 && !lines[cur].isEmpty()) {
+            g.pose().pushPose();
+            g.pose().translate(w / 2f, y, 0);
+            g.pose().scale(1.35f, 1.35f, 1);
+            g.drawCenteredString(mc.font, Component.literal(lines[cur]).withStyle(ChatFormatting.ITALIC), 0, 0, (a << 24) | col);
+            g.pose().popPose();
+        }
+    }
+
     public static void reset() {
+        stopCredits();
         stopMusic();
         dark = prevDark = 0;
         revealTicks = corruptTicks = focusTicks = endTicks = fadeTicks = 0;

@@ -542,5 +542,77 @@
         "stream": true
       }
     ]
+  },
+  "titan_arrival": {
+    "sounds": [
+      {
+        "name": "utilitypack:titan_arrival"
+      }
+    ],
+    "subtitle": "subtitles.utilitypack.titan_arrival"
+  },
+  "husk_death": {
+    "sounds": [
+      {
+        "name": "utilitypack:husk_death"
+      }
+    ],
+    "subtitle": "subtitles.utilitypack.husk_death"
+  },
+  "husk_hurt": {
+    "sounds": [
+      {
+        "name": "utilitypack:husk_hurt"
+      }
+    ],
+    "subtitle": "subtitles.utilitypack.husk_hurt"
+  },
+  "rift_step": {
+    "sounds": [
+      {
+        "name": "utilitypack:rift_step"
+      }
+    ],
+    "subtitle": "subtitles.utilitypack.rift_step"
+  },
+  "husk_idle": {
+    "sounds": [
+      {
+        "name": "utilitypack:husk_idle"
+      }
+    ],
+    "subtitle": "subtitles.utilitypack.husk_idle"
+  },
+  "dark_pulse": {
+    "sounds": [
+      {
+        "name": "utilitypack:dark_pulse"
+      }
+    ],
+    "subtitle": "subtitles.utilitypack.dark_pulse"
+  },
+  "usurper_reveal": {
+    "sounds": [
+      {
+        "name": "utilitypack:usurper_reveal"
+      }
+    ],
+    "subtitle": "subtitles.utilitypack.usurper_reveal"
+  },
+  "credits_dark": {
+    "sounds": [
+      {
+        "name": "utilitypack:credits_dark",
+        "stream": true
+      }
+    ]
+  },
+  "credits_light": {
+    "sounds": [
+      {
+        "name": "utilitypack:credits_light",
+        "stream": true
+      }
+    ]
   }
 }

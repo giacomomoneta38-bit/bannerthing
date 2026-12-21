@@ -16,6 +16,15 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> HOMETOWN = make("hometown");
     public static final RegistryObject<SoundEvent> THE_ROARING = make("the_roaring");
     public static final RegistryObject<SoundEvent> USURPER_FIGHT = make("usurper_fight");
+    public static final RegistryObject<SoundEvent> TITAN_ARRIVAL = make("titan_arrival");
+    public static final RegistryObject<SoundEvent> HUSK_DEATH = make("husk_death");
+    public static final RegistryObject<SoundEvent> HUSK_HURT = make("husk_hurt");
+    public static final RegistryObject<SoundEvent> HUSK_IDLE = make("husk_idle");
+    public static final RegistryObject<SoundEvent> RIFT_STEP = make("rift_step");
+    public static final RegistryObject<SoundEvent> DARK_PULSE = make("dark_pulse");
+    public static final RegistryObject<SoundEvent> USURPER_REVEAL = make("usurper_reveal");
+    public static final RegistryObject<SoundEvent> CREDITS_DARK = make("credits_dark");
+    public static final RegistryObject<SoundEvent> CREDITS_LIGHT = make("credits_light");
     public static final RegistryObject<SoundEvent> DAWN_SWING = make("dawn_swing");
     public static final RegistryObject<SoundEvent> DAWN_HIT = make("dawn_hit");
     public static final RegistryObject<SoundEvent> DAWN_SUNRISE = make("dawn_sunrise");

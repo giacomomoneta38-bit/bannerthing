@@ -191,5 +191,12 @@
   "key.utilitypack.usurper_rift": "Usurper: Rift Step",
   "key.utilitypack.usurper_grasp": "Usurper: Titan's Grasp",
   "key.utilitypack.usurper_corrupt": "Usurper: World Corruption",
-  "key.utilitypack.usurper_summon": "Usurper: Summon"
+  "key.utilitypack.usurper_summon": "Usurper: Summon",
+  "subtitles.utilitypack.titan_arrival": "Titans approach",
+  "subtitles.utilitypack.husk_death": "Darkner Husk fades",
+  "subtitles.utilitypack.husk_hurt": "Darkner Husk hurts",
+  "subtitles.utilitypack.rift_step": "Space tears",
+  "subtitles.utilitypack.husk_idle": "Darkner Husk stutters",
+  "subtitles.utilitypack.dark_pulse": "Darkness pulses",
+  "subtitles.utilitypack.usurper_reveal": "The Usurper is revealed"
 }

@@ -26,7 +26,7 @@ public final class ClientSetup {
     public static final KeyMapping[] USURPER_KEYS = {
             new KeyMapping("key.utilitypack.usurper_pulse", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_J, "key.categories.utilitypack"),
             new KeyMapping("key.utilitypack.usurper_rift", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, "key.categories.utilitypack"),
-            new KeyMapping("key.utilitypack.usurper_grasp", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_L, "key.categories.utilitypack"),
+            new KeyMapping("key.utilitypack.usurper_grasp", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_N, "key.categories.utilitypack"),
             new KeyMapping("key.utilitypack.usurper_corrupt", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_U, "key.categories.utilitypack"),
             new KeyMapping("key.utilitypack.usurper_summon", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Y, "key.categories.utilitypack")};
     public static final KeyMapping SWORD_ULTIMATE = new KeyMapping("key.utilitypack.sword_ultimate", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, "key.categories.utilitypack");

@@ -5,6 +5,7 @@ import com.example.utilitypack.net.Net;
 import com.example.utilitypack.registry.ModBlocks;
 import com.example.utilitypack.registry.ModEntities;
 import com.example.utilitypack.registry.ModItems;
+import com.example.utilitypack.registry.ModSounds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.core.BlockPos;
@@ -76,6 +77,8 @@ public class Roaring {
     private static final UUID KB_ID = UUID.fromString("6c7d2a1e-3b9f-4e57-8b11-0a2b3c4d5e64");
 
     private static ServerBossEvent progressBar, usurperBar;
+    /** The credits songs: 53.4 s and 58.4 s, plus a little room either side. */
+    public static final int CREDITS_DARK_TICKS = 1110, CREDITS_LIGHT_TICKS = 1210;
     private static final Map<UUID, Long> FOUNTAIN_HITS = new HashMap<>();
     private static final Map<UUID, UUID> OFFERS = new HashMap<>(); // player -> who offered (just for the log)
     private static final Map<UUID, Map<Integer, Long>> COOLDOWNS = new HashMap<>();
@@ -244,9 +247,9 @@ public class Roaring {
         Vec3 c = Vec3.atCenterOf(pos);
         l.sendParticles(ParticleTypes.REVERSE_PORTAL, c.x, c.y + 1, c.z, 200, 1.5, 2, 1.5, 0.4);
         l.sendParticles(DARK, u.getX(), u.getY() + 1, u.getZ(), 120, 0.6, 1.2, 0.6, 0);
-        l.playSound(null, c.x, c.y, c.z, SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 3f, 0.4f);
         l.playSound(null, c.x, c.y, c.z, SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 3f, 0.5f);
-        cine(s, Net.RoaringCine.REVEAL, 120, d.usurperName);
+        for (ServerPlayer p : s.getPlayerList().getPlayers()) p.playNotifySound(ModSounds.USURPER_REVEAL.get(), SoundSource.MASTER, 1f, 1f);
+        cine(s, Net.RoaringCine.REVEAL, 140, d.usurperName);
         for (ServerPlayer p : s.getPlayerList().getPlayers()) {
             if (p == u) {
                 title(p, Component.literal("THE ROARING BEGINS").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD),
@@ -368,7 +371,7 @@ public class Roaring {
                 l.sendParticles(ParticleTypes.EXPLOSION_EMITTER, u.getX(), u.getY() + 1, u.getZ(), 1, 0, 0, 0, 0);
                 l.sendParticles(DARK, u.getX(), u.getY() + 1, u.getZ(), 200, 1, 1.5, 1, 0);
                 l.playSound(null, u.getX(), u.getY(), u.getZ(), SoundEvents.WITHER_SPAWN, SoundSource.PLAYERS, 3f, 0.6f);
-                u.sendSystemMessage(Component.literal("Your true form. New powers: Titan's Grasp [L], World Corruption [U], Summon [Y].")
+                u.sendSystemMessage(Component.literal("Your true form. New powers: Titan's Grasp [N], World Corruption [U], Summon [Y].")
                         .withStyle(ChatFormatting.DARK_PURPLE));
             }
         }
@@ -389,6 +392,7 @@ public class Roaring {
             d.titans = true;
             d.setDirty();
             chatAll(s, Component.literal("The Titans have arrived.").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
+            for (ServerPlayer p : s.getPlayerList().getPlayers()) p.playNotifySound(ModSounds.TITAN_ARRIVAL.get(), SoundSource.HOSTILE, 1f, 1f);
         }
         sync(s);
     }
@@ -578,8 +582,8 @@ public class Roaring {
             cine(s, Net.RoaringCine.MUSIC_CLIMAX, 0, "");
             titleAll(s, line("THE ROARING HAS BEGUN.", ChatFormatting.DARK_RED, ChatFormatting.BOLD), null, 80);
             for (ServerPlayer p : s.getPlayerList().getPlayers()) {
-                p.playNotifySound(SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 1f, 0.3f);
-                p.playNotifySound(SoundEvents.WARDEN_ROAR, SoundSource.HOSTILE, 1f, 0.5f);
+                p.playNotifySound(ModSounds.TITAN_ARRIVAL.get(), SoundSource.HOSTILE, 1f, 0.9f);
+                p.playNotifySound(SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 0.8f, 0.3f);
             }
         }
         String[] last = {"You trusted them.", "They stood beside you.", "And now...", "They stand above you."};
@@ -590,7 +594,7 @@ public class Roaring {
                 chatAll(s, line(last[i], ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
             }
         }
-        if (t == 400) cine(s, Net.RoaringCine.END_DARK, 220, d.usurperName);
+        if (t == 400) cine(s, Net.RoaringCine.END_DARK, CREDITS_DARK_TICKS, d.usurperName);
         if (t >= 640) {
             // the world stays like this
             if (u != null) {
@@ -606,6 +610,7 @@ public class Roaring {
             d.phase = RoaringData.Phase.CORRUPTED;
             d.transformed = false;
             d.setDirty();
+            if (u != null) u.refreshDisplayName(); // now "[The One Who Started It All] name"
             sync(s);
         }
     }
@@ -675,7 +680,7 @@ public class Roaring {
         }
         if (t == 400) {
             for (ServerPlayer p : s.getPlayerList().getPlayers()) {
-                Net.toPlayer(p, new Net.RoaringCine(p == u ? Net.RoaringCine.END_DEFEAT : Net.RoaringCine.END_LIGHT, 220, d.usurperName));
+                Net.toPlayer(p, new Net.RoaringCine(p == u ? Net.RoaringCine.END_DEFEAT : Net.RoaringCine.END_LIGHT, CREDITS_LIGHT_TICKS, d.usurperName));
             }
         }
         if (t >= 640) {
@@ -689,8 +694,8 @@ public class Roaring {
                 give(p, new ItemStack(ModItems.LIGHTBEARER_HALO.get()));
                 give(p, new ItemStack(ModItems.FOUNTAIN_SHARD.get()));
             }
-            if (u != null) u.refreshDisplayName();
             d.clear();
+            if (u != null) u.refreshDisplayName();
             sync(s);
         }
     }
@@ -756,7 +761,7 @@ public class Roaring {
                         double a = i * Math.PI * 2 / (r * 8);
                         l.sendParticles(r % 2 == 0 ? DARK : VIOLET, c.x + Math.cos(a) * r, c.y + 0.3, c.z + Math.sin(a) * r, 1, 0, 0.1, 0, 0);
                     }
-                l.playSound(null, c.x, c.y, c.z, SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 1.5f, 0.6f);
+                l.playSound(null, c.x, c.y, c.z, ModSounds.DARK_PULSE.get(), SoundSource.PLAYERS, 1.6f, 1f);
             }
             case 1 -> {
                 Vec3 eye = u.getEyePosition();
@@ -771,7 +776,8 @@ public class Roaring {
                 u.teleportTo(dest.x, dest.y, dest.z);
                 u.fallDistance = 0;
                 l.sendParticles(ParticleTypes.REVERSE_PORTAL, dest.x, dest.y + 1, dest.z, 60, 0.3, 0.8, 0.3, 0.2);
-                l.playSound(null, dest.x, dest.y, dest.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1f, 0.5f);
+                l.playSound(null, c.x, c.y, c.z, ModSounds.RIFT_STEP.get(), SoundSource.PLAYERS, 1.2f, 1f);
+                l.playSound(null, dest.x, dest.y, dest.z, ModSounds.RIFT_STEP.get(), SoundSource.PLAYERS, 1.2f, 0.85f);
             }
             case 2 -> {
                 if (!cooldown(u, 2, 400)) return;

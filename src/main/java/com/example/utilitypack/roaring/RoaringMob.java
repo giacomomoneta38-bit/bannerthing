@@ -149,11 +149,32 @@ public class RoaringMob extends Monster {
 
     @Override
     protected net.minecraft.sounds.SoundEvent getAmbientSound() {
-        return herald ? SoundEvents.WARDEN_AMBIENT : SoundEvents.ZOMBIE_AMBIENT;
+        return com.example.utilitypack.registry.ModSounds.HUSK_IDLE.get();
+    }
+
+    @Override
+    protected net.minecraft.sounds.SoundEvent getHurtSound(net.minecraft.world.damagesource.DamageSource src) {
+        return com.example.utilitypack.registry.ModSounds.HUSK_HURT.get();
+    }
+
+    @Override
+    protected net.minecraft.sounds.SoundEvent getDeathSound() {
+        return com.example.utilitypack.registry.ModSounds.HUSK_DEATH.get();
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return herald ? 140 : 100;
+    }
+
+    @Override
+    protected float getSoundVolume() {
+        return herald ? 2.0f : 1.0f;
     }
 
     @Override
     public float getVoicePitch() {
-        return herald ? 0.5f : 0.45f;
+        // the Herald is the same thing, only far bigger and deeper
+        return (herald ? 0.55f : 1.0f) + (random.nextFloat() - 0.5f) * 0.12f;
     }
 }
