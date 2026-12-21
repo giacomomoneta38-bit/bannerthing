@@ -46,6 +46,7 @@ public final class ClientEvents {
         HoloMessages.tick();
         Cinematics.tick();
         OmegaClient.tick();
+        RainBootsClient.tick();
         HealNumbers.tick();
     }
 
@@ -53,7 +54,6 @@ public final class ClientEvents {
     public static void onRenderLevel(RenderLevelStageEvent event) {
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
             Afterimages.render(event.getPoseStack(), event.getCamera(), event.getPartialTick());
-            OmegaClient.render(event.getPoseStack(), event.getCamera(), event.getPartialTick());
             HealNumbers.render(event.getPoseStack(), event.getCamera(), event.getPartialTick());
         }
     }
@@ -120,6 +120,7 @@ public final class ClientEvents {
         Afterimages.clear();
         Cinematics.reset();
         OmegaClient.clear();
+        MusicClient.clear();
     }
 
     @SubscribeEvent
@@ -131,6 +132,8 @@ public final class ClientEvents {
         HoloMessages.clear();
         Cinematics.reset();
         OmegaClient.clear();
+        MusicClient.clear();
         HealNumbers.clear();
+        MusicClient.clear();
     }
 }

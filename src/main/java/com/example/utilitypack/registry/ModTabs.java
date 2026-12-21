@@ -1,0 +1,36 @@
+package com.example.utilitypack.registry;
+
+import com.example.utilitypack.UtilityPack;
+import com.example.utilitypack.core.Grades;
+import com.example.utilitypack.item.SandevistanItem;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.RegistryObject;
+
+/** One creative tab with every item in the mod (admin ones included). */
+public final class ModTabs {
+    public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, UtilityPack.MODID);
+
+    public static final RegistryObject<CreativeModeTab> MAIN = TABS.register("main", () -> CreativeModeTab.builder()
+            .title(Component.translatable("itemGroup.utilitypack"))
+            .icon(() -> new ItemStack(ModItems.HEALING_STAFF.get()))
+            .displayItems((params, out) -> {
+                for (int g = Grades.MIN_GRADE; g <= Grades.MAX_GRADE; g++) out.accept(SandevistanItem.create(g));
+                out.accept(ModItems.SUSPICIOUS_SYRINGE.get());
+                out.accept(ModItems.FINAL_RIDE.get());
+                out.accept(ModItems.JARONA.get());
+                out.accept(ModItems.HEALING_STAFF.get());
+                out.accept(ModItems.HEALING_STAFF_2.get());
+                out.accept(ModItems.HEALING_STAFF_3.get());
+                out.accept(ModItems.RAIN_BOOTS.get());
+                out.accept(ModItems.BULLY.get());
+                out.accept(ModItems.GENIUS.get());
+                out.accept(ModItems.SALESMAN.get());
+            })
+            .build());
+
+    private ModTabs() {}
+}

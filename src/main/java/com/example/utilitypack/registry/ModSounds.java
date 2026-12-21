@@ -30,6 +30,16 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> WITH_YOUR_POWERS_COMBINED = make("with_your_powers_combined");
     public static final RegistryObject<SoundEvent> OMEGA_FLOWERY = make("omega_flowery");
     public static final RegistryObject<SoundEvent> OMEGA_THEME = make("omega_theme");
+    public static final RegistryObject<SoundEvent> WATER_STEP = make("water_step");
+    public static final RegistryObject<SoundEvent> BULLY_DOOR_KICK = make("bully_door_kick");
+    public static final RegistryObject<SoundEvent> BULLY_AMBIENCE = make("bully_ambience");
+    public static final RegistryObject<SoundEvent> BULLY_ENRAGED = make("bully_enraged");
+    public static final RegistryObject<SoundEvent> BULLY_RAGE_THEME = make("bully_rage_theme");
+    public static final RegistryObject<SoundEvent> GENIUS_THEME = make("genius_theme");
+    public static final RegistryObject<SoundEvent> GENIUS_THEME_2 = make("genius_theme_2");
+    public static final RegistryObject<SoundEvent> SALESMAN_THEME = make("salesman_theme");
+    public static final RegistryObject<SoundEvent> SALESMAN_BIG_THEME = make("salesman_big_theme");
+    public static final RegistryObject<SoundEvent> YELLOW_SHOT = make("yellow_shot");
     /** Not used by anything: /playsound utilitypack:spiderman ... */
     public static final RegistryObject<SoundEvent> SPIDERMAN = make("spiderman");
 

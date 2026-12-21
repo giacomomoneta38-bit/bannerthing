@@ -62,6 +62,7 @@ public class Jarona {
     private static final int WINDUP = 6;          // 0.3 s
     private static final int LAST_WINDUP = 30;    // the Last Jarona shout is longer
     private static final int DASH = 9;
+    private static final int LAST_DASH = 100;     // Last Jarona flies (and can hit) for 5 s, steering with your view
     private static final float SPEED = 1.35f;
     private static final int IFRAMES_AFTER = 5;   // 0.25 s
 
@@ -89,6 +90,7 @@ public class Jarona {
         final int windup;
         final Set<UUID> hit = new HashSet<>();
         int age;
+        Vec3 lastPos;
 
         Run(Vec3 dir, boolean last) {
             this.dir = dir;
@@ -150,10 +152,10 @@ public class Jarona {
         long now = p.level().getGameTime();
         Run r = new Run(direction(p), last);
         RUNS.put(p.getUUID(), r);
-        IMMUNE.put(p.getUUID(), now + r.windup + DASH + IFRAMES_AFTER);
+        IMMUNE.put(p.getUUID(), now + r.windup + (last ? LAST_DASH : DASH) + IFRAMES_AFTER);
         p.level().playSound(null, p, last ? ModSounds.LAST_JARONA.get() : ModSounds.JARONA.get(), SoundSource.PLAYERS, 1.5f, 1.0f);
         Net.toTrackingAndSelf(p, new Net.Trail(p.getId(), Net.Trail.FLASH, r.windup));
-        p.getCooldowns().addCooldown(ModItems.JARONA.get(), Math.max(UtilityConfig.jaronaCooldownTicks(), r.windup + DASH + 4));
+        p.getCooldowns().addCooldown(ModItems.JARONA.get(), Math.max(UtilityConfig.jaronaCooldownTicks(), r.windup + (last ? LAST_DASH : DASH) + 4));
         return true;
     }
 
@@ -177,18 +179,24 @@ public class Jarona {
         r.age++;
         ServerLevel level = p.serverLevel();
 
+        int dash = r.last ? LAST_DASH : DASH;
         if (r.age < r.windup) {
             level.sendParticles(ParticleTypes.END_ROD, p.getX(), p.getY(1.0), p.getZ(), r.last ? 4 : 2, 0.3, 0.5, 0.3, 0.02);
             return;
         }
         if (r.age == r.windup) {
-            Net.toPlayer(p, new Net.Dash((float) r.dir.x, (float) r.dir.y, (float) r.dir.z, SPEED, DASH));
-            Net.toTrackingAndSelf(p, new Net.Trail(p.getId(), Net.Trail.JARONA, DASH + 2));
+            Net.toPlayer(p, new Net.Dash((float) r.dir.x, (float) r.dir.y, (float) r.dir.z, r.last ? 1.05f : SPEED, dash, r.last));
+            Net.toTrackingAndSelf(p, new Net.Trail(p.getId(), Net.Trail.JARONA, dash + 2));
+            r.lastPos = p.position();
             level.sendParticles(ParticleTypes.FLASH, p.getX(), p.getY(1.0), p.getZ(), 1, 0, 0, 0, 0);
         }
         p.fallDistance = 0;
 
-        AABB box = p.getBoundingBox().inflate(0.9).expandTowards(r.dir.scale(SPEED));
+        // the hitbox follows where you're actually going (the Last Jarona can curve)
+        Vec3 moved = r.lastPos == null ? r.dir.scale(SPEED) : p.position().subtract(r.lastPos);
+        r.lastPos = p.position();
+        if (moved.lengthSqr() < 0.01) moved = r.dir.scale(SPEED);
+        AABB box = p.getBoundingBox().inflate(0.9).expandTowards(moved);
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box,
                 x -> x != p && x.isAlive() && !x.isSpectator() && !p.isPassengerOfSameVehicle(x))) {
             if (!r.hit.add(e.getUUID()) || held(e)) continue;
@@ -198,9 +206,9 @@ public class Jarona {
                 RUNS.remove(p.getUUID());
                 return;
             }
-            hit(p, e, r.dir);
+            hit(p, e, moved.normalize());
         }
-        if (r.age > r.windup + DASH + 1) RUNS.remove(p.getUUID());
+        if (r.age > r.windup + dash + 1) RUNS.remove(p.getUUID());
     }
 
     private static boolean held(LivingEntity e) {
@@ -257,6 +265,8 @@ public class Jarona {
         FINISHES.removeAll(done);
         for (Finish f : done) {
             TimeSlow.release(f.victim());
+            Vec3 at = f.victim().getBoundingBox().getCenter();
+            f.victim().level().playSound(null, at.x, at.y, at.z, ModSounds.JARONA_HIT.get(), SoundSource.PLAYERS, 1.6f, 1.0f);
             kill(f.victim(), FINISHER, f.user());
             if (f.victim() instanceof ServerPlayer vp) Net.toPlayer(vp, new Net.CineFx(Net.CineFx.END, 0, ""));
             boolean more = false;
@@ -284,6 +294,8 @@ public class Jarona {
         IMMUNE.put(user.getUUID(), Long.MAX_VALUE);
         Vec3 at = victim.getBoundingBox().getCenter();
         user.serverLevel().sendParticles(ParticleTypes.FLASH, at.x, at.y, at.z, 1, 0, 0, 0, 0);
+        // everything goes quiet for the clash
+        Net.toPlayer(user, new Net.CineFx(Net.CineFx.HUSH, 0, ""));
         if (victim instanceof ServerPlayer vp) Net.toPlayer(vp, new Net.CineFx(Net.CineFx.QTE, Cine.QTE_TICKS, ""));
     }
 

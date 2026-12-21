@@ -1,7 +1,12 @@
 package com.example.utilitypack.registry;
 
 import com.example.utilitypack.UtilityPack;
+import com.example.utilitypack.item.BullyItem;
 import com.example.utilitypack.item.FinalRideItem;
+import com.example.utilitypack.item.GeniusItem;
+import com.example.utilitypack.item.RainBootsMaterial;
+import com.example.utilitypack.item.SalesmanItem;
+import net.minecraft.world.item.ArmorItem;
 import com.example.utilitypack.item.HealingStaffItem;
 import com.example.utilitypack.item.JaronaItem;
 import com.example.utilitypack.item.SandevistanItem;
@@ -27,9 +32,27 @@ public final class ModItems {
     public static final RegistryObject<FinalRideItem> FINAL_RIDE = ITEMS.register("final_ride",
             () -> new FinalRideItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
 
-    /** /give only. */
+    /** Healing Staff tiers: crafted, then upgraded. Heal = % of max health + bonus HP; cooldown in ticks. */
     public static final RegistryObject<HealingStaffItem> HEALING_STAFF = ITEMS.register("healing_staff",
-            () -> new HealingStaffItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
+            () -> new HealingStaffItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON), 0.25f, 6f, 200));
+    public static final RegistryObject<HealingStaffItem> HEALING_STAFF_2 = ITEMS.register("healing_staff_2",
+            () -> new HealingStaffItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE), 0.35f, 4f, 300));
+    public static final RegistryObject<HealingStaffItem> HEALING_STAFF_3 = ITEMS.register("healing_staff_3",
+            () -> new HealingStaffItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant(), 0.50f, 6f, 400));
+
+    /** Very rare chest loot. Hop on the raindrops. */
+    public static final RegistryObject<ArmorItem> RAIN_BOOTS = ITEMS.register("rain_boots",
+            () -> new ArmorItem(RainBootsMaterial.INSTANCE, ArmorItem.Type.BOOTS, new Item.Properties().rarity(Rarity.RARE)));
+
+    // admin items (not obtainable in survival)
+    public static final RegistryObject<BullyItem> BULLY = ITEMS.register("bully",
+            () -> new BullyItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
+    public static final RegistryObject<GeniusItem> GENIUS = ITEMS.register("genius",
+            () -> new GeniusItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
+    public static final RegistryObject<SalesmanItem> SALESMAN = ITEMS.register("salesman",
+            () -> new SalesmanItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
+    /** Only exists so the Salesman's shots have a sprite. */
+    public static final RegistryObject<Item> YELLOW_SHOT = ITEMS.register("yellow_shot", () -> new Item(new Item.Properties()));
 
     private ModItems() {}
 }

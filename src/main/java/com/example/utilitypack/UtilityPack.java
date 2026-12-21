@@ -1,6 +1,11 @@
 package com.example.utilitypack;
 
 import com.example.utilitypack.module.AutoSmelt;
+import com.example.utilitypack.module.Bully;
+import com.example.utilitypack.module.RainBoots;
+import com.example.utilitypack.module.Themes;
+import com.example.utilitypack.registry.ModEntities;
+import com.example.utilitypack.registry.ModTabs;
 import com.example.utilitypack.module.FinalRide;
 import com.example.utilitypack.module.Jarona;
 import com.example.utilitypack.module.ModCommands;
@@ -33,6 +38,9 @@ public class UtilityPack {
         ModItems.ITEMS.register(modBus);
         ModSounds.SOUNDS.register(modBus);
         ModEnchantments.ENCHANTMENTS.register(modBus);
+        ModEntities.ENTITIES.register(modBus);
+        ModTabs.TABS.register(modBus);
+        RainBoots.init();
         AutoSmelt.LOOT.register(modBus);
         Net.init();
 
@@ -41,6 +49,9 @@ public class UtilityPack {
         MinecraftForge.EVENT_BUS.register(new Parry());
         MinecraftForge.EVENT_BUS.register(new Jarona());
         MinecraftForge.EVENT_BUS.register(new FinalRide());
+        MinecraftForge.EVENT_BUS.register(new Themes());
+        MinecraftForge.EVENT_BUS.register(new Bully());
+        MinecraftForge.EVENT_BUS.register(new RainBoots());
         MinecraftForge.EVENT_BUS.register(new ModCommands());
     }
 }

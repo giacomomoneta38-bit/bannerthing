@@ -1,6 +1,5 @@
 package com.example.utilitypack.item;
 
-import com.example.utilitypack.core.Cine;
 import com.example.utilitypack.net.Net;
 import com.example.utilitypack.registry.ModSounds;
 import net.minecraft.ChatFormatting;
@@ -28,10 +27,21 @@ import java.util.Optional;
 /** Right-click a player within 10 blocks to heal them for 25 % of their max health + 3 hearts. */
 public class HealingStaffItem extends Item {
     private static final double RANGE = 10.0;
-    private static final int COOLDOWN = 500; // 25 s, only spent on a successful heal
 
-    public HealingStaffItem(Properties props) {
+    private final float fraction;
+    private final float bonus;
+    private final int cooldown;
+
+    /** Heals fraction * max health + bonus HP. The cooldown is only spent on a heal that lands. */
+    public HealingStaffItem(Properties props, float fraction, float bonus, int cooldownTicks) {
         super(props);
+        this.fraction = fraction;
+        this.bonus = bonus;
+        this.cooldown = cooldownTicks;
+    }
+
+    private float heal(float max) {
+        return max * fraction + bonus;
     }
 
     @Override
@@ -43,14 +53,14 @@ public class HealingStaffItem extends Item {
         ServerPlayer target = aim(user);
         if (target == null) return InteractionResultHolder.fail(stack);
 
-        float amount = Math.min(Cine.healAmount(target.getMaxHealth()), target.getMaxHealth() - target.getHealth());
-        target.heal(Cine.healAmount(target.getMaxHealth()));
+        float amount = Math.min(heal(target.getMaxHealth()), target.getMaxHealth() - target.getHealth());
+        target.heal(heal(target.getMaxHealth()));
         ServerLevel sl = user.serverLevel();
         sl.playSound(null, target, ModSounds.HEAL.get(), SoundSource.PLAYERS, 1.2f, 1.0f);
         sl.sendParticles(ParticleTypes.HAPPY_VILLAGER, target.getX(), target.getY(1.0), target.getZ(), 14, 0.45, 0.6, 0.45, 0.1);
         sl.sendParticles(ParticleTypes.HAPPY_VILLAGER, target.getX(), target.getY(1.6), target.getZ(), 6, 0.3, 0.2, 0.3, 0.05);
         Net.toTrackingAndSelf(target, new Net.HealFx(target.getId(), Math.max(0.0f, amount)));
-        user.getCooldowns().addCooldown(this, COOLDOWN);
+        user.getCooldowns().addCooldown(this, cooldown);
         return InteractionResultHolder.success(stack);
     }
 
@@ -80,5 +90,9 @@ public class HealingStaffItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> lines, TooltipFlag flag) {
         lines.add(Component.literal("Right-click a player (10 blocks) to heal them").withStyle(ChatFormatting.GREEN));
+        String hearts = bonus % 2 == 0 ? String.valueOf((int) (bonus / 2)) : String.valueOf(bonus / 2);
+        lines.add(Component.literal("Heals " + Math.round(fraction * 100) + "% max health + " + hearts + " hearts")
+                .withStyle(ChatFormatting.DARK_GREEN));
+        lines.add(Component.literal("Cooldown " + cooldown / 20 + " s").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

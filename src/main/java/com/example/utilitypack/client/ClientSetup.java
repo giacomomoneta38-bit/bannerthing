@@ -3,7 +3,9 @@ package com.example.utilitypack.client;
 import com.example.utilitypack.UtilityPack;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import com.example.utilitypack.registry.ModEntities;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
@@ -23,6 +25,12 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void onKeys(RegisterKeyMappingsEvent event) {
         event.register(SANDEVISTAN_KEY);
+    }
+
+    @SubscribeEvent
+    public static void onRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(ModEntities.YELLOW_SHOT.get(), ctx -> new ThrownItemRenderer<>(ctx, 1.0f, true));
+        event.registerEntityRenderer(ModEntities.BIG_SHOT.get(), ctx -> new ThrownItemRenderer<>(ctx, 2.6f, true));
     }
 
     @SubscribeEvent

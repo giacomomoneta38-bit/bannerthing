@@ -23,7 +23,7 @@ import java.util.List;
  * While any of the first three run, your own player is held still.
  */
 public final class Cinematics {
-    private enum Mode { NONE, FINISHER, QTE, DIALOGUE }
+    private enum Mode { NONE, FINISHER, QTE, DIALOGUE, HUSH }
 
     private static Mode mode = Mode.NONE;
     private static int age;
@@ -41,9 +41,13 @@ public final class Cinematics {
         return mode != Mode.NONE;
     }
 
-    /** During the finisher only its own sound may play. */
+    /** Finisher: only its own sound. Last Jarona (clash, dialogue): only this mod's sounds. */
     public static boolean blocksSound(ResourceLocation id) {
-        return mode == Mode.FINISHER && !id.equals(ModSounds.JARONA_FINISHER.getId());
+        return switch (mode) {
+            case FINISHER -> !id.equals(ModSounds.JARONA_FINISHER.getId());
+            case QTE, DIALOGUE, HUSH -> !id.getNamespace().equals(com.example.utilitypack.UtilityPack.MODID);
+            default -> false;
+        };
     }
 
     public static void packet(Net.CineFx m) {
@@ -55,7 +59,13 @@ public final class Cinematics {
                 mc.getSoundManager().stop(); // every sound, music included
                 mc.getSoundManager().play(SimpleSoundInstance.forUI(ModSounds.JARONA_FINISHER.get(), 1.0f, 1.0f));
             }
+            case Net.CineFx.HUSH -> {
+                mode = Mode.HUSH;
+                age = 0;
+                mc.getSoundManager().stop();
+            }
             case Net.CineFx.QTE -> {
+                mc.getSoundManager().stop();
                 mode = Mode.QTE;
                 age = 0;
                 qteSent = false;
@@ -73,10 +83,11 @@ public final class Cinematics {
                 subTicks = Math.max(20, m.ticks());
             }
             default -> {
-                boolean wasFinisher = mode == Mode.FINISHER;
+                boolean wasActive = mode != Mode.NONE;
                 mode = Mode.NONE;
                 lines = List.of();
-                if (wasFinisher) {
+                if (wasActive) {
+                    MusicClient.restart();
                     // the finisher cut everything: bring back the long-running sounds
                     OmegaClient.restartSounds();
                     for (int id : ClientTimeSlow.owners()) SandevistanLoop.start(id);

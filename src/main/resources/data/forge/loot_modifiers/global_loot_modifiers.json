@@ -1,6 +1,7 @@
 {
   "replace": false,
   "entries": [
-    "utilitypack:auto_smelt"
+    "utilitypack:auto_smelt",
+    "utilitypack:rain_boots"
   ]
 }

@@ -18,7 +18,17 @@ Install the jar on the **server and every client** (it has client visuals, a key
   - **Omega Flowery:** sneak and hold right-click for 5 s. You rise, transform with the rainbow aura, shout "Omega [you]!!!", and the theme plays (Omega lasts as long as the theme). As Omega:
     - Tap: Jarona deals 33 % + 3 hearts.
     - Hold 2 s: **Last Jarona**. The victim gets a counter prompt (jump key), the screen fades to white, Deltarune-style dialogue plays, and the victim dies.
-- **Healing Staff** (`/give @s utilitypack:healing_staff`): right-click a player within 10 blocks to heal them for 25 % of max health + 3 hearts, with green sparkles, a heal number and the heal sound.
+- **Healing Staff** (crafted: diamond / glistering melon / diamond over two sticks): right-click a player within 10 blocks to heal them, with green sparkles, a heal number and the heal sound.
+  - Tier 1: 25 % + 3 hearts, 10 s cooldown.
+  - Greater: 35 % + 2 hearts, 15 s cooldown. Crafted from the staff, 4 diamond blocks, 2 emerald blocks and 2 golden apples.
+  - Supreme: 50 % + 3 hearts, 20 s cooldown. Crafted from the Greater staff, 5 netherite ingots, 2 enchanted golden apples, a totem and a nether star.
+- **Rain Boots** (1.5 % of chests): while rain falls on you, tap jump in mid-air to hop off the raindrops. No fall damage in the rain.
+- **Bully** [admin]: 3-heart punches through armor, 75 % damage reduction while held, door kicks (`/bully gui` sets the eye glow).
+  - Right-click: toggle the ambience; below 2 hearts: ENRAGED for 60 s.
+  - Sneak + hold 5 s: RAGE for the length of the rage theme.
+- **Genius** [admin]: right-click toggles the theme; sneak + hold 3 s plays theme 2.
+- **Salesman** [admin]: right-click shoots yellow shots. Sneak + hold 3 s plays the theme; do it again during the theme for [BIG] mode ([BIG SHOT]s).
+- Creative tab "Utility Pack" has every item.
 
 Config: `config/utilitypack-common.toml`.
 - **Final Ride** (`/give @s utilitypack:final_ride`): plays the song while time stops for everyone else. Each punch lands once per target and is held: 50 % of max health + 15, plus heavy knockback when it ends. Afterwards the screen goes black for everyone with the subtitles, the user dies, and time comes back.

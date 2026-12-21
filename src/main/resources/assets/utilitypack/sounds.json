@@ -176,5 +176,103 @@
         "attenuation_distance": 64
       }
     ]
+  },
+  "water_step": {
+    "subtitle": "subtitles.utilitypack.water_step",
+    "sounds": [
+      {
+        "name": "utilitypack:water_step",
+        "stream": false
+      }
+    ]
+  },
+  "bully_door_kick": {
+    "subtitle": "subtitles.utilitypack.bully_door_kick",
+    "sounds": [
+      {
+        "name": "utilitypack:bully_door_kick",
+        "stream": false,
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "yellow_shot": {
+    "subtitle": "subtitles.utilitypack.yellow_shot",
+    "sounds": [
+      {
+        "name": "utilitypack:yellow_shot",
+        "stream": false
+      }
+    ]
+  },
+  "bully_enraged": {
+    "subtitle": "subtitles.utilitypack.bully_enraged",
+    "sounds": [
+      {
+        "name": "utilitypack:bully_enraged",
+        "stream": true,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "bully_ambience": {
+    "subtitle": "subtitles.utilitypack.bully_ambience",
+    "sounds": [
+      {
+        "name": "utilitypack:bully_ambience",
+        "stream": true,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "bully_rage_theme": {
+    "subtitle": "subtitles.utilitypack.bully_rage_theme",
+    "sounds": [
+      {
+        "name": "utilitypack:bully_rage_theme",
+        "stream": true,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "genius_theme": {
+    "subtitle": "subtitles.utilitypack.genius_theme",
+    "sounds": [
+      {
+        "name": "utilitypack:genius_theme",
+        "stream": true,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "genius_theme_2": {
+    "subtitle": "subtitles.utilitypack.genius_theme_2",
+    "sounds": [
+      {
+        "name": "utilitypack:genius_theme_2",
+        "stream": true,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "salesman_theme": {
+    "subtitle": "subtitles.utilitypack.salesman_theme",
+    "sounds": [
+      {
+        "name": "utilitypack:salesman_theme",
+        "stream": true,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "salesman_big_theme": {
+    "subtitle": "subtitles.utilitypack.salesman_big_theme",
+    "sounds": [
+      {
+        "name": "utilitypack:salesman_big_theme",
+        "stream": true,
+        "attenuation_distance": 48
+      }
+    ]
   }
 }

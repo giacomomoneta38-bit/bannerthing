@@ -1,0 +1,7 @@
+{
+  "parent": "utilitypack:item/healing_staff",
+  "textures": {
+    "0": "utilitypack:item/healing_staff_2",
+    "particle": "utilitypack:item/healing_staff_2"
+  }
+}

@@ -1,6 +1,7 @@
 package com.example.utilitypack.module;
 
 import com.example.utilitypack.net.Net;
+import com.example.utilitypack.module.Bully;
 import com.example.utilitypack.UtilityPack;
 import com.example.utilitypack.core.Grades;
 import com.example.utilitypack.item.SandevistanItem;
@@ -76,6 +77,12 @@ public class ModCommands {
                                         .executes(c -> holo(c, EntityArgument.getPlayers(c, "targets"),
                                                 StringArgumentType.getString(c, "from"),
                                                 StringArgumentType.getString(c, "message")))))));
+        d.register(Commands.literal("bully")
+                .requires(s -> s.hasPermission(OP))
+                .then(Commands.literal("gui").executes(c -> {
+                    Bully.openEditor(c.getSource().getPlayerOrException());
+                    return 1;
+                })));
         d.register(Commands.literal("jarona")
                 .requires(s -> s.hasPermission(OP))
                 .executes(c -> giveJarona(c, c.getSource().getPlayerOrException()))

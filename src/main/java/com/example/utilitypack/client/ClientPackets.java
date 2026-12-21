@@ -27,6 +27,7 @@ public final class ClientPackets {
     private static Vec3 dashDir = Vec3.ZERO;
     private static float dashSpeed;
     private static int dashTicks;
+    private static boolean dashSteer;
 
     public static void dash(Net.Dash m) {
         Player p = Minecraft.getInstance().player;
@@ -38,6 +39,7 @@ public final class ClientPackets {
         dashDir = new Vec3(m.dx(), m.dy(), m.dz());
         dashSpeed = m.speed();
         dashTicks = m.ticks();
+        dashSteer = m.steer();
     }
 
     /** Start of client tick, before the player moves. */
@@ -47,6 +49,13 @@ public final class ClientPackets {
         if (p == null) {
             dashTicks = 0;
             return;
+        }
+        if (dashSteer) {
+            // Last Jarona: curve toward where you look (kept fairly flat, like the start)
+            Vec3 look = p.getLookAngle();
+            double y = Math.max(-0.45, Math.min(0.45, look.y));
+            Vec3 want = new Vec3(look.x, y, look.z);
+            if (want.lengthSqr() > 1e-4) dashDir = dashDir.scale(0.86).add(want.normalize().scale(0.14)).normalize();
         }
         p.setDeltaMovement(dashDir.scale(dashSpeed));
         p.fallDistance = 0;

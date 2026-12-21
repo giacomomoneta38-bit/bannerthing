@@ -1,7 +1,9 @@
 package com.example.utilitypack.net;
 
 import com.example.utilitypack.UtilityPack;
+import com.example.utilitypack.module.Bully;
 import com.example.utilitypack.module.Jarona;
+import com.example.utilitypack.module.RainBoots;
 import com.example.utilitypack.module.Overclock;
 import com.example.utilitypack.module.Parry;
 import net.minecraft.network.FriendlyByteBuf;
@@ -20,7 +22,7 @@ import java.util.function.Supplier;
 
 /** Everything the server and the client tell each other. The mod is required on both sides. */
 public final class Net {
-    private static final String PROTOCOL = "3";
+    private static final String PROTOCOL = "4";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
             .named(new ResourceLocation(UtilityPack.MODID, "main"))
@@ -49,6 +51,14 @@ public final class Net {
                 .encoder(OmegaState::encode).decoder(OmegaState::decode).consumerMainThread(OmegaState::handle).add();
         CHANNEL.messageBuilder(HealFx.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(HealFx::encode).decoder(HealFx::decode).consumerMainThread(HealFx::handle).add();
+        CHANNEL.messageBuilder(RainStep.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(RainStep::encode).decoder(RainStep::decode).consumerMainThread(RainStep::handle).add();
+        CHANNEL.messageBuilder(EyeConfig.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(EyeConfig::encode).decoder(EyeConfig::decode).consumerMainThread(EyeConfig::handle).add();
+        CHANNEL.messageBuilder(OpenEyeEditor.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(OpenEyeEditor::encode).decoder(OpenEyeEditor::decode).consumerMainThread(OpenEyeEditor::handle).add();
+        CHANNEL.messageBuilder(Music.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(Music::encode).decoder(Music::decode).consumerMainThread(Music::handle).add();
         CHANNEL.messageBuilder(Zone.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(Zone::encode).decoder(Zone::decode).consumerMainThread(Zone::handle).add();
         CHANNEL.messageBuilder(Trail.class, id++, NetworkDirection.PLAY_TO_CLIENT)
@@ -106,7 +116,49 @@ public final class Net {
         }
     }
 
+    /** Rain Boots: the client hopped on a raindrop. */
+    public record RainStep() {
+        static void encode(RainStep m, FriendlyByteBuf b) {}
+        static RainStep decode(FriendlyByteBuf b) { return new RainStep(); }
+        static void handle(RainStep m, Supplier<NetworkEvent.Context> ctx) {
+            ServerPlayer p = ctx.get().getSender();
+            if (p != null) RainBoots.step(p);
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** Bully eye placement from the /bully gui editor. preview = keep the eyes glowing for a moment. */
+    public record EyeConfig(float spacing, float height, float depth) {
+        static void encode(EyeConfig m, FriendlyByteBuf b) { b.writeFloat(m.spacing); b.writeFloat(m.height); b.writeFloat(m.depth); }
+        static EyeConfig decode(FriendlyByteBuf b) { return new EyeConfig(b.readFloat(), b.readFloat(), b.readFloat()); }
+        static void handle(EyeConfig m, Supplier<NetworkEvent.Context> ctx) {
+            ServerPlayer p = ctx.get().getSender();
+            if (p != null && p.hasPermissions(2)) Bully.setEyes(p, m.spacing(), m.height(), m.depth());
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
     // ------------------------------------------------------------------ server -> client
+
+    /** Open the Bully eye editor with the current values. */
+    public record OpenEyeEditor(float spacing, float height, float depth) {
+        static void encode(OpenEyeEditor m, FriendlyByteBuf b) { b.writeFloat(m.spacing); b.writeFloat(m.height); b.writeFloat(m.depth); }
+        static OpenEyeEditor decode(FriendlyByteBuf b) { return new OpenEyeEditor(b.readFloat(), b.readFloat(), b.readFloat()); }
+        static void handle(OpenEyeEditor m, Supplier<NetworkEvent.Context> ctx) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.example.utilitypack.client.EyeEditorScreen.open(m.spacing(), m.height(), m.depth()));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** A player's song changed (track id from Themes.Track, 0 = none). */
+    public record Music(int entityId, byte track) {
+        static void encode(Music m, FriendlyByteBuf b) { b.writeInt(m.entityId); b.writeByte(m.track); }
+        static Music decode(FriendlyByteBuf b) { return new Music(b.readInt(), b.readByte()); }
+        static void handle(Music m, Supplier<NetworkEvent.Context> ctx) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.example.utilitypack.client.MusicClient.set(m.entityId(), m.track()));
+            ctx.get().setPacketHandled(true);
+        }
+    }
 
     /**
      * Jarona cinematics. FINISHER: black screen + finisher sfx. QTE: Last Jarona counter prompt.
@@ -114,7 +166,7 @@ public final class Net {
      * END: back to normal. OMEGA_SUB: "Omega [text]!!!" subtitle for `ticks`.
      */
     public record CineFx(byte type, int ticks, String text) {
-        public static final byte FINISHER = 0, QTE = 1, DIALOGUE = 2, END = 3, OMEGA_SUB = 4;
+        public static final byte FINISHER = 0, QTE = 1, DIALOGUE = 2, END = 3, OMEGA_SUB = 4, HUSH = 5;
         static void encode(CineFx m, FriendlyByteBuf b) { b.writeByte(m.type); b.writeVarInt(m.ticks); b.writeUtf(m.text, 2048); }
         static CineFx decode(FriendlyByteBuf b) { return new CineFx(b.readByte(), b.readVarInt(), b.readUtf(2048)); }
         static void handle(CineFx m, Supplier<NetworkEvent.Context> ctx) {
@@ -193,12 +245,15 @@ public final class Net {
     }
 
     /** Push the local player along a direction for a few ticks (ticks 0 = stop now). */
-    public record Dash(float dx, float dy, float dz, float speed, int ticks) {
+    public record Dash(float dx, float dy, float dz, float speed, int ticks, boolean steer) {
+        public Dash(float dx, float dy, float dz, float speed, int ticks) {
+            this(dx, dy, dz, speed, ticks, false);
+        }
         static void encode(Dash m, FriendlyByteBuf b) {
-            b.writeFloat(m.dx); b.writeFloat(m.dy); b.writeFloat(m.dz); b.writeFloat(m.speed); b.writeVarInt(m.ticks);
+            b.writeFloat(m.dx); b.writeFloat(m.dy); b.writeFloat(m.dz); b.writeFloat(m.speed); b.writeVarInt(m.ticks); b.writeBoolean(m.steer);
         }
         static Dash decode(FriendlyByteBuf b) {
-            return new Dash(b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat(), b.readVarInt());
+            return new Dash(b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat(), b.readVarInt(), b.readBoolean());
         }
         static void handle(Dash m, Supplier<NetworkEvent.Context> ctx) {
             DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.example.utilitypack.client.ClientPackets.dash(m));

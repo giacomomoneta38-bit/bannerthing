@@ -10,7 +10,9 @@ import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import org.joml.Vector3f;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
@@ -19,8 +21,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Omega Flowery look: the player turns bright white with layered rainbow outlines (like the
- * reference art), with white sparkles drifting off them; the theme follows them while active.
+ * Omega Flowery look: rainbow rings and white sparkles around the player; the theme follows them while active.
  */
 public final class OmegaClient {
     private static final Map<Integer, Byte> STATES = new HashMap<>();
@@ -77,56 +78,32 @@ public final class OmegaClient {
             Entity e = mc.level.getEntity(id);
             if (e == null) continue;
             var r = mc.level.random;
-            for (int i = 0; i < 2; i++) {
-                mc.level.addParticle(ParticleTypes.END_ROD,
-                        e.getX() + (r.nextDouble() - 0.5) * 1.4, e.getY() + r.nextDouble() * 2.0, e.getZ() + (r.nextDouble() - 0.5) * 1.4,
-                        0, 0.02, 0);
+            long t = mc.level.getGameTime();
+            // two rainbow rings turning opposite ways around the body
+            for (int ring = 0; ring < 2; ring++) {
+                double h = ring == 0 ? 0.35 : 1.45;
+                double spin = (ring == 0 ? 1 : -1) * t * 0.18;
+                for (int i = 0; i < 3; i++) {
+                    double a = spin + i * (Math.PI * 2 / 3);
+                    float[] c = Colors.hsv(t * 0.02 + i / 3.0 + ring * 0.5, 0.8, 1.0);
+                    mc.level.addParticle(new DustParticleOptions(new Vector3f(c[0], c[1], c[2]), 1.1f),
+                            e.getX() + Math.cos(a) * 0.95, e.getY() + h, e.getZ() + Math.sin(a) * 0.95, 0, 0, 0);
+                }
             }
-            if (r.nextInt(3) == 0) {
+            // white sparkles drifting up, and the odd starburst
+            mc.level.addParticle(ParticleTypes.END_ROD,
+                    e.getX() + (r.nextDouble() - 0.5) * 1.6, e.getY() + r.nextDouble() * 2.0, e.getZ() + (r.nextDouble() - 0.5) * 1.6,
+                    0, 0.03, 0);
+            if (r.nextInt(4) == 0) {
                 mc.level.addParticle(ParticleTypes.FIREWORK,
-                        e.getX() + (r.nextDouble() - 0.5) * 2.0, e.getY() + 0.3 + r.nextDouble() * 2.0, e.getZ() + (r.nextDouble() - 0.5) * 2.0,
+                        e.getX() + (r.nextDouble() - 0.5) * 2.2, e.getY() + 0.3 + r.nextDouble() * 2.0, e.getZ() + (r.nextDouble() - 0.5) * 2.2,
                         0, 0, 0);
             }
-        }
-    }
-
-    public static void render(PoseStack ps, Camera cam, float partial) {
-        if (STATES.isEmpty()) return;
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null) return;
-        Vec3 cp = cam.getPosition();
-        MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
-        RenderType type = RenderType.entityTranslucentEmissive(Afterimages.white());
-        float time = (mc.level.getGameTime() + partial) * 0.02f;
-
-        for (int id : STATES.keySet()) {
-            if (!(mc.level.getEntity(id) instanceof AbstractClientPlayer p) || p.isInvisible()) continue;
-            if (p == mc.getCameraEntity() && mc.options.getCameraType().isFirstPerson()) continue;
-            PlayerModel<AbstractClientPlayer> model = Afterimages.modelFor(p);
-            if (model == null) continue;
-
-            double x = Mth.lerp(partial, p.xo, p.getX());
-            double y = Mth.lerp(partial, p.yo, p.getY());
-            double z = Mth.lerp(partial, p.zo, p.getZ());
-            float body = Mth.rotLerp(partial, p.yBodyRotO, p.yBodyRot);
-            float head = Mth.rotLerp(partial, p.yHeadRotO, p.yHeadRot);
-            float pitch = Mth.lerp(partial, p.xRotO, p.getXRot());
-            float limb = p.walkAnimation.position(partial);
-            float limbSpeed = p.walkAnimation.speed(partial);
-            float attack = p.getAttackAnim(partial);
-            float age = p.tickCount + partial;
-            boolean crouch = p.isCrouching();
-
-            // rainbow shells, outermost first, then a white wash over the body
-            float[] scales = {1.22f, 1.15f, 1.08f};
-            for (int i = 0; i < scales.length; i++) {
-                float[] c = Colors.hsv(time + i * 0.18, 0.85, 1.0);
-                Afterimages.drawPose(ps, cp, model, p, x, y, z, body, head, pitch, limb, limbSpeed, attack, age, crouch,
-                        scales[i], buffers.getBuffer(type), c[0], c[1], c[2], 0.22f + i * 0.08f);
+            if (r.nextInt(6) == 0) {
+                mc.level.addParticle(ParticleTypes.GLOW, e.getX() + (r.nextDouble() - 0.5) * 1.2, e.getY() + 2.1,
+                        e.getZ() + (r.nextDouble() - 0.5) * 1.2, 0, 0.02, 0);
             }
-            Afterimages.drawPose(ps, cp, model, p, x, y, z, body, head, pitch, limb, limbSpeed, attack, age, crouch,
-                    1.02f, buffers.getBuffer(type), 1f, 1f, 1f, 0.6f);
         }
-        buffers.endBatch(type);
     }
+
 }

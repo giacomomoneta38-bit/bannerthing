@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "BGB",
+    "EHE",
+    "BGB"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:diamond_block"
+    },
+    "G": {
+      "item": "minecraft:golden_apple"
+    },
+    "E": {
+      "item": "minecraft:emerald_block"
+    },
+    "H": {
+      "item": "utilitypack:healing_staff"
+    }
+  },
+  "result": {
+    "item": "utilitypack:healing_staff_2"
+  }
+}
