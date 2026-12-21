@@ -29,6 +29,8 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> ICE_SHOCK = make("ice_shock");
     public static final RegistryObject<SoundEvent> BIKE_HONK = make("bike_honk");
     public static final RegistryObject<SoundEvent> JAKIDDING = make("jakidding");
+    public static final RegistryObject<SoundEvent> MEWJOIN = make("mewjoin");
+    public static final RegistryObject<SoundEvent> PARTYJOIN = make("partyjoin");
     public static final RegistryObject<SoundEvent> DAWN_SWING = make("dawn_swing");
     public static final RegistryObject<SoundEvent> DAWN_HIT = make("dawn_hit");
     public static final RegistryObject<SoundEvent> DAWN_SUNRISE = make("dawn_sunrise");

@@ -646,5 +646,21 @@
         "name": "utilitypack:jakidding"
       }
     ]
+  },
+  "mewjoin": {
+    "subtitle": "subtitles.utilitypack.mewjoin",
+    "sounds": [
+      {
+        "name": "utilitypack:mewjoin"
+      }
+    ]
+  },
+  "partyjoin": {
+    "subtitle": "subtitles.utilitypack.partyjoin",
+    "sounds": [
+      {
+        "name": "utilitypack:partyjoin"
+      }
+    ]
   }
 }

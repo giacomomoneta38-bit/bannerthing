@@ -25,7 +25,7 @@ import java.util.function.Supplier;
 
 /** Everything the server and the client tell each other. The mod is required on both sides. */
 public final class Net {
-    private static final String PROTOCOL = "16";
+    private static final String PROTOCOL = "17";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
             .named(new ResourceLocation(UtilityPack.MODID, "main"))
@@ -116,6 +116,14 @@ public final class Net {
                 .encoder(RoaringAnswer::encode).decoder(RoaringAnswer::decode).consumerMainThread(RoaringAnswer::handle).add();
         CHANNEL.messageBuilder(SnowgraveFx.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(SnowgraveFx::encode).decoder(SnowgraveFx::decode).consumerMainThread(SnowgraveFx::handle).add();
+        CHANNEL.messageBuilder(PartyState.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(PartyState::encode).decoder(PartyState::decode).consumerMainThread(PartyState::handle).add();
+        CHANNEL.messageBuilder(PartyList.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(PartyList::encode).decoder(PartyList::decode).consumerMainThread(PartyList::handle).add();
+        CHANNEL.messageBuilder(PartyTextBox.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(PartyTextBox::encode).decoder(PartyTextBox::decode).consumerMainThread(PartyTextBox::handle).add();
+        CHANNEL.messageBuilder(PartyMenuAction.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(PartyMenuAction::encode).decoder(PartyMenuAction::decode).consumerMainThread(PartyMenuAction::handle).add();
         CHANNEL.messageBuilder(JaronaCancel.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(JaronaCancel::encode).decoder(JaronaCancel::decode).consumerMainThread(JaronaCancel::handle).add();
         CHANNEL.messageBuilder(BikeHonk.class, id++, NetworkDirection.PLAY_TO_SERVER)
@@ -581,6 +589,73 @@ public final class Net {
         static SnowgraveFx decode(FriendlyByteBuf b) { return new SnowgraveFx(b.readVarInt(), b.readByte()); }
         static void handle(SnowgraveFx m, Supplier<NetworkEvent.Context> ctx) {
             DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.example.utilitypack.client.SnowgraveClient.packet(m));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** Your party and everyone's bars. name "" = not in a party. */
+    public record PartyState(String name, String leader, boolean hud, java.util.List<Member> members) {
+        public record Member(java.util.UUID id, String name, boolean online, float hp, float maxHp, int armor, int food, float absorb) {}
+        static void encode(PartyState m, FriendlyByteBuf b) {
+            b.writeUtf(m.name, 64); b.writeUtf(m.leader, 64); b.writeBoolean(m.hud);
+            b.writeVarInt(m.members.size());
+            for (Member x : m.members) {
+                b.writeUUID(x.id); b.writeUtf(x.name, 32); b.writeBoolean(x.online);
+                b.writeFloat(x.hp); b.writeFloat(x.maxHp); b.writeVarInt(x.armor); b.writeVarInt(x.food); b.writeFloat(x.absorb);
+            }
+        }
+        static PartyState decode(FriendlyByteBuf b) {
+            String n = b.readUtf(64), l = b.readUtf(64);
+            boolean hud = b.readBoolean();
+            int c = Math.min(b.readVarInt(), 256);
+            java.util.List<Member> ms = new java.util.ArrayList<>();
+            for (int i = 0; i < c; i++) ms.add(new Member(b.readUUID(), b.readUtf(32), b.readBoolean(), b.readFloat(), b.readFloat(), b.readVarInt(), b.readVarInt(), b.readFloat()));
+            return new PartyState(n, l, hud, ms);
+        }
+        static void handle(PartyState m, Supplier<NetworkEvent.Context> ctx) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.example.utilitypack.client.PartyClient.state(m));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** Every party, for the menu. force = the operator's force-join menu. */
+    public record PartyList(boolean force, java.util.List<Entry> entries) {
+        public record Entry(String name, String leader, String members, boolean mine, boolean requested) {}
+        static void encode(PartyList m, FriendlyByteBuf b) {
+            b.writeBoolean(m.force);
+            b.writeVarInt(m.entries.size());
+            for (Entry e : m.entries) { b.writeUtf(e.name, 64); b.writeUtf(e.leader, 32); b.writeUtf(e.members, 2048); b.writeBoolean(e.mine); b.writeBoolean(e.requested); }
+        }
+        static PartyList decode(FriendlyByteBuf b) {
+            boolean f = b.readBoolean();
+            int c = Math.min(b.readVarInt(), 512);
+            java.util.List<Entry> es = new java.util.ArrayList<>();
+            for (int i = 0; i < c; i++) es.add(new Entry(b.readUtf(64), b.readUtf(32), b.readUtf(2048), b.readBoolean(), b.readBoolean()));
+            return new PartyList(f, es);
+        }
+        static void handle(PartyList m, Supplier<NetworkEvent.Context> ctx) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.example.utilitypack.client.PartyClient.openMenu(m));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** A Deltarune text box above the hotbar. */
+    public record PartyTextBox(String text) {
+        static void encode(PartyTextBox m, FriendlyByteBuf b) { b.writeUtf(m.text, 256); }
+        static PartyTextBox decode(FriendlyByteBuf b) { return new PartyTextBox(b.readUtf(256)); }
+        static void handle(PartyTextBox m, Supplier<NetworkEvent.Context> ctx) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.example.utilitypack.client.PartyClient.textBox(m.text()));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** A click in the party menu. */
+    public record PartyMenuAction(boolean force, String name) {
+        static void encode(PartyMenuAction m, FriendlyByteBuf b) { b.writeBoolean(m.force); b.writeUtf(m.name, 64); }
+        static PartyMenuAction decode(FriendlyByteBuf b) { return new PartyMenuAction(b.readBoolean(), b.readUtf(64)); }
+        static void handle(PartyMenuAction m, Supplier<NetworkEvent.Context> ctx) {
+            ServerPlayer p = ctx.get().getSender();
+            if (p != null) com.example.utilitypack.party.Parties.menuAction(p, m.force(), m.name());
             ctx.get().setPacketHandled(true);
         }
     }

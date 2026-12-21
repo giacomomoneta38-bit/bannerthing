@@ -214,5 +214,7 @@
   "death.attack.utilitypack.snowgrave.player": "%1$s was buried in the snow by %2$s",
   "death.attack.utilitypack.ice_shock": "%1$s froze",
   "death.attack.utilitypack.ice_shock.player": "%1$s was frozen solid by %2$s",
-  "subtitles.utilitypack.jakidding": "Ja kidding!"
+  "subtitles.utilitypack.jakidding": "Ja kidding!",
+  "subtitles.utilitypack.mewjoin": "Someone joined the party",
+  "subtitles.utilitypack.partyjoin": "Someone joined the party"
 }
