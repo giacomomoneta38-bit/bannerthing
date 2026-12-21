@@ -33,7 +33,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Red Scarf: +33 % healing (what you receive, and what your Healing Staff gives) while held,
+ * Red Scarf: +33 % healing (what you receive, and what your Healing Staff gives) while worn,
  * and the Scarf Whip: the scarf stretches out up to 8 blocks and snaps back, hitting what it touches.
  */
 public class Scarf {
@@ -52,8 +52,18 @@ public class Scarf {
 
     private static final Map<UUID, Lash> LASHES = new HashMap<>();
 
+    /** Worn in the head slot. */
     public static boolean holding(Player p) {
-        return p.getMainHandItem().is(ModItems.RED_SCARF.get()) || p.getOffhandItem().is(ModItems.RED_SCARF.get());
+        return p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).is(ModItems.RED_SCARF.get());
+    }
+
+    /** From the client: sneak + right-click with an empty main hand. */
+    public static void tryWhip(ServerPlayer p) {
+        if (!holding(p) || !p.isShiftKeyDown() || !p.getMainHandItem().isEmpty() || p.isSpectator()) return;
+        if (TimeSlow.isFrozen(p) || p.getCooldowns().isOnCooldown(ModItems.RED_SCARF.get())) return;
+        whip(p);
+        p.getCooldowns().addCooldown(ModItems.RED_SCARF.get(), COOLDOWN);
+        p.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
     }
 
     /** The scarf's neck knot, where the whip comes out. */

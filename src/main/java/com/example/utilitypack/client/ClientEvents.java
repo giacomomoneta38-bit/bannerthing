@@ -93,6 +93,11 @@ public final class ClientEvents {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
         ItemStack stack = mc.player.getMainHandItem();
+        // Red Scarf whip: sneak + right-click with an empty hand while wearing it
+        if (stack.isEmpty() && mc.player.isShiftKeyDown() && com.example.utilitypack.module.Scarf.holding(mc.player)) {
+            Net.CHANNEL.sendToServer(new Net.WhipRequest());
+            return;
+        }
         if (stack.getItem() instanceof SwordItem
                 && EnchantmentHelper.getTagEnchantmentLevel(ModEnchantments.PARRY.get(), stack) > 0) {
             Net.CHANNEL.sendToServer(new Net.ParryRequest());

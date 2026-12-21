@@ -25,7 +25,7 @@ import java.util.function.Supplier;
 
 /** Everything the server and the client tell each other. The mod is required on both sides. */
 public final class Net {
-    private static final String PROTOCOL = "9";
+    private static final String PROTOCOL = "10";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
             .named(new ResourceLocation(UtilityPack.MODID, "main"))
@@ -88,6 +88,8 @@ public final class Net {
                 .encoder(BossSongs::encode).decoder(BossSongs::decode).consumerMainThread(BossSongs::handle).add();
         CHANNEL.messageBuilder(HowCute.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(HowCute::encode).decoder(HowCute::decode).consumerMainThread(HowCute::handle).add();
+        CHANNEL.messageBuilder(WhipRequest.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(WhipRequest::encode).decoder(WhipRequest::decode).consumerMainThread(WhipRequest::handle).add();
         CHANNEL.messageBuilder(Zone.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(Zone::encode).decoder(Zone::decode).consumerMainThread(Zone::handle).add();
         CHANNEL.messageBuilder(Trail.class, id++, NetworkDirection.PLAY_TO_CLIENT)
@@ -241,6 +243,17 @@ public final class Net {
         static HowCute decode(FriendlyByteBuf buf) { return new HowCute(buf.readUtf(64), buf.readUtf(64), buf.readVarInt()); }
         static void handle(HowCute m, Supplier<NetworkEvent.Context> ctx) {
             DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.example.utilitypack.client.HowCuteClient.show(m.a(), m.b(), m.ticks()));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** Sneak + right-click with an empty hand while wearing the Red Scarf. */
+    public record WhipRequest() {
+        static void encode(WhipRequest m, FriendlyByteBuf b) {}
+        static WhipRequest decode(FriendlyByteBuf b) { return new WhipRequest(); }
+        static void handle(WhipRequest m, Supplier<NetworkEvent.Context> ctx) {
+            ServerPlayer p = ctx.get().getSender();
+            if (p != null) com.example.utilitypack.module.Scarf.tryWhip(p);
             ctx.get().setPacketHandled(true);
         }
     }

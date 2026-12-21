@@ -4,24 +4,7 @@
     "layer0": "utilitypack:item/red_scarf"
   },
   "display": {
-    "thirdperson_righthand": {
-      "rotation": [
-        0,
-        0,
-        0
-      ],
-      "translation": [
-        0,
-        0,
-        0
-      ],
-      "scale": [
-        0,
-        0,
-        0
-      ]
-    },
-    "thirdperson_lefthand": {
+    "head": {
       "rotation": [
         0,
         0,
