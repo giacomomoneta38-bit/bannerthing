@@ -20,6 +20,8 @@ public final class ClientSetup {
             event.registerBlockEntityRenderer(BlockEntityType.BANNER, ImageBannerRenderer::new);
             // Same for paintings: vanilla rendering plus our image on the front when there is one.
             event.registerEntityRenderer(EntityType.PAINTING, ImagePaintingRenderer::new);
+            // And beds: vanilla bed, plus the image laid over the blanket.
+            event.registerBlockEntityRenderer(BlockEntityType.BED, ImageBedRenderer::new);
         }
     }
 
@@ -28,6 +30,12 @@ public final class ClientSetup {
         @SubscribeEvent
         public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
             ClientImageCache.clear();
+            ClientHooks.BED_IMAGES.clear();
+        }
+
+        @SubscribeEvent
+        public static void onDimensionChange(ClientPlayerNetworkEvent.Clone event) {
+            ClientHooks.BED_IMAGES.clear(); // the server resends what's around you
         }
     }
 }

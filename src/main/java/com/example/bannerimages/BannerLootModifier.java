@@ -43,6 +43,15 @@ public class BannerLootModifier extends LootModifier {
     @Override
     protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> loot, LootContext context) {
         BlockEntity be = context.getParamOrNull(LootContextParams.BLOCK_ENTITY);
+        if (be instanceof net.minecraft.world.level.block.entity.BedBlockEntity) {
+            String id = BedData.idAt(context.getLevel(), be.getBlockPos());
+            if (!id.isEmpty()) {
+                for (ItemStack stack : loot) {
+                    if (stack.getItem() instanceof net.minecraft.world.item.BedItem) BedData.apply(stack, id);
+                }
+            }
+            return loot;
+        }
         if (be instanceof BannerBlockEntity) {
             String id = be.getPersistentData().getString(BannerData.KEY);
             if (!id.isEmpty()) {

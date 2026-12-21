@@ -1,4 +1,4 @@
-# Banner Images (Forge 1.20.1)
+# Custom Images (Forge 1.20.1)
 
 Put any picture on a real Minecraft banner, painting or map. The server downloads the image once and
 keeps its own copy, so dead links don't matter.
@@ -64,3 +64,9 @@ still join; they just see plain white banners.
 - The banner *item* (in hand / inventory) still looks like a plain white banner; the image shows once placed.
   The item's name and lore show the image id.
 - Animated GIFs use the first frame. WebP isn't supported by Java's ImageIO.
+
+## Beds (new in 1.4.0)
+`/bed <url> [fit|fill|stretch|gui]` gives you a white bed whose blanket shows the image (the pillow is left alone).
+`gui` opens the same editor as banners, with a bed-shaped frame (16 x 26, the blanket).
+`/bed give <id>` makes a bed from an image already stored on the server (see `/banner list`).
+Breaking the bed drops it with its image. Clients need the mod to see the image; others see a plain white bed.

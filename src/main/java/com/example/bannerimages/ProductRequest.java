@@ -7,11 +7,18 @@ import com.example.bannerimages.image.ImageProcessor;
  * maps across and down; for a banner it is ignored (banners are a fixed shape).
  */
 public record ProductRequest(Kind kind, int w, int h, boolean dither) {
-    public enum Kind { BANNER, PAINTING, MAP }
+    public enum Kind { BANNER, PAINTING, MAP, BED }
 
     public static ProductRequest banner() {
         return new ProductRequest(Kind.BANNER, 1, 2, true);
     }
+
+    public static ProductRequest bed() {
+        return new ProductRequest(Kind.BED, 1, 2, true);
+    }
+
+    /** The blanket on top of a bed: 16 px across, 26 px long (everything but the pillow). */
+    public static final ImageProcessor.Target BED_TARGET = new ImageProcessor.Target(128, 208);
 
     /** Size in pixels of the finished picture. */
     public ImageProcessor.Target target() {
@@ -23,6 +30,8 @@ public record ProductRequest(Kind kind, int w, int h, boolean dither) {
             }
             case MAP:
                 return new ImageProcessor.Target(128 * w, 128 * h);
+            case BED:
+                return BED_TARGET;
             case BANNER:
             default:
                 return ImageProcessor.Target.BANNER;

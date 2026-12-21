@@ -27,6 +27,14 @@ public final class ClientHooks {
         }
     }
 
+    /** Which image each bed half shows (beds don't sync their data on their own). */
+    public static final java.util.Map<net.minecraft.core.BlockPos, String> BED_IMAGES = new java.util.HashMap<>();
+
+    public static void setBedImage(net.minecraft.core.BlockPos pos, String imageId) {
+        if (imageId.isEmpty()) BED_IMAGES.remove(pos);
+        else BED_IMAGES.put(pos.immutable(), imageId);
+    }
+
     /** Remember which image a painting shows (the renderer reads it back from the entity). */
     public static void setPaintingImage(int entityId, String imageId) {
         Level level = Minecraft.getInstance().level;

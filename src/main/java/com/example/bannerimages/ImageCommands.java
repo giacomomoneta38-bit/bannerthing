@@ -73,6 +73,15 @@ public final class ImageCommands {
                                 .executes(ImageCommands::give)))
                 .then(Commands.argument("url", StringArgumentType.greedyString())
                         .executes(ctx -> start(ctx, ProductRequest.Kind.BANNER))));
+        dispatcher.register(Commands.literal("bed")
+                .requires(src -> src.hasPermission(BannerConfig.permissionLevel()))
+                .then(Commands.literal("give")
+                        .then(Commands.argument("id", StringArgumentType.word())
+                                .suggests((c, b) -> SharedSuggestionProvider.suggest(
+                                        ImageStore.list().stream().limit(50).toList(), b))
+                                .executes(ImageCommands::giveBed)))
+                .then(Commands.argument("url", StringArgumentType.greedyString())
+                        .executes(ctx -> start(ctx, ProductRequest.Kind.BED))));
         dispatcher.register(Commands.literal("painting")
                 .requires(src -> src.hasPermission(BannerConfig.permissionLevel()))
                 .then(Commands.argument("url", StringArgumentType.greedyString())
@@ -102,6 +111,7 @@ public final class ImageCommands {
                 dither = false;
             } else if (size.matches()) {
                 if (kind == ProductRequest.Kind.BANNER) throw error("Banners have a fixed shape, so there's no size option.");
+                if (kind == ProductRequest.Kind.BED) throw error("Beds have a fixed shape, so there's no size option.");
                 w = Integer.parseInt(size.group(1));
                 h = Integer.parseInt(size.group(2));
             } else if (ImageProcessor.Mode.parse(t) != null) {
@@ -138,8 +148,8 @@ public final class ImageCommands {
 
         final MinecraftServer server = ctx.getSource().getServer();
         final String uploader = player.getGameProfile().getName();
-        final ProductRequest base = kind == ProductRequest.Kind.BANNER
-                ? ProductRequest.banner()
+        final ProductRequest base = kind == ProductRequest.Kind.BANNER ? ProductRequest.banner()
+                : kind == ProductRequest.Kind.BED ? ProductRequest.bed()
                 : new ProductRequest(kind, o.w(), o.h(), o.dither());
 
         ctx.getSource().sendSuccess(() -> Component.literal("Downloading image...").withStyle(ChatFormatting.GRAY), false);
@@ -163,6 +173,7 @@ public final class ImageCommands {
                 ProductRequest r = f.request();
                 String title = switch (r.kind()) {
                     case BANNER -> "Banner";
+                    case BED -> "Bed";
                     case PAINTING -> "Painting " + r.w() + "x" + r.h() + " blocks";
                     case MAP -> r.w() * r.h() == 1 ? "Map" : "Maps " + r.w() + "x" + r.h();
                 };
@@ -236,6 +247,15 @@ public final class ImageCommands {
             };
         }
 
+        if (req.kind() == ProductRequest.Kind.BED) {
+            return player -> {
+                BannerImages.LOGGER.info("{} saved bed image {} from {}", uploader, id, url);
+                give(player, BedData.createItem(id));
+                player.sendSystemMessage(Component.literal("Saved on the server as " + id.substring(0, 8)
+                        + ". Bed added to your inventory.").withStyle(ChatFormatting.GREEN));
+            };
+        }
+
         return player -> {
             BannerImages.LOGGER.info("{} saved banner image {} from {}", uploader, id, url);
             give(player, BannerData.createItem(id));
@@ -276,6 +296,17 @@ public final class ImageCommands {
     }
 
     // ------------------------------------------------------------------ banner list / give
+
+    private static int giveBed(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        ServerPlayer player = ctx.getSource().getPlayerOrException();
+        String query = StringArgumentType.getString(ctx, "id");
+        String id = ImageStore.resolve(query).orElseThrow(() ->
+                error("No single stored image matches '" + query + "'. Try /banner list."));
+        give(player, BedData.createItem(id));
+        ctx.getSource().sendSuccess(() -> Component.literal("Gave you a bed for image " + id.substring(0, 8))
+                .withStyle(ChatFormatting.GREEN), false);
+        return 1;
+    }
 
     private static int give(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         ServerPlayer player = ctx.getSource().getPlayerOrException();
