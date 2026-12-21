@@ -57,6 +57,10 @@ public final class ModItems {
     public static final RegistryObject<net.minecraft.world.item.RecordItem> MUSIC_DISC_RAISE_UP_YOUR_BAT = ITEMS.register("music_disc_raise_up_your_bat",
             () -> new net.minecraft.world.item.RecordItem(7, ModSounds.RAISE_UP_YOUR_BAT,
                     new Item.Properties().stacksTo(1).rarity(Rarity.RARE), 2672));
+    /** Music disc: "Thrash Machine" (54.9 s). */
+    public static final RegistryObject<net.minecraft.world.item.RecordItem> MUSIC_DISC_THRASH_MACHINE = ITEMS.register("music_disc_thrash_machine",
+            () -> new net.minecraft.world.item.RecordItem(9, ModSounds.THRASH_MACHINE,
+                    new Item.Properties().stacksTo(1).rarity(Rarity.RARE), 1098));
 
     // combat staffs (crafted; blaze rod shafts)
     public static final RegistryObject<Item> VOIDCALLER_STAFF = ITEMS.register("voidcaller_staff",

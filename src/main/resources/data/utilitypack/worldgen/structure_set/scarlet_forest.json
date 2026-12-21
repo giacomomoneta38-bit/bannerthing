@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "utilitypack:scarlet_forest",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 140,
+    "separation": 55,
+    "salt": 33190271
+  }
+}

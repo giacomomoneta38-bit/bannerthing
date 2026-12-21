@@ -39,11 +39,13 @@ public class Lore {
     public static final class Data extends SavedData {
         final List<BlockPos> pending = new ArrayList<>();
         final List<BlockPos> bells = new ArrayList<>();
+        final List<BlockPos> scarlet = new ArrayList<>();
 
         static Data load(CompoundTag tag) {
             Data d = new Data();
             for (Tag t : tag.getList("Pending", Tag.TAG_LONG)) d.pending.add(BlockPos.of(((net.minecraft.nbt.LongTag) t).getAsLong()));
             for (Tag t : tag.getList("Bells", Tag.TAG_LONG)) d.bells.add(BlockPos.of(((net.minecraft.nbt.LongTag) t).getAsLong()));
+            for (Tag t : tag.getList("Scarlet", Tag.TAG_LONG)) d.scarlet.add(BlockPos.of(((net.minecraft.nbt.LongTag) t).getAsLong()));
             return d;
         }
 
@@ -54,6 +56,9 @@ public class Lore {
             for (BlockPos pos : bells) b.add(net.minecraft.nbt.LongTag.valueOf(pos.asLong()));
             tag.put("Pending", p);
             tag.put("Bells", b);
+            ListTag sc = new ListTag();
+            for (BlockPos pos : scarlet) sc.add(net.minecraft.nbt.LongTag.valueOf(pos.asLong()));
+            tag.put("Scarlet", sc);
             return tag;
         }
 
@@ -76,6 +81,11 @@ public class Lore {
             Data d = Data.get(l);
             d.pending.add(target);
             d.setDirty();
+        } else if (a.getTags().contains("utilitypack_scarlet")) {
+            event.setCanceled(true);
+            Data d = Data.get(l);
+            d.scarlet.add(a.blockPosition());
+            d.setDirty();
         } else if (a.getTags().contains("utilitypack_bell")) {
             event.setCanceled(true);
             BlockPos at = a.blockPosition();
@@ -88,6 +98,35 @@ public class Lore {
                 }
             }
         }
+    }
+
+    private static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.biome.Biome> SCARLET =
+            net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BIOME, new ResourceLocation(UtilityPack.MODID, "scarlet_forest"));
+    private static final int SCARLET_RADIUS = 38;
+
+    /** Like /fillbiome over a rough circle; false if some of its chunks aren't loaded yet. */
+    private static boolean paintScarlet(ServerLevel l, BlockPos c) {
+        int r = SCARLET_RADIUS;
+        int cx0 = (c.getX() - r) >> 4, cx1 = (c.getX() + r) >> 4, cz0 = (c.getZ() - r) >> 4, cz1 = (c.getZ() + r) >> 4;
+        for (int x = cx0; x <= cx1; x++) for (int z = cz0; z <= cz1; z++) if (!l.hasChunk(x, z)) return false;
+        var biome = l.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME).getHolder(SCARLET);
+        if (biome.isEmpty()) return true;
+        var sampler = l.getChunkSource().randomState().sampler();
+        List<net.minecraft.world.level.chunk.ChunkAccess> changed = new ArrayList<>();
+        for (int x = cx0; x <= cx1; x++) {
+            for (int z = cz0; z <= cz1; z++) {
+                net.minecraft.world.level.chunk.LevelChunk chunk = l.getChunk(x, z);
+                chunk.fillBiomesFromNoise((qx, qy, qz, s) -> {
+                    double dx = (qx << 2) + 2 - c.getX(), dz = (qz << 2) + 2 - c.getZ();
+                    double wobble = 4 * Math.sin(Math.atan2(dz, dx) * 5 + c.getX());
+                    return Math.sqrt(dx * dx + dz * dz) < r + wobble ? biome.get() : chunk.getNoiseBiome(qx, qy, qz);
+                }, sampler);
+                chunk.setUnsaved(true);
+                changed.add(chunk);
+            }
+        }
+        l.getChunkSource().chunkMap.resendBiomesForChunks(changed);
+        return true;
     }
 
     @SubscribeEvent
@@ -107,6 +146,13 @@ public class Lore {
             }
             d.pending.remove(t);
             d.setDirty();
+        }
+        // paint the Scarlet Forest biome over its patch once all of it is loaded
+        for (BlockPos c : new ArrayList<>(d.scarlet)) {
+            if (paintScarlet(l, c)) {
+                d.scarlet.remove(c);
+                d.setDirty();
+            }
         }
         // bells that ring by themselves
         for (BlockPos b : d.bells) {

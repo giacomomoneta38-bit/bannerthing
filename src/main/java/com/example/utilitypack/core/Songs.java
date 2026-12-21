@@ -30,6 +30,8 @@ public final class Songs {
             new Entry("Where It Rained", "utilitypack:where_it_rained"),
             new Entry("Who Might You Be", "utilitypack:who_might_you_be"),
             new Entry("Fireplace", "utilitypack:fireplace"),
+            new Entry("Scarlet Forest", "utilitypack:scarlet_forest"),
+            new Entry("Thrash Machine", "utilitypack:thrash_machine"),
             new Entry("Disc: 13", "minecraft:music_disc.13"),
             new Entry("Disc: cat", "minecraft:music_disc.cat"),
             new Entry("Disc: blocks", "minecraft:music_disc.blocks"),

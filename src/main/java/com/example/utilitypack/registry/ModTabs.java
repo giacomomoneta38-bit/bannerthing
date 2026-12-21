@@ -69,6 +69,7 @@ public final class ModTabs {
                 out.accept(ModItems.REINFORCED_TENDONS.get());
                 out.accept(ModItems.PROJECTILE_LAUNCHER.get());
                 out.accept(ModItems.MUSIC_DISC_RAISE_UP_YOUR_BAT.get());
+                out.accept(ModItems.MUSIC_DISC_THRASH_MACHINE.get());
             })
             .build());
 

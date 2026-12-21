@@ -502,5 +502,21 @@
       }
     ],
     "subtitle": "subtitles.utilitypack.duel_win"
+  },
+  "scarlet_forest": {
+    "sounds": [
+      {
+        "name": "utilitypack:scarlet_forest",
+        "stream": true
+      }
+    ]
+  },
+  "thrash_machine": {
+    "sounds": [
+      {
+        "name": "utilitypack:thrash_machine",
+        "stream": true
+      }
+    ]
   }
 }

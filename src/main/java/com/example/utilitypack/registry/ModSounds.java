@@ -12,6 +12,7 @@ public final class ModSounds {
             DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, UtilityPack.MODID);
 
     public static final RegistryObject<SoundEvent> PARRY_ACTIVATE = make("parry_activate");
+    public static final RegistryObject<SoundEvent> SCARLET_FOREST = make("scarlet_forest");
     public static final RegistryObject<SoundEvent> DAWN_SWING = make("dawn_swing");
     public static final RegistryObject<SoundEvent> DAWN_HIT = make("dawn_hit");
     public static final RegistryObject<SoundEvent> DAWN_SUNRISE = make("dawn_sunrise");
@@ -60,6 +61,7 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> EVIL_MESSAGE = make("evil_message");
     public static final RegistryObject<SoundEvent> HOW_CUTE = make("how_cute");
     public static final RegistryObject<SoundEvent> RAISE_UP_YOUR_BAT = make("raise_up_your_bat");
+    public static final RegistryObject<SoundEvent> THRASH_MACHINE = make("thrash_machine");
     /** Not used by anything: /playsound utilitypack:spiderman ... */
     public static final RegistryObject<SoundEvent> SPIDERMAN = make("spiderman");
 

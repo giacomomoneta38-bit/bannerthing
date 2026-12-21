@@ -156,5 +156,9 @@
   "item.utilitypack.duskborne_helmet": "Duskborne Helm",
   "item.utilitypack.duskborne_chestplate": "Duskborne Cuirass",
   "item.utilitypack.duskborne_leggings": "Duskborne Greaves",
-  "item.utilitypack.duskborne_boots": "Duskborne Sabatons"
+  "item.utilitypack.duskborne_boots": "Duskborne Sabatons",
+  "item.utilitypack.music_disc_thrash_machine": "Music Disc",
+  "item.utilitypack.music_disc_thrash_machine.desc": "Thrash Machine",
+  "biome.utilitypack.scarlet_forest": "Scarlet Forest",
+  "biome.utilitypack.underthrone": "The Underthrone"
 }
