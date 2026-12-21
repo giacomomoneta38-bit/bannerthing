@@ -42,6 +42,8 @@ import java.util.UUID;
 public class Parry {
     /** After a successful parry you are fully immune for this long (ticks). */
     private static final int IMMUNE_TICKS = 10;
+    /** Parry III: the extra window each parry gives you (0.2 s). */
+    private static final int CHAIN_TICKS = 4;
     /** Reflected projectiles home for this long (ticks). */
     private static final int HOMING_TICKS = 60;
 
@@ -166,6 +168,12 @@ public class Parry {
     private static void parried(ServerPlayer p, Vec3 at) {
         ServerLevel level = p.serverLevel();
         IMMUNE.put(p.getUUID(), level.getGameTime() + IMMUNE_TICKS);
+        // Parry III: every parry opens a fresh 0.2 s window straight away (no cooldown), so a barrage can be parried shot after shot
+        if (EnchantmentHelper.getTagEnchantmentLevel(ModEnchantments.PARRY.get(), p.getMainHandItem()) >= 3
+                && p.getMainHandItem().getItem() instanceof SwordItem) {
+            long end = level.getGameTime() + CHAIN_TICKS + LATENCY_GRACE;
+            WINDOWS.merge(p.getUUID(), end, Math::max);
+        }
         p.invulnerableTime = Math.max(p.invulnerableTime, IMMUNE_TICKS);
         // the parrier hears it through their client (which also cuts every other sound); everyone else hears it here
         level.playSound(p, p.getX(), p.getY(), p.getZ(), ModSounds.PARRY_HIT.get(), SoundSource.PLAYERS, 1.2f, 1.0f);
