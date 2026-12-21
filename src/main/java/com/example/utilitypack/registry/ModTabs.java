@@ -53,14 +53,6 @@ public final class ModTabs {
                 out.accept(ModItems.DUSKBORNE_LEGGINGS.get());
                 out.accept(ModItems.DUSKBORNE_BOOTS.get());
                 out.accept(ModItems.SOVEREIGN_ALTAR.get());
-                out.accept(ModItems.SCARLET_GRASS_BLOCK.get());
-                out.accept(ModItems.SCARLET_LEAVES.get());
-                out.accept(ModItems.SCARLET_LOG.get());
-                out.accept(ModItems.SCARLET_WOOD.get());
-                out.accept(ModItems.SCARLET_PLANKS.get());
-                out.accept(ModItems.SCARLET_BRICKS.get());
-                out.accept(ModItems.SCARLET_GRASS.get());
-                out.accept(ModItems.GLOWING_SCARLET_MOSS.get());
                 out.accept(ModItems.AUTUMN_LEAVES.get());
                 out.accept(ModItems.GOLDEN_AUTUMN_LEAVES.get());
                 out.accept(ModItems.FALLEN_LEAVES.get());

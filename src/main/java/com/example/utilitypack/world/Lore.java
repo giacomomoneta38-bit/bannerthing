@@ -81,12 +81,12 @@ public class Lore {
             Data d = Data.get(l);
             d.pending.add(target);
             d.setDirty();
-        } else if (a.getTags().contains("utilitypack_scarlet") || a.getTags().contains("utilitypack_hometown")) {
+        } else if (a.getTags().contains("utilitypack_hometown")) {
             event.setCanceled(true);
             boolean home = a.getTags().contains("utilitypack_hometown");
             CompoundTag job = new CompoundTag();
             job.putLong("Center", a.blockPosition().asLong());
-            job.putString("Biome", home ? "hometown" : "scarlet_forest");
+            job.putString("Biome", "hometown");
             job.putInt("Radius", home ? 92 : 38);
             job.putLongArray("Done", new long[0]);
             Data d = Data.get(l);

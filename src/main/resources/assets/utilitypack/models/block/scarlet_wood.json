@@ -1,7 +1,0 @@
-{
-  "parent": "minecraft:block/cube_column",
-  "textures": {
-    "end": "utilitypack:block/scarlet_log",
-    "side": "utilitypack:block/scarlet_log"
-  }
-}

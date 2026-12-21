@@ -35,24 +35,6 @@ public final class ModBlocks {
                 .ignitedByLava().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY);
     }
 
-    public static final RegistryObject<Block> SCARLET_GRASS_BLOCK = BLOCKS.register("scarlet_grass_block",
-            () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(0.6f).sound(SoundType.GRASS)));
-    public static final RegistryObject<Block> SCARLET_LEAVES = BLOCKS.register("scarlet_leaves",
-            () -> new net.minecraft.world.level.block.LeavesBlock(leaves(MapColor.COLOR_RED)));
-    public static final RegistryObject<Block> SCARLET_LOG = BLOCKS.register("scarlet_log",
-            () -> new net.minecraft.world.level.block.RotatedPillarBlock(wood(MapColor.COLOR_BLACK)));
-    public static final RegistryObject<Block> SCARLET_WOOD = BLOCKS.register("scarlet_wood",
-            () -> new net.minecraft.world.level.block.RotatedPillarBlock(wood(MapColor.COLOR_BLACK)));
-    public static final RegistryObject<Block> SCARLET_PLANKS = BLOCKS.register("scarlet_planks",
-            () -> new Block(wood(MapColor.CRIMSON_STEM)));
-    public static final RegistryObject<Block> SCARLET_BRICKS = BLOCKS.register("scarlet_bricks",
-            () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.CRIMSON_NYLIUM).strength(1.5f, 6f).requiresCorrectToolForDrops().sound(SoundType.NETHER_BRICKS)));
-    public static final RegistryObject<Block> SCARLET_GRASS = BLOCKS.register("scarlet_grass",
-            () -> new net.minecraft.world.level.block.TallGrassBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).replaceable()
-                    .noCollission().instabreak().sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XYZ).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)));
-    public static final RegistryObject<Block> GLOWING_SCARLET_MOSS = BLOCKS.register("glowing_scarlet_moss",
-            () -> new net.minecraft.world.level.block.CarpetBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(0.1f)
-                    .sound(SoundType.MOSS_CARPET).lightLevel(s -> 10).noOcclusion()));
     public static final RegistryObject<Block> AUTUMN_LEAVES = BLOCKS.register("autumn_leaves",
             () -> new net.minecraft.world.level.block.LeavesBlock(leaves(MapColor.COLOR_ORANGE)));
     public static final RegistryObject<Block> GOLDEN_AUTUMN_LEAVES = BLOCKS.register("golden_autumn_leaves",
