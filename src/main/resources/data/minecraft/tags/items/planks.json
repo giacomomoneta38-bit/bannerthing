@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "utilitypack:scarlet_planks"
+    "utilitypack:scarlet_planks",
+    "utilitypack:autumn_planks"
   ]
 }

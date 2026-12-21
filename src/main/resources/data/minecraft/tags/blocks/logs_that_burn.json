@@ -2,6 +2,8 @@
   "replace": false,
   "values": [
     "utilitypack:scarlet_log",
-    "utilitypack:scarlet_wood"
+    "utilitypack:scarlet_wood",
+    "utilitypack:autumn_log",
+    "utilitypack:autumn_wood"
   ]
 }

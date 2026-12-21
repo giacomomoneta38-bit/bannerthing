@@ -57,6 +57,20 @@ public final class ModBlocks {
             () -> new net.minecraft.world.level.block.LeavesBlock(leaves(MapColor.COLOR_ORANGE)));
     public static final RegistryObject<Block> GOLDEN_AUTUMN_LEAVES = BLOCKS.register("golden_autumn_leaves",
             () -> new net.minecraft.world.level.block.LeavesBlock(leaves(MapColor.GOLD)));
+    public static final RegistryObject<Block> HOMETOWN_GRASS_BLOCK = BLOCKS.register("hometown_grass_block",
+            () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(0.6f).sound(SoundType.GRASS)));
+    public static final RegistryObject<Block> AUTUMN_LOG = BLOCKS.register("autumn_log",
+            () -> new net.minecraft.world.level.block.RotatedPillarBlock(wood(MapColor.COLOR_BROWN)));
+    public static final RegistryObject<Block> AUTUMN_WOOD = BLOCKS.register("autumn_wood",
+            () -> new net.minecraft.world.level.block.RotatedPillarBlock(wood(MapColor.COLOR_BROWN)));
+    public static final RegistryObject<Block> AUTUMN_PLANKS = BLOCKS.register("autumn_planks",
+            () -> new Block(wood(MapColor.COLOR_ORANGE)));
+    public static final RegistryObject<Block> ASPHALT = BLOCKS.register("asphalt",
+            () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(1.5f, 6f).requiresCorrectToolForDrops().sound(SoundType.STONE)));
+    public static final RegistryObject<Block> ASPHALT_LINE = BLOCKS.register("asphalt_line",
+            () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(1.5f, 6f).requiresCorrectToolForDrops().sound(SoundType.STONE)));
+    public static final RegistryObject<Block> SIDEWALK = BLOCKS.register("sidewalk",
+            () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(1.5f, 6f).requiresCorrectToolForDrops().sound(SoundType.STONE)));
     public static final RegistryObject<Block> FALLEN_LEAVES = BLOCKS.register("fallen_leaves",
             () -> new net.minecraft.world.level.block.CarpetBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(0.1f)
                     .sound(SoundType.AZALEA_LEAVES).noOcclusion().replaceable()));

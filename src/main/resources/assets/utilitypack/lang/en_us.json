@@ -172,5 +172,12 @@
   "block.utilitypack.autumn_leaves": "Autumn Leaves",
   "block.utilitypack.golden_autumn_leaves": "Golden Autumn Leaves",
   "block.utilitypack.fallen_leaves": "Fallen Leaves",
-  "biome.utilitypack.hometown": "Hometown"
+  "biome.utilitypack.hometown": "Hometown",
+  "block.utilitypack.hometown_grass_block": "Hometown Grass Block",
+  "block.utilitypack.autumn_log": "Autumn Log",
+  "block.utilitypack.autumn_wood": "Autumn Wood",
+  "block.utilitypack.autumn_planks": "Autumn Planks",
+  "block.utilitypack.asphalt": "Asphalt",
+  "block.utilitypack.asphalt_line": "Asphalt Road Line",
+  "block.utilitypack.sidewalk": "Sidewalk"
 }

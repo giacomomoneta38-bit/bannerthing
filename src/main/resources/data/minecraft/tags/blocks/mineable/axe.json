@@ -3,6 +3,9 @@
   "values": [
     "utilitypack:scarlet_log",
     "utilitypack:scarlet_wood",
-    "utilitypack:scarlet_planks"
+    "utilitypack:scarlet_planks",
+    "utilitypack:autumn_log",
+    "utilitypack:autumn_wood",
+    "utilitypack:autumn_planks"
   ]
 }

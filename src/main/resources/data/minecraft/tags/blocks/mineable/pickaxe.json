@@ -1,6 +1,9 @@
 {
   "replace": false,
   "values": [
-    "utilitypack:scarlet_bricks"
+    "utilitypack:scarlet_bricks",
+    "utilitypack:asphalt",
+    "utilitypack:asphalt_line",
+    "utilitypack:sidewalk"
   ]
 }

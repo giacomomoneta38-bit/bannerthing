@@ -1,5 +1,7 @@
 {
-  "has_precipitation": true, "temperature": 0.7, "downfall": 0.4,
+  "has_precipitation": true,
+  "temperature": 0.7,
+  "downfall": 0.4,
   "effects": {
     "sky_color": 16035947,
     "fog_color": 16239754,
@@ -7,11 +9,42 @@
     "water_fog_color": 329011,
     "grass_color": 13215803,
     "foliage_color": 15241258,
-    "particle": { "options": { "type": "minecraft:dust", "color": [1.0, 0.6, 0.15], "scale": 1.0 }, "probability": 0.004 },
-    "mood_sound": { "sound": "minecraft:ambient.cave", "tick_delay": 6000, "block_search_extent": 8, "offset": 2.0 }
+    "particle": {
+      "options": {
+        "type": "minecraft:dust",
+        "color": [
+          1.0,
+          0.6,
+          0.15
+        ],
+        "scale": 1.0
+      },
+      "probability": 0.004
+    },
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    },
+    "music": {
+      "sound": "utilitypack:hometown",
+      "min_delay": 20,
+      "max_delay": 600,
+      "replace_current_music": true
+    }
   },
   "spawners": {
-    "monster": [], "creature": [], "ambient": [], "water_creature": [], "underground_water_creature": [], "water_ambient": [], "misc": [], "axolotls": []
+    "monster": [],
+    "creature": [],
+    "ambient": [],
+    "water_creature": [],
+    "underground_water_creature": [],
+    "water_ambient": [],
+    "misc": [],
+    "axolotls": []
   },
-  "spawn_costs": {}, "carvers": {}, "features": []
+  "spawn_costs": {},
+  "carvers": {},
+  "features": []
 }

@@ -518,5 +518,13 @@
         "stream": true
       }
     ]
+  },
+  "hometown": {
+    "sounds": [
+      {
+        "name": "utilitypack:hometown",
+        "stream": true
+      }
+    ]
   }
 }

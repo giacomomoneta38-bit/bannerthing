@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "utilitypack:block/autumn_log",
+    "side": "utilitypack:block/autumn_log"
+  }
+}

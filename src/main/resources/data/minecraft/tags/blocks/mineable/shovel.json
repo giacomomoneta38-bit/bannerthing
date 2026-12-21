@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "utilitypack:scarlet_grass_block"
+    "utilitypack:scarlet_grass_block",
+    "utilitypack:hometown_grass_block"
   ]
 }

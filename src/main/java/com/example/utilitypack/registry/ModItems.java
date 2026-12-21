@@ -127,6 +127,20 @@ public final class ModItems {
             () -> new net.minecraft.world.item.BlockItem(ModBlocks.GOLDEN_AUTUMN_LEAVES.get(), new Item.Properties()));
     public static final RegistryObject<net.minecraft.world.item.BlockItem> FALLEN_LEAVES = ITEMS.register("fallen_leaves",
             () -> new net.minecraft.world.item.BlockItem(ModBlocks.FALLEN_LEAVES.get(), new Item.Properties()));
+    public static final RegistryObject<net.minecraft.world.item.BlockItem> HOMETOWN_GRASS_BLOCK = ITEMS.register("hometown_grass_block",
+            () -> new net.minecraft.world.item.BlockItem(ModBlocks.HOMETOWN_GRASS_BLOCK.get(), new Item.Properties()));
+    public static final RegistryObject<net.minecraft.world.item.BlockItem> AUTUMN_LOG = ITEMS.register("autumn_log",
+            () -> new net.minecraft.world.item.BlockItem(ModBlocks.AUTUMN_LOG.get(), new Item.Properties()));
+    public static final RegistryObject<net.minecraft.world.item.BlockItem> AUTUMN_WOOD = ITEMS.register("autumn_wood",
+            () -> new net.minecraft.world.item.BlockItem(ModBlocks.AUTUMN_WOOD.get(), new Item.Properties()));
+    public static final RegistryObject<net.minecraft.world.item.BlockItem> AUTUMN_PLANKS = ITEMS.register("autumn_planks",
+            () -> new net.minecraft.world.item.BlockItem(ModBlocks.AUTUMN_PLANKS.get(), new Item.Properties()));
+    public static final RegistryObject<net.minecraft.world.item.BlockItem> ASPHALT = ITEMS.register("asphalt",
+            () -> new net.minecraft.world.item.BlockItem(ModBlocks.ASPHALT.get(), new Item.Properties()));
+    public static final RegistryObject<net.minecraft.world.item.BlockItem> ASPHALT_LINE = ITEMS.register("asphalt_line",
+            () -> new net.minecraft.world.item.BlockItem(ModBlocks.ASPHALT_LINE.get(), new Item.Properties()));
+    public static final RegistryObject<net.minecraft.world.item.BlockItem> SIDEWALK = ITEMS.register("sidewalk",
+            () -> new net.minecraft.world.item.BlockItem(ModBlocks.SIDEWALK.get(), new Item.Properties()));
     public static final RegistryObject<Item> CHRONOS = ITEMS.register("chronos",
             () -> new com.example.utilitypack.item.sword.ChronosItem(new Item.Properties()));
     public static final RegistryObject<Item> HEART_OF_DUSK = ITEMS.register("heart_of_dusk",

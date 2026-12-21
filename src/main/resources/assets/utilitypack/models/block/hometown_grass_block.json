@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "utilitypack:block/hometown_grass_block_top",
+    "bottom": "minecraft:block/dirt",
+    "side": "utilitypack:block/hometown_grass_block_side"
+  }
+}

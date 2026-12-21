@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "utilitypack:block/autumn_wood"
+    },
+    "axis=z": {
+      "model": "utilitypack:block/autumn_wood_horizontal",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "utilitypack:block/autumn_wood_horizontal",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

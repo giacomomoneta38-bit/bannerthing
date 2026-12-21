@@ -64,6 +64,13 @@ public final class ModTabs {
                 out.accept(ModItems.AUTUMN_LEAVES.get());
                 out.accept(ModItems.GOLDEN_AUTUMN_LEAVES.get());
                 out.accept(ModItems.FALLEN_LEAVES.get());
+                out.accept(ModItems.HOMETOWN_GRASS_BLOCK.get());
+                out.accept(ModItems.AUTUMN_LOG.get());
+                out.accept(ModItems.AUTUMN_WOOD.get());
+                out.accept(ModItems.AUTUMN_PLANKS.get());
+                out.accept(ModItems.ASPHALT.get());
+                out.accept(ModItems.ASPHALT_LINE.get());
+                out.accept(ModItems.SIDEWALK.get());
                 out.accept(ModItems.HEART_OF_DUSK.get());
                 out.accept(ModItems.HEART_OF_DAWN.get());
                 out.accept(ModItems.SOLAR_CROWN.get());
