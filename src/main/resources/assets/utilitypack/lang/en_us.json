@@ -97,5 +97,10 @@
   "key.utilitypack.cyber_mantis": "Quick Action 2",
   "key.utilitypack.cyber_camo": "Quick Action 3",
   "key.utilitypack.cyber_scan": "Quick Action 4",
-  "key.utilitypack.cyber_launch": "Quick Action 5"
+  "key.utilitypack.cyber_launch": "Quick Action 5",
+  "item.utilitypack.amethyst_helmet": "Amethyst Helmet",
+  "item.utilitypack.amethyst_chestplate": "Amethyst Chestplate",
+  "item.utilitypack.amethyst_leggings": "Amethyst Leggings",
+  "item.utilitypack.amethyst_boots": "Amethyst Boots",
+  "item.utilitypack.xray_goggles": "X-Ray Goggles"
 }

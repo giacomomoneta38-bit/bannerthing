@@ -81,6 +81,7 @@ public final class ClientEvents {
             int a = (int) (Math.min(1f, f) * 170);
             event.getGuiGraphics().fill(0, 0, w, h, (a << 24) | 0xFFFFFF);
         }
+        XrayClient.render(event.getGuiGraphics(), w, h, event.getPartialTick());
         CyberClient.renderScanHud(event.getGuiGraphics(), w, h, event.getPartialTick());
         JuggernautClient.render(event.getGuiGraphics(), w, event.getPartialTick());
         HoloMessages.render(event.getGuiGraphics(), event.getPartialTick());

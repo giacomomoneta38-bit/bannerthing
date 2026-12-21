@@ -13,6 +13,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class MinecraftMixin {
     @Inject(method = "shouldEntityAppearGlowing", at = @At("HEAD"), cancellable = true)
     private void utilitypack$scanGlow(Entity entity, CallbackInfoReturnable<Boolean> cir) {
-        if (CyberClient.scanned(entity)) cir.setReturnValue(true);
+        if (CyberClient.scanned(entity) || com.example.utilitypack.client.XrayClient.sees(entity)) cir.setReturnValue(true);
     }
 }

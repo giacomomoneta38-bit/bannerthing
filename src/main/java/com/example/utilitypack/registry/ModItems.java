@@ -91,6 +91,19 @@ public final class ModItems {
         return ITEMS.register(id, () -> new com.example.utilitypack.item.CyberwareItem(new Item.Properties().rarity(Rarity.EPIC), id, info));
     }
 
+    // Amethyst Armor (between iron and diamond; full set + sneak landing = Sonic Shockwave)
+    public static final RegistryObject<ArmorItem> AMETHYST_HELMET = ITEMS.register("amethyst_helmet",
+            () -> new ArmorItem(com.example.utilitypack.item.ModArmorMaterial.AMETHYST, ArmorItem.Type.HELMET, new Item.Properties()));
+    public static final RegistryObject<ArmorItem> AMETHYST_CHESTPLATE = ITEMS.register("amethyst_chestplate",
+            () -> new ArmorItem(com.example.utilitypack.item.ModArmorMaterial.AMETHYST, ArmorItem.Type.CHESTPLATE, new Item.Properties()));
+    public static final RegistryObject<ArmorItem> AMETHYST_LEGGINGS = ITEMS.register("amethyst_leggings",
+            () -> new ArmorItem(com.example.utilitypack.item.ModArmorMaterial.AMETHYST, ArmorItem.Type.LEGGINGS, new Item.Properties()));
+    public static final RegistryObject<ArmorItem> AMETHYST_BOOTS = ITEMS.register("amethyst_boots",
+            () -> new ArmorItem(com.example.utilitypack.item.ModArmorMaterial.AMETHYST, ArmorItem.Type.BOOTS, new Item.Properties()));
+
+    public static final RegistryObject<com.example.utilitypack.item.XrayGogglesItem> XRAY_GOGGLES = ITEMS.register("xray_goggles",
+            () -> new com.example.utilitypack.item.XrayGogglesItem(new Item.Properties().rarity(Rarity.RARE)));
+
     // admin items (not obtainable in survival)
     public static final RegistryObject<BullyItem> BULLY = ITEMS.register("bully",
             () -> new BullyItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));

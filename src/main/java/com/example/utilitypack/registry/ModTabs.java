@@ -27,6 +27,11 @@ public final class ModTabs {
                 out.accept(ModItems.HEALING_STAFF_3.get());
                 out.accept(ModItems.RAIN_BOOTS.get());
                 out.accept(ModItems.RED_SCARF.get());
+                out.accept(ModItems.AMETHYST_HELMET.get());
+                out.accept(ModItems.AMETHYST_CHESTPLATE.get());
+                out.accept(ModItems.AMETHYST_LEGGINGS.get());
+                out.accept(ModItems.AMETHYST_BOOTS.get());
+                out.accept(ModItems.XRAY_GOGGLES.get());
                 out.accept(ModItems.VOIDCALLER_STAFF.get());
                 out.accept(ModItems.SOULBINDER_STAFF.get());
                 out.accept(ModItems.SEEKER_STAFF.get());

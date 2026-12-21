@@ -49,6 +49,8 @@ Install the jar on the **server and every client** (it has client visuals, a key
   - **Kiroshi Optics** (Quick Action 4 = Z): a scan pulse that outlines everything within 40 blocks through walls with name, health and distance, for 10 s. 20 s cooldown.
   - **Reinforced Tendons** (passive): double jump, and crouch 1 s then jump for a super jump (about 6 blocks). Softer landings.
   - **Projectile Launch System** (Quick Action 5 = B): an arm micro-missile that explodes on impact with no block damage. 12 s cooldown.
+- **Amethyst Armor** (amethyst blocks, standard armor shapes; the chestplate has an amethyst shard in the middle): 17 armor and 1 toughness, between iron and diamond. Crystal clusters on the shoulders and a crystal crown. **Sonic Shockwave** (full set): land a fall that would hurt while sneaking and a sonic boom bursts out. It scales from half a heart over 3 blocks up to 8 hearts over 16 blocks, and you take half the fall damage.
+- **X-Ray Goggles** (iron, redstone block, tinted glass, eye of ender): worn on the head, you see living things through walls (48 blocks) with a night-vision overlay. Battery: 30 s of use, then a full 3 min recharge. 500 durability, 1 per second of use.
 - Creative tab "Utility Pack" has every item.
 
 Config: `config/utilitypack-common.toml`.

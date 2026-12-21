@@ -54,6 +54,7 @@ public final class ClientSetup {
                 renderer.addLayer(new SpineLayer(renderer));
                 renderer.addLayer(new ScarfLayer(renderer));
                 renderer.addLayer(new MantisLayer(renderer));
+                renderer.addLayer(new AmethystLayer(renderer));
             }
         }
     }
