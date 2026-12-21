@@ -106,6 +106,17 @@ public class Lore {
         }
     }
 
+    public static void addPaint(ServerLevel l, BlockPos center, String biome, int radius) {
+        CompoundTag job = new CompoundTag();
+        job.putLong("Center", center.asLong());
+        job.putString("Biome", biome);
+        job.putInt("Radius", radius);
+        job.putLongArray("Done", new long[0]);
+        Data d = Data.get(l);
+        d.paint.add(job);
+        d.setDirty();
+    }
+
     /** Like /fillbiome over a rough circle, one loaded chunk at a time. True once every chunk is done. */
     private static boolean paint(ServerLevel l, CompoundTag job) {
         BlockPos c = BlockPos.of(job.getLong("Center"));
