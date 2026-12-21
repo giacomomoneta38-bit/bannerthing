@@ -34,7 +34,7 @@ Install the jar on the **server and every client** (it has client visuals, a key
   - Icon: none, their face, or an image from a link, cropped in the icon editor.
 - **/evilmessage `<targets> <text>`** [op]: a Deltarune-style message (dark haze, big white letters typed slowly) with its sound.
 - **Boss music** (off by default; `/bossmusic on|off` [op]): a song plays while you're near the Ender Dragon or a Wither. Change the songs with `/bossmusic <dragon|wither> <song|none>`.
-- **Ambience Block** (creative / commands only): right-click (creative or op) to pick a song, a radius (1-100) and a volume. Everyone inside the radius hears it, with fades in and out.
+- **Ambience Block** (creative / commands only): right-click (operators only) to pick a song, a radius (1-100) and a volume. Everyone inside the radius hears it, with fades in and out.
 - **/howcute `<player> <player>`** [op]: the two players, and anyone within 30 blocks of either, get a pink screen frame, floating hearts and "BEST FRIENDS <3" with both names while the song plays. The pair get heart particles.
 - **Music disc: "Raise Up Your Bat!"** (creative tab / `/give @s utilitypack:music_disc_raise_up_your_bat`). Also in the Juggernaut / Ambience song list.
 - Creative tab "Utility Pack" has every item.

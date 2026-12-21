@@ -16,7 +16,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Ambience Block: plays a chosen song for everyone within its radius (up to 100 blocks).
- * Creative / commands only. Right-click (creative or operator) to set it up.
+ * Creative / commands only. Right-click (operators only) to set it up.
  */
 public class AmbienceBlock extends BaseEntityBlock {
     public AmbienceBlock(Properties props) {
@@ -34,8 +34,9 @@ public class AmbienceBlock extends BaseEntityBlock {
         return new AmbienceBlockEntity(pos, state);
     }
 
+    /** Operators only (permission level 2). */
     public static boolean canEdit(Player p) {
-        return p.isCreative() || p.hasPermissions(2);
+        return p.hasPermissions(2);
     }
 
     @Override
