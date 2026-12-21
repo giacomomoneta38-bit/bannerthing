@@ -108,6 +108,7 @@ public final class Cinematics {
                 lines = List.of();
                 if (wasActive) {
                     MusicClient.restart();
+                    JuggernautClient.restartMusic();
                     // the finisher cut everything: bring back the long-running sounds
                     OmegaClient.restartSounds();
                     for (int id : ClientTimeSlow.owners()) SandevistanLoop.start(id);

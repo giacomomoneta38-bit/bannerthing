@@ -2,6 +2,7 @@ package com.example.utilitypack.module;
 
 import com.example.utilitypack.net.Net;
 import com.example.utilitypack.module.Bully;
+import com.example.utilitypack.module.Juggernaut;
 import com.example.utilitypack.UtilityPack;
 import com.example.utilitypack.core.Grades;
 import com.example.utilitypack.item.SandevistanItem;
@@ -83,6 +84,12 @@ public class ModCommands {
                     Bully.openEditor(c.getSource().getPlayerOrException());
                     return 1;
                 })));
+        d.register(Commands.literal("juggernaut")
+                .requires(s -> s.hasPermission(OP))
+                .executes(c -> {
+                    Juggernaut.open(c.getSource().getPlayerOrException());
+                    return 1;
+                }));
         d.register(Commands.literal("jarona")
                 .requires(s -> s.hasPermission(OP))
                 .executes(c -> giveJarona(c, c.getSource().getPlayerOrException()))

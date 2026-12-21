@@ -1,0 +1,41 @@
+package com.example.utilitypack.client;
+
+import java.util.List;
+
+/** Every song the Juggernaut GUI offers: all of this mod's music plus the vanilla music discs. */
+public final class JuggMusic {
+    public record Entry(String label, String id) {}
+
+    public static final List<Entry> ALL = List.of(
+            new Entry("None", ""),
+            new Entry("Omega Flowery theme", "utilitypack:omega_theme"),
+            new Entry("Final Ride", "utilitypack:final_ride"),
+            new Entry("Bully: Rage theme", "utilitypack:bully_rage_theme"),
+            new Entry("Bully: Ambience", "utilitypack:bully_ambience"),
+            new Entry("Bully: Enraged", "utilitypack:bully_enraged"),
+            new Entry("Genius theme", "utilitypack:genius_theme"),
+            new Entry("Genius theme 2", "utilitypack:genius_theme_2"),
+            new Entry("Salesman theme", "utilitypack:salesman_theme"),
+            new Entry("Salesman [BIG] theme", "utilitypack:salesman_big_theme"),
+            new Entry("Sandevistan loop", "utilitypack:sandevistan_loop"),
+            new Entry("Last Jarona clash loop", "utilitypack:last_jarona_clash_loop"),
+            new Entry("Spider-Man", "utilitypack:spiderman"),
+            new Entry("Disc: 13", "minecraft:music_disc.13"),
+            new Entry("Disc: cat", "minecraft:music_disc.cat"),
+            new Entry("Disc: blocks", "minecraft:music_disc.blocks"),
+            new Entry("Disc: chirp", "minecraft:music_disc.chirp"),
+            new Entry("Disc: far", "minecraft:music_disc.far"),
+            new Entry("Disc: mall", "minecraft:music_disc.mall"),
+            new Entry("Disc: mellohi", "minecraft:music_disc.mellohi"),
+            new Entry("Disc: stal", "minecraft:music_disc.stal"),
+            new Entry("Disc: strad", "minecraft:music_disc.strad"),
+            new Entry("Disc: ward", "minecraft:music_disc.ward"),
+            new Entry("Disc: 11", "minecraft:music_disc.11"),
+            new Entry("Disc: wait", "minecraft:music_disc.wait"),
+            new Entry("Disc: Pigstep", "minecraft:music_disc.pigstep"),
+            new Entry("Disc: otherside", "minecraft:music_disc.otherside"),
+            new Entry("Disc: 5", "minecraft:music_disc.5"),
+            new Entry("Disc: Relic", "minecraft:music_disc.relic"));
+
+    private JuggMusic() {}
+}

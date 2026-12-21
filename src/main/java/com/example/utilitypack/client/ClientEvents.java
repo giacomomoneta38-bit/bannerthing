@@ -47,6 +47,7 @@ public final class ClientEvents {
         Cinematics.tick();
         OmegaClient.tick();
         RainBootsClient.tick();
+        JuggernautClient.tick();
         HealNumbers.tick();
     }
 
@@ -74,6 +75,7 @@ public final class ClientEvents {
             int a = (int) (Math.min(1f, f) * 170);
             event.getGuiGraphics().fill(0, 0, w, h, (a << 24) | 0xFFFFFF);
         }
+        JuggernautClient.render(event.getGuiGraphics(), w, event.getPartialTick());
         HoloMessages.render(event.getGuiGraphics(), event.getPartialTick());
         ClientPackets.renderFinalRide(event.getGuiGraphics(), w, h, event.getPartialTick());
         Cinematics.render(event.getGuiGraphics(), w, h, event.getPartialTick());
@@ -123,6 +125,7 @@ public final class ClientEvents {
         OmegaClient.clear();
         MusicClient.clear();
         ScarfClient.clear();
+        JuggernautClient.clear();
     }
 
     @SubscribeEvent
@@ -136,8 +139,10 @@ public final class ClientEvents {
         OmegaClient.clear();
         MusicClient.clear();
         ScarfClient.clear();
+        JuggernautClient.clear();
         HealNumbers.clear();
         MusicClient.clear();
         ScarfClient.clear();
+        JuggernautClient.clear();
     }
 }

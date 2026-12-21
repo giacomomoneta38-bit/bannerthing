@@ -2,6 +2,7 @@ package com.example.utilitypack;
 
 import com.example.utilitypack.module.AutoSmelt;
 import com.example.utilitypack.module.Bully;
+import com.example.utilitypack.module.Juggernaut;
 import com.example.utilitypack.module.RainBoots;
 import com.example.utilitypack.module.Scarf;
 import com.example.utilitypack.module.Themes;
@@ -54,6 +55,7 @@ public class UtilityPack {
         MinecraftForge.EVENT_BUS.register(new Bully());
         MinecraftForge.EVENT_BUS.register(new RainBoots());
         MinecraftForge.EVENT_BUS.register(new Scarf());
+        MinecraftForge.EVENT_BUS.register(new Juggernaut());
         MinecraftForge.EVENT_BUS.register(new ModCommands());
     }
 }

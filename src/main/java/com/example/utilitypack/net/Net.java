@@ -3,6 +3,9 @@ package com.example.utilitypack.net;
 import com.example.utilitypack.UtilityPack;
 import com.example.utilitypack.module.Bully;
 import com.example.utilitypack.module.Jarona;
+import com.example.utilitypack.module.Juggernaut;
+import java.util.List;
+import java.util.UUID;
 import com.example.utilitypack.module.RainBoots;
 import com.example.utilitypack.module.Overclock;
 import com.example.utilitypack.module.Parry;
@@ -22,7 +25,7 @@ import java.util.function.Supplier;
 
 /** Everything the server and the client tell each other. The mod is required on both sides. */
 public final class Net {
-    private static final String PROTOCOL = "5";
+    private static final String PROTOCOL = "6";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
             .named(new ResourceLocation(UtilityPack.MODID, "main"))
@@ -61,6 +64,22 @@ public final class Net {
                 .encoder(Music::encode).decoder(Music::decode).consumerMainThread(Music::handle).add();
         CHANNEL.messageBuilder(Whip.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(Whip::encode).decoder(Whip::decode).consumerMainThread(Whip::handle).add();
+        CHANNEL.messageBuilder(JuggLoadImage.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(JuggLoadImage::encode).decoder(JuggLoadImage::decode).consumerMainThread(JuggLoadImage::handle).add();
+        CHANNEL.messageBuilder(JuggApply.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(JuggApply::encode).decoder(JuggApply::decode).consumerMainThread(JuggApply::handle).add();
+        CHANNEL.messageBuilder(JuggClear.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(JuggClear::encode).decoder(JuggClear::decode).consumerMainThread(JuggClear::handle).add();
+        CHANNEL.messageBuilder(JuggOpen.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(JuggOpen::encode).decoder(JuggOpen::decode).consumerMainThread(JuggOpen::handle).add();
+        CHANNEL.messageBuilder(JuggImage.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(JuggImage::encode).decoder(JuggImage::decode).consumerMainThread(JuggImage::handle).add();
+        CHANNEL.messageBuilder(JuggState.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(JuggState::encode).decoder(JuggState::decode).consumerMainThread(JuggState::handle).add();
+        CHANNEL.messageBuilder(JuggHealth.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(JuggHealth::encode).decoder(JuggHealth::decode).consumerMainThread(JuggHealth::handle).add();
+        CHANNEL.messageBuilder(JuggRemove.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(JuggRemove::encode).decoder(JuggRemove::decode).consumerMainThread(JuggRemove::handle).add();
         CHANNEL.messageBuilder(Zone.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(Zone::encode).decoder(Zone::decode).consumerMainThread(Zone::handle).add();
         CHANNEL.messageBuilder(Trail.class, id++, NetworkDirection.PLAY_TO_CLIENT)
@@ -140,7 +159,104 @@ public final class Net {
         }
     }
 
+    // ---- Juggernaut (admin GUI -> server). Every one of these checks for operator.
+
+    public record JuggLoadImage(String url) {
+        static void encode(JuggLoadImage m, FriendlyByteBuf b) { b.writeUtf(m.url, 2048); }
+        static JuggLoadImage decode(FriendlyByteBuf b) { return new JuggLoadImage(b.readUtf(2048)); }
+        static void handle(JuggLoadImage m, Supplier<NetworkEvent.Context> ctx) {
+            ServerPlayer p = ctx.get().getSender();
+            if (p != null && p.hasPermissions(2)) Juggernaut.loadImage(p, m.url());
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** iconMode: 0 none, 1 the player's face, 2 image. newImage = crop the image loaded with JuggLoadImage. */
+    public record JuggApply(String target, String display, int color, float maxHealth, String music, boolean loop,
+                            boolean removeOnDeath, byte iconMode, boolean newImage, float cx, float cy, float zoom) {
+        static void encode(JuggApply m, FriendlyByteBuf b) {
+            b.writeUtf(m.target, 64); b.writeUtf(m.display, 64); b.writeInt(m.color); b.writeFloat(m.maxHealth);
+            b.writeUtf(m.music, 256); b.writeBoolean(m.loop); b.writeBoolean(m.removeOnDeath); b.writeByte(m.iconMode);
+            b.writeBoolean(m.newImage); b.writeFloat(m.cx); b.writeFloat(m.cy); b.writeFloat(m.zoom);
+        }
+        static JuggApply decode(FriendlyByteBuf b) {
+            return new JuggApply(b.readUtf(64), b.readUtf(64), b.readInt(), b.readFloat(), b.readUtf(256), b.readBoolean(),
+                    b.readBoolean(), b.readByte(), b.readBoolean(), b.readFloat(), b.readFloat(), b.readFloat());
+        }
+        static void handle(JuggApply m, Supplier<NetworkEvent.Context> ctx) {
+            ServerPlayer p = ctx.get().getSender();
+            if (p != null && p.hasPermissions(2)) Juggernaut.apply(p, m);
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    public record JuggClear(String target) {
+        static void encode(JuggClear m, FriendlyByteBuf b) { b.writeUtf(m.target, 64); }
+        static JuggClear decode(FriendlyByteBuf b) { return new JuggClear(b.readUtf(64)); }
+        static void handle(JuggClear m, Supplier<NetworkEvent.Context> ctx) {
+            ServerPlayer p = ctx.get().getSender();
+            if (p != null && p.hasPermissions(2)) Juggernaut.clear(p, m.target());
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
     // ------------------------------------------------------------------ server -> client
+
+    public record JuggOpen(List<String> players, List<String> juggernauts) {
+        static void encode(JuggOpen m, FriendlyByteBuf b) {
+            b.writeCollection(m.players, (bb, s) -> bb.writeUtf(s, 64));
+            b.writeCollection(m.juggernauts, (bb, s) -> bb.writeUtf(s, 64));
+        }
+        static JuggOpen decode(FriendlyByteBuf b) {
+            return new JuggOpen(b.readList(bb -> bb.readUtf(64)), b.readList(bb -> bb.readUtf(64)));
+        }
+        static void handle(JuggOpen m, Supplier<NetworkEvent.Context> ctx) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.example.utilitypack.client.JuggernautScreen.open(m.players(), m.juggernauts()));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** The image the admin asked for (a preview to crop), or an error. */
+    public record JuggImage(byte[] preview, String error) {
+        static void encode(JuggImage m, FriendlyByteBuf b) { b.writeByteArray(m.preview); b.writeUtf(m.error, 512); }
+        static JuggImage decode(FriendlyByteBuf b) { return new JuggImage(b.readByteArray(1_000_000), b.readUtf(512)); }
+        static void handle(JuggImage m, Supplier<NetworkEvent.Context> ctx) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.example.utilitypack.client.JuggernautScreen.imageLoaded(m.preview(), m.error()));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    public record JuggState(UUID id, String display, int color, byte iconMode, byte[] icon, String music, boolean loop) {
+        static void encode(JuggState m, FriendlyByteBuf b) {
+            b.writeUUID(m.id); b.writeUtf(m.display, 64); b.writeInt(m.color); b.writeByte(m.iconMode);
+            b.writeByteArray(m.icon); b.writeUtf(m.music, 256); b.writeBoolean(m.loop);
+        }
+        static JuggState decode(FriendlyByteBuf b) {
+            return new JuggState(b.readUUID(), b.readUtf(64), b.readInt(), b.readByte(), b.readByteArray(200_000), b.readUtf(256), b.readBoolean());
+        }
+        static void handle(JuggState m, Supplier<NetworkEvent.Context> ctx) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.example.utilitypack.client.JuggernautClient.state(m));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    public record JuggHealth(UUID id, float health, float max) {
+        static void encode(JuggHealth m, FriendlyByteBuf b) { b.writeUUID(m.id); b.writeFloat(m.health); b.writeFloat(m.max); }
+        static JuggHealth decode(FriendlyByteBuf b) { return new JuggHealth(b.readUUID(), b.readFloat(), b.readFloat()); }
+        static void handle(JuggHealth m, Supplier<NetworkEvent.Context> ctx) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.example.utilitypack.client.JuggernautClient.health(m.id(), m.health(), m.max()));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    public record JuggRemove(UUID id) {
+        static void encode(JuggRemove m, FriendlyByteBuf b) { b.writeUUID(m.id); }
+        static JuggRemove decode(FriendlyByteBuf b) { return new JuggRemove(b.readUUID()); }
+        static void handle(JuggRemove m, Supplier<NetworkEvent.Context> ctx) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.example.utilitypack.client.JuggernautClient.remove(m.id()));
+            ctx.get().setPacketHandled(true);
+        }
+    }
 
     /** Open the Bully eye editor with the current values. */
     public record OpenEyeEditor(float spacing, float height, float depth) {

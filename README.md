@@ -29,6 +29,9 @@ Install the jar on the **server and every client** (it has client visuals, a key
 - **Genius** [admin]: right-click toggles the theme; sneak + hold 3 s plays theme 2.
 - **Salesman** [admin]: right-click shoots yellow shots. Sneak + hold 3 s plays the theme; do it again during the theme for [BIG] mode ([BIG SHOT]s).
 - **Red Scarf** (crafted: 5 red wool, 2 pink wool, 1 string): hold it in either hand to wear it, and healing is boosted 33 %, both what you receive and what your Healing Staff gives. Sneak + right-click: Scarf Whip, an 8-block lash.
+- **/juggernaut** [op]: a GUI to turn a player into a boss.
+  - Their health bar (icon + long bar) shows at the top for everyone. Options: name, colour, health, music (every mod song + the vanilla discs, with a preview), loop, and whether it ends on death.
+  - Icon: none, their face, or an image from a link, cropped in the icon editor.
 - Creative tab "Utility Pack" has every item.
 
 Config: `config/utilitypack-common.toml`.
