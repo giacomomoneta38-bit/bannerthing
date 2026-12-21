@@ -141,5 +141,6 @@
   "key.utilitypack.sword_ultimate": "Sword Ultimate",
   "advancements.utilitypack.last_sovereign.title": "THE LAST SOVEREIGN",
   "advancements.utilitypack.last_sovereign_dawn.description": "One light remains. One darkness falls. Only one shall walk beyond the end.",
-  "advancements.utilitypack.last_sovereign_night.description": "One darkness remains. One light falls. Only one shall walk beyond the end."
+  "advancements.utilitypack.last_sovereign_night.description": "One darkness remains. One light falls. Only one shall walk beyond the end.",
+  "item.utilitypack.chronos": "Chronos"
 }

@@ -83,6 +83,8 @@ public final class ModItems {
             () -> new com.example.utilitypack.item.sword.DawnwalkerItem(new Item.Properties()));
     public static final RegistryObject<Item> NIGHTFALL = ITEMS.register("nightfall",
             () -> new com.example.utilitypack.item.sword.NightfallItem(new Item.Properties()));
+    public static final RegistryObject<Item> CHRONOS = ITEMS.register("chronos",
+            () -> new com.example.utilitypack.item.sword.ChronosItem(new Item.Properties()));
     public static final RegistryObject<Item> HEART_OF_DUSK = ITEMS.register("heart_of_dusk",
             () -> new com.example.utilitypack.item.sword.TrophyItem(com.example.utilitypack.item.sword.TrophyItem.Kind.HEART_OF_DUSK));
     public static final RegistryObject<Item> HEART_OF_DAWN = ITEMS.register("heart_of_dawn",

@@ -55,7 +55,8 @@ public final class ClientEvents {
         SwordClient.tick();
         NightFx.tick();
         while (ClientSetup.SWORD_ULTIMATE.consumeClick()) {
-            if (mc.player != null && mc.player.getMainHandItem().getItem() instanceof com.example.utilitypack.item.sword.LegendSword)
+            if (mc.player != null && (mc.player.getMainHandItem().getItem() instanceof com.example.utilitypack.item.sword.LegendSword
+                    || mc.player.getMainHandItem().getItem() instanceof com.example.utilitypack.item.sword.ChronosItem))
                 Net.CHANNEL.sendToServer(new Net.SwordKey());
         }
         HealNumbers.tick();

@@ -354,6 +354,10 @@ public class Swords {
     /** The ultimate key. */
     public static void ultimate(ServerPlayer p) {
         ItemStack stack = p.getMainHandItem();
+        if (stack.getItem() instanceof com.example.utilitypack.item.sword.ChronosItem) {
+            Chronos.ultimate(p);
+            return;
+        }
         if (!(stack.getItem() instanceof LegendSword sword)) return;
         if (LegendSword.isAwake(stack)) return;
         if (LegendSword.energy(stack) < LegendSword.MAX) {
