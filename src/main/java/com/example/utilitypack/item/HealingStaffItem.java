@@ -28,7 +28,7 @@ import java.util.Optional;
 /** Right-click a player within 10 blocks to heal them for 25 % of their max health + 3 hearts. */
 public class HealingStaffItem extends Item {
     private static final double RANGE = 10.0;
-    private static final int COOLDOWN = 20;
+    private static final int COOLDOWN = 500; // 25 s, only spent on a successful heal
 
     public HealingStaffItem(Properties props) {
         super(props);
