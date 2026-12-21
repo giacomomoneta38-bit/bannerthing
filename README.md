@@ -43,6 +43,12 @@ Install the jar on the **server and every client** (it has client visuals, a key
   - **Seeker** (amethyst, spyglass, gold): hold your crosshair on a target for 3 s to lock on, then right-click to fire 5 slow-turning homing missiles (1.5 hearts each, 15 s life, walls kill them). 20 s cooldown.
   - **Tempest** (copper blocks, lightning rod, diamond): chain lightning, 16 blocks, jumps to 2 more hostiles, 2.5 / 2 / 1.5 hearts. 14 s cooldown; misses are free.
   - **Frostbite** (packed/blue ice, prismarine crystals): 3 ice shards in a fan, 1.5 hearts + Slowness II for 3 s each. 8 s cooldown.
+- **Cyberware** [admin] (right-click the chip to install; `/cyberware list|remove <player> <part|all>`):
+  - **Mantis Blades** (Quick Action 2 = G): blades out of your forearms. Bare-hand slashes do 3.5 hearts with a sweep and Bleed. Empty-hand right-click pounces, and the landing slams everything around you for 4 hearts (5 s cooldown). Walk into walls to climb, sneak to hang.
+  - **Optical Camo** (Quick Action 3 = H): nearly invisible for 8 s with a faint shimmer, and mobs lose you. Attacking or getting hit breaks it. 30 s cooldown.
+  - **Kiroshi Optics** (Quick Action 4 = Z): a scan pulse that outlines everything within 40 blocks through walls with name, health and distance, for 10 s. 20 s cooldown.
+  - **Reinforced Tendons** (passive): double jump, and crouch 1 s then jump for a super jump (about 6 blocks). Softer landings.
+  - **Projectile Launch System** (Quick Action 5 = B): an arm micro-missile that explodes on impact with no block damage. 12 s cooldown.
 - Creative tab "Utility Pack" has every item.
 
 Config: `config/utilitypack-common.toml`.

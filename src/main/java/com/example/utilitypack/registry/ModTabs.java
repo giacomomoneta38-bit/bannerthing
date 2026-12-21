@@ -36,6 +36,11 @@ public final class ModTabs {
                 out.accept(ModItems.GENIUS.get());
                 out.accept(ModItems.SALESMAN.get());
                 out.accept(ModItems.AMBIENCE_BLOCK.get());
+                out.accept(ModItems.MANTIS_BLADES.get());
+                out.accept(ModItems.OPTICAL_CAMO.get());
+                out.accept(ModItems.KIROSHI_OPTICS.get());
+                out.accept(ModItems.REINFORCED_TENDONS.get());
+                out.accept(ModItems.PROJECTILE_LAUNCHER.get());
                 out.accept(ModItems.MUSIC_DISC_RAISE_UP_YOUR_BAT.get());
             })
             .build());

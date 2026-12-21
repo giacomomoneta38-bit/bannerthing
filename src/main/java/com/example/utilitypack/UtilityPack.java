@@ -62,6 +62,8 @@ public class UtilityPack {
         MinecraftForge.EVENT_BUS.register(new Juggernaut());
         MinecraftForge.EVENT_BUS.register(new BossMusic());
         MinecraftForge.EVENT_BUS.register(new com.example.utilitypack.module.CombatStaffs());
+        MinecraftForge.EVENT_BUS.register(new com.example.utilitypack.module.Mantis());
+        MinecraftForge.EVENT_BUS.register(new Cyberware());
         MinecraftForge.EVENT_BUS.register(new com.example.utilitypack.module.HowCute());
         MinecraftForge.EVENT_BUS.register(new ModCommands());
     }

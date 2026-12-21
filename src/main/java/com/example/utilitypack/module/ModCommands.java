@@ -2,6 +2,7 @@ package com.example.utilitypack.module;
 
 import com.example.utilitypack.net.Net;
 import com.example.utilitypack.module.Bully;
+import com.example.utilitypack.module.Cyberware;
 import com.example.utilitypack.module.Juggernaut;
 import com.example.utilitypack.UtilityPack;
 import com.example.utilitypack.core.Grades;
@@ -149,6 +150,31 @@ public class ModCommands {
                                     c.getSource().sendSuccess(() -> Component.literal("How cute."), true);
                                     return 1;
                                 }))));
+        d.register(Commands.literal("cyberware")
+                .requires(s -> s.hasPermission(OP))
+                .then(Commands.literal("list").then(Commands.argument("player", EntityArgument.player()).executes(c -> {
+                    ServerPlayer p = EntityArgument.getPlayer(c, "player");
+                    StringBuilder sb = new StringBuilder(p.getGameProfile().getName() + ": ");
+                    boolean any = false;
+                    for (String id : Cyberware.ALL) if (Cyberware.installed(p, id)) { sb.append(any ? ", " : "").append(Cyberware.label(id)); any = true; }
+                    if (!any) sb.append("nothing installed");
+                    String text = sb.toString();
+                    c.getSource().sendSuccess(() -> Component.literal(text), false);
+                    return 1;
+                })))
+                .then(Commands.literal("remove").then(Commands.argument("player", EntityArgument.player())
+                        .then(Commands.argument("part", StringArgumentType.word())
+                                .suggests((ctx, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
+                                        java.util.stream.Stream.concat(java.util.stream.Stream.of("all"), java.util.Arrays.stream(Cyberware.ALL)), b))
+                                .executes(c -> {
+                                    ServerPlayer p = EntityArgument.getPlayer(c, "player");
+                                    String part = StringArgumentType.getString(c, "part");
+                                    int n = 0;
+                                    for (String id : Cyberware.ALL) if ((part.equals("all") || part.equals(id)) && Cyberware.remove(p, id)) n++;
+                                    int fn = n;
+                                    c.getSource().sendSuccess(() -> Component.literal("Removed " + fn + " piece(s) of cyberware"), true);
+                                    return n;
+                                })))));
         d.register(Commands.literal("juggernaut")
                 .requires(s -> s.hasPermission(OP))
                 .executes(c -> {

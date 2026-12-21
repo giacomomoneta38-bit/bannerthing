@@ -53,6 +53,7 @@ public class StaffBolt extends ThrowableItemProjectile {
     protected Item getDefaultItem() {
         if (is(ModEntities.SEEKER_MISSILE.get())) return ModItems.SEEKER_MISSILE.get();
         if (is(ModEntities.FROST_SHARD.get())) return ModItems.FROST_SHARD.get();
+        if (is(ModEntities.MICRO_MISSILE.get())) return ModItems.MICRO_MISSILE.get();
         return ModItems.VOID_BOLT.get();
     }
 
@@ -64,12 +65,14 @@ public class StaffBolt extends ThrowableItemProjectile {
     private int maxLife() {
         if (is(ModEntities.SEEKER_MISSILE.get())) return 300;  // 15 s
         if (is(ModEntities.FROST_SHARD.get())) return 13;      // ~20 blocks
+        if (is(ModEntities.MICRO_MISSILE.get())) return 50;    // ~65 blocks
         return 8;                                              // 12 blocks at 1.5 blocks/tick
     }
 
     private ParticleOptions trail() {
         if (is(ModEntities.SEEKER_MISSILE.get())) return ParticleTypes.ELECTRIC_SPARK;
         if (is(ModEntities.FROST_SHARD.get())) return ParticleTypes.SNOWFLAKE;
+        if (is(ModEntities.MICRO_MISSILE.get())) return ParticleTypes.SMOKE;
         return ParticleTypes.REVERSE_PORTAL;
     }
 
@@ -84,6 +87,7 @@ public class StaffBolt extends ThrowableItemProjectile {
         }
         sl.sendParticles(trail(), getX(), getY(), getZ(), 2, 0.04, 0.04, 0.04, 0.0);
         if (is(ModEntities.SEEKER_MISSILE.get())) steer(sl);
+        if (is(ModEntities.MICRO_MISSILE.get())) sl.sendParticles(ParticleTypes.FLAME, getX(), getY(), getZ(), 1, 0.02, 0.02, 0.02, 0.0);
     }
 
     /** Clumsy homing: it turns a few degrees a tick, so sharp jukes and walls beat it. */
@@ -107,6 +111,7 @@ public class StaffBolt extends ThrowableItemProjectile {
         if (!(level() instanceof ServerLevel sl)) return;
         Entity e = hit.getEntity();
         Entity owner = getOwner();
+        if (is(ModEntities.MICRO_MISSILE.get())) return; // it explodes in onHit
         if (is(ModEntities.VOID_BOLT.get())) {
             e.hurt(CombatStaffs.magic(sl, this, owner), 6f);
             sl.playSound(null, getX(), getY(), getZ(), SoundEvents.ENDERMAN_HURT, SoundSource.PLAYERS, 0.6f, 1.6f);
@@ -126,6 +131,10 @@ public class StaffBolt extends ThrowableItemProjectile {
     protected void onHit(HitResult hit) {
         super.onHit(hit);
         if (level() instanceof ServerLevel sl) {
+            if (is(ModEntities.MICRO_MISSILE.get())) {
+                sl.explode(this, getOwner() == null ? null : damageSources().explosion(this, getOwner()), null,
+                        getX(), getY(), getZ(), 2.2f, false, Level.ExplosionInteraction.NONE);
+            }
             puff(sl);
             discard();
         }

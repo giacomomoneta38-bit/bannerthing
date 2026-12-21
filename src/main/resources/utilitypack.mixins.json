@@ -11,7 +11,8 @@
     "client.ClientLevelMixin",
     "client.LevelRendererMixin",
     "client.LevelRendererInvoker",
-    "client.ParticleEngineMixin"
+    "client.ParticleEngineMixin",
+    "client.MinecraftMixin"
   ],
   "injectors": {
     "defaultRequire": 1

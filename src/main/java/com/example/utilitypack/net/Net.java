@@ -25,7 +25,7 @@ import java.util.function.Supplier;
 
 /** Everything the server and the client tell each other. The mod is required on both sides. */
 public final class Net {
-    private static final String PROTOCOL = "10";
+    private static final String PROTOCOL = "11";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
             .named(new ResourceLocation(UtilityPack.MODID, "main"))
@@ -90,6 +90,14 @@ public final class Net {
                 .encoder(HowCute::encode).decoder(HowCute::decode).consumerMainThread(HowCute::handle).add();
         CHANNEL.messageBuilder(WhipRequest.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(WhipRequest::encode).decoder(WhipRequest::decode).consumerMainThread(WhipRequest::handle).add();
+        CHANNEL.messageBuilder(CyberKey.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(CyberKey::encode).decoder(CyberKey::decode).consumerMainThread(CyberKey::handle).add();
+        CHANNEL.messageBuilder(MantisLeap.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(MantisLeap::encode).decoder(MantisLeap::decode).consumerMainThread(MantisLeap::handle).add();
+        CHANNEL.messageBuilder(CyberState.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(CyberState::encode).decoder(CyberState::decode).consumerMainThread(CyberState::handle).add();
+        CHANNEL.messageBuilder(Scan.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(Scan::encode).decoder(Scan::decode).consumerMainThread(Scan::handle).add();
         CHANNEL.messageBuilder(Zone.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(Zone::encode).decoder(Zone::decode).consumerMainThread(Zone::handle).add();
         CHANNEL.messageBuilder(Trail.class, id++, NetworkDirection.PLAY_TO_CLIENT)
@@ -254,6 +262,48 @@ public final class Net {
         static void handle(WhipRequest m, Supplier<NetworkEvent.Context> ctx) {
             ServerPlayer p = ctx.get().getSender();
             if (p != null) com.example.utilitypack.module.Scarf.tryWhip(p);
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** A cyberware key was pressed (see Cyberware.KEY_*). */
+    public record CyberKey(byte key) {
+        static void encode(CyberKey m, FriendlyByteBuf b) { b.writeByte(m.key); }
+        static CyberKey decode(FriendlyByteBuf b) { return new CyberKey(b.readByte()); }
+        static void handle(CyberKey m, Supplier<NetworkEvent.Context> ctx) {
+            ServerPlayer p = ctx.get().getSender();
+            if (p != null) com.example.utilitypack.module.Cyberware.key(p, m.key());
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** Empty-hand right-click with Mantis Blades out: pounce. */
+    public record MantisLeap() {
+        static void encode(MantisLeap m, FriendlyByteBuf b) {}
+        static MantisLeap decode(FriendlyByteBuf b) { return new MantisLeap(); }
+        static void handle(MantisLeap m, Supplier<NetworkEvent.Context> ctx) {
+            ServerPlayer p = ctx.get().getSender();
+            if (p != null) com.example.utilitypack.module.Mantis.pounce(p);
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** A player's visible cyberware state: part 0 = Mantis Blades out, 1 = Optical Camo on. */
+    public record CyberState(int entityId, byte part, boolean on) {
+        static void encode(CyberState m, FriendlyByteBuf b) { b.writeInt(m.entityId); b.writeByte(m.part); b.writeBoolean(m.on); }
+        static CyberState decode(FriendlyByteBuf b) { return new CyberState(b.readInt(), b.readByte(), b.readBoolean()); }
+        static void handle(CyberState m, Supplier<NetworkEvent.Context> ctx) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.example.utilitypack.client.CyberClient.state(m.entityId(), m.part(), m.on()));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** Kiroshi scan pulse for the local player. */
+    public record Scan(int ticks, int radius) {
+        static void encode(Scan m, FriendlyByteBuf b) { b.writeVarInt(m.ticks); b.writeVarInt(m.radius); }
+        static Scan decode(FriendlyByteBuf b) { return new Scan(b.readVarInt(), b.readVarInt()); }
+        static void handle(Scan m, Supplier<NetworkEvent.Context> ctx) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.example.utilitypack.client.CyberClient.scan(m.ticks(), m.radius()));
             ctx.get().setPacketHandled(true);
         }
     }

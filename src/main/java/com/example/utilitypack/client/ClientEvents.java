@@ -51,6 +51,7 @@ public final class ClientEvents {
         EvilMessage.tick();
         WorldMusic.tick();
         HowCuteClient.tick();
+        CyberClient.tick();
         HealNumbers.tick();
     }
 
@@ -60,6 +61,8 @@ public final class ClientEvents {
             Afterimages.render(event.getPoseStack(), event.getCamera(), event.getPartialTick());
             HealNumbers.render(event.getPoseStack(), event.getCamera(), event.getPartialTick());
             ScarfClient.render(event.getPoseStack(), event.getCamera(), event.getPartialTick());
+            CyberClient.renderCamo(event.getPoseStack(), event.getCamera(), event.getPartialTick());
+            CyberClient.renderScan(event.getPoseStack(), event.getCamera(), event.getPartialTick());
         }
     }
 
@@ -78,6 +81,7 @@ public final class ClientEvents {
             int a = (int) (Math.min(1f, f) * 170);
             event.getGuiGraphics().fill(0, 0, w, h, (a << 24) | 0xFFFFFF);
         }
+        CyberClient.renderScanHud(event.getGuiGraphics(), w, h, event.getPartialTick());
         JuggernautClient.render(event.getGuiGraphics(), w, event.getPartialTick());
         HoloMessages.render(event.getGuiGraphics(), event.getPartialTick());
         EvilMessage.render(event.getGuiGraphics(), w, h, event.getPartialTick());
@@ -93,6 +97,11 @@ public final class ClientEvents {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
         ItemStack stack = mc.player.getMainHandItem();
+        // Mantis Blades out: empty-hand right-click (not sneaking) pounces
+        if (stack.isEmpty() && !mc.player.isShiftKeyDown() && CyberClient.bladesOut(mc.player)) {
+            Net.CHANNEL.sendToServer(new Net.MantisLeap());
+            return;
+        }
         // Red Scarf whip: sneak + right-click with an empty hand while wearing it
         if (stack.isEmpty() && mc.player.isShiftKeyDown() && com.example.utilitypack.module.Scarf.holding(mc.player)) {
             Net.CHANNEL.sendToServer(new Net.WhipRequest());
@@ -102,6 +111,18 @@ public final class ClientEvents {
                 && EnchantmentHelper.getTagEnchantmentLevel(ModEnchantments.PARRY.get(), stack) > 0) {
             Net.CHANNEL.sendToServer(new Net.ParryRequest());
         }
+    }
+
+    /** Mantis Blades in first person. */
+    @SubscribeEvent
+    public static void onArm(net.minecraftforge.client.event.RenderArmEvent event) {
+        CyberClient.firstPerson(event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(), event.getPlayer(), event.getArm());
+    }
+
+    /** Optical Camo: hide the cloaked player's real model (the shimmer is drawn separately). */
+    @SubscribeEvent
+    public static void onRenderPlayer(net.minecraftforge.client.event.RenderPlayerEvent.Pre event) {
+        if (CyberClient.camo(event.getEntity())) event.setCanceled(true);
     }
 
     @SubscribeEvent
@@ -139,6 +160,7 @@ public final class ClientEvents {
         EvilMessage.clear();
         WorldMusic.stopNow();
         HowCuteClient.clear();
+        CyberClient.clear();
     }
 
     @SubscribeEvent
@@ -156,6 +178,7 @@ public final class ClientEvents {
         EvilMessage.clear();
         WorldMusic.stopNow();
         HowCuteClient.clear();
+        CyberClient.clear();
         HealNumbers.clear();
         MusicClient.clear();
         ScarfClient.clear();
@@ -163,5 +186,6 @@ public final class ClientEvents {
         EvilMessage.clear();
         WorldMusic.stopNow();
         HowCuteClient.clear();
+        CyberClient.clear();
     }
 }

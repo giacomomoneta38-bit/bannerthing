@@ -74,6 +74,23 @@ public final class ModItems {
     public static final RegistryObject<Item> SEEKER_MISSILE = ITEMS.register("seeker_missile", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> FROST_SHARD = ITEMS.register("frost_shard", () -> new Item(new Item.Properties()));
 
+    // cyberware (admin): right-click to install
+    public static final RegistryObject<Item> MANTIS_BLADES = cyber("mantis_blades",
+            "Quick Action 2: deploy / retract", "Bare-hand slashes (bleed), empty-hand right-click to pounce,", "climb walls");
+    public static final RegistryObject<Item> OPTICAL_CAMO = cyber("optical_camo",
+            "Quick Action 3: go nearly invisible for 8 s", "Mobs lose you. Attacking or getting hit breaks it. 30 s cooldown");
+    public static final RegistryObject<Item> KIROSHI_OPTICS = cyber("kiroshi_optics",
+            "Quick Action 4: scan pulse", "See everything within 40 blocks through walls, with health, for 10 s");
+    public static final RegistryObject<Item> REINFORCED_TENDONS = cyber("reinforced_tendons",
+            "Jump again in mid-air (double jump)", "Crouch 1 s then jump: super jump. Softer landings");
+    public static final RegistryObject<Item> PROJECTILE_LAUNCHER = cyber("projectile_launcher",
+            "Quick Action 5: fire an arm micro-missile", "Explodes on impact (no block damage). 12 s cooldown");
+    public static final RegistryObject<Item> MICRO_MISSILE = ITEMS.register("micro_missile", () -> new Item(new Item.Properties()));
+
+    private static RegistryObject<Item> cyber(String id, String... info) {
+        return ITEMS.register(id, () -> new com.example.utilitypack.item.CyberwareItem(new Item.Properties().rarity(Rarity.EPIC), id, info));
+    }
+
     // admin items (not obtainable in survival)
     public static final RegistryObject<BullyItem> BULLY = ITEMS.register("bully",
             () -> new BullyItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));

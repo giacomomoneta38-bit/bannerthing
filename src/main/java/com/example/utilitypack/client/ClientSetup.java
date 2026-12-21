@@ -20,11 +20,20 @@ public final class ClientSetup {
     public static final KeyMapping SANDEVISTAN_KEY = new KeyMapping("key.utilitypack.sandevistan",
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, "key.categories.utilitypack");
 
+    public static final KeyMapping CYBER_MANTIS = new KeyMapping("key.utilitypack.cyber_mantis", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, "key.categories.utilitypack");
+    public static final KeyMapping CYBER_CAMO = new KeyMapping("key.utilitypack.cyber_camo", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, "key.categories.utilitypack");
+    public static final KeyMapping CYBER_SCAN = new KeyMapping("key.utilitypack.cyber_scan", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, "key.categories.utilitypack");
+    public static final KeyMapping CYBER_LAUNCH = new KeyMapping("key.utilitypack.cyber_launch", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, "key.categories.utilitypack");
+
     private ClientSetup() {}
 
     @SubscribeEvent
     public static void onKeys(RegisterKeyMappingsEvent event) {
         event.register(SANDEVISTAN_KEY);
+        event.register(CYBER_MANTIS);
+        event.register(CYBER_CAMO);
+        event.register(CYBER_SCAN);
+        event.register(CYBER_LAUNCH);
     }
 
     @SubscribeEvent
@@ -34,6 +43,7 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.VOID_BOLT.get(), ctx -> new ThrownItemRenderer<>(ctx, 1.3f, true));
         event.registerEntityRenderer(ModEntities.SEEKER_MISSILE.get(), ctx -> new ThrownItemRenderer<>(ctx, 0.8f, true));
         event.registerEntityRenderer(ModEntities.FROST_SHARD.get(), ctx -> new ThrownItemRenderer<>(ctx, 0.9f, true));
+        event.registerEntityRenderer(ModEntities.MICRO_MISSILE.get(), ctx -> new ThrownItemRenderer<>(ctx, 0.7f, true));
     }
 
     @SubscribeEvent
@@ -43,6 +53,7 @@ public final class ClientSetup {
             if (renderer != null) {
                 renderer.addLayer(new SpineLayer(renderer));
                 renderer.addLayer(new ScarfLayer(renderer));
+                renderer.addLayer(new MantisLayer(renderer));
             }
         }
     }

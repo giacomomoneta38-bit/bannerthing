@@ -84,5 +84,18 @@
   "entity.utilitypack.seeker_missile": "Seeker Missile",
   "entity.utilitypack.frost_shard": "Frost Shard",
   "death.attack.utilitypack.staff_magic": "%1$s was blasted",
-  "death.attack.utilitypack.staff_magic.player": "%1$s was blasted by %2$s"
+  "death.attack.utilitypack.staff_magic.player": "%1$s was blasted by %2$s",
+  "item.utilitypack.mantis_blades": "Mantis Blades",
+  "death.attack.utilitypack.bleed": "%1$s bled out",
+  "death.attack.utilitypack.bleed.player": "%1$s bled out fighting %2$s",
+  "item.utilitypack.optical_camo": "Optical Camo",
+  "item.utilitypack.kiroshi_optics": "Kiroshi Optics",
+  "item.utilitypack.reinforced_tendons": "Reinforced Tendons",
+  "item.utilitypack.projectile_launcher": "Projectile Launch System",
+  "item.utilitypack.micro_missile": "Micro Missile",
+  "entity.utilitypack.micro_missile": "Micro Missile",
+  "key.utilitypack.cyber_mantis": "Quick Action 2",
+  "key.utilitypack.cyber_camo": "Quick Action 3",
+  "key.utilitypack.cyber_scan": "Quick Action 4",
+  "key.utilitypack.cyber_launch": "Quick Action 5"
 }
