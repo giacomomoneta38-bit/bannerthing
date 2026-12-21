@@ -62,7 +62,11 @@ public final class SongLyrics {
         return best;
     }
 
+    /** Off for now: the timings in the .lrc were wrong. Flip back on once there's a fixed one. */
+    private static final boolean ENABLED = false;
+
     public static void render(GuiGraphics g, int w, int h) {
+        if (!ENABLED) return;
         Playing p = heard();
         if (p == null) return;
         double t = (System.nanoTime() - p.startNanos()) / 1e9;
