@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "utilitypack:scarlet_log"
+    }
+  ],
+  "result": {
+    "item": "utilitypack:scarlet_planks",
+    "count": 4
+  }
+}

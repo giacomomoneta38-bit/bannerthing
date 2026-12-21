@@ -105,6 +105,28 @@ public final class ModItems {
             () -> new com.example.utilitypack.item.sword.RegaliaArmor(com.example.utilitypack.item.ModArmorMaterial.DUSKBORNE, net.minecraft.world.item.ArmorItem.Type.LEGGINGS));
     public static final RegistryObject<Item> DUSKBORNE_BOOTS = ITEMS.register("duskborne_boots",
             () -> new com.example.utilitypack.item.sword.RegaliaArmor(com.example.utilitypack.item.ModArmorMaterial.DUSKBORNE, net.minecraft.world.item.ArmorItem.Type.BOOTS));
+    public static final RegistryObject<net.minecraft.world.item.BlockItem> SCARLET_GRASS_BLOCK = ITEMS.register("scarlet_grass_block",
+            () -> new net.minecraft.world.item.BlockItem(ModBlocks.SCARLET_GRASS_BLOCK.get(), new Item.Properties()));
+    public static final RegistryObject<net.minecraft.world.item.BlockItem> SCARLET_LEAVES = ITEMS.register("scarlet_leaves",
+            () -> new net.minecraft.world.item.BlockItem(ModBlocks.SCARLET_LEAVES.get(), new Item.Properties()));
+    public static final RegistryObject<net.minecraft.world.item.BlockItem> SCARLET_LOG = ITEMS.register("scarlet_log",
+            () -> new net.minecraft.world.item.BlockItem(ModBlocks.SCARLET_LOG.get(), new Item.Properties()));
+    public static final RegistryObject<net.minecraft.world.item.BlockItem> SCARLET_WOOD = ITEMS.register("scarlet_wood",
+            () -> new net.minecraft.world.item.BlockItem(ModBlocks.SCARLET_WOOD.get(), new Item.Properties()));
+    public static final RegistryObject<net.minecraft.world.item.BlockItem> SCARLET_PLANKS = ITEMS.register("scarlet_planks",
+            () -> new net.minecraft.world.item.BlockItem(ModBlocks.SCARLET_PLANKS.get(), new Item.Properties()));
+    public static final RegistryObject<net.minecraft.world.item.BlockItem> SCARLET_BRICKS = ITEMS.register("scarlet_bricks",
+            () -> new net.minecraft.world.item.BlockItem(ModBlocks.SCARLET_BRICKS.get(), new Item.Properties()));
+    public static final RegistryObject<net.minecraft.world.item.BlockItem> SCARLET_GRASS = ITEMS.register("scarlet_grass",
+            () -> new net.minecraft.world.item.BlockItem(ModBlocks.SCARLET_GRASS.get(), new Item.Properties()));
+    public static final RegistryObject<net.minecraft.world.item.BlockItem> GLOWING_SCARLET_MOSS = ITEMS.register("glowing_scarlet_moss",
+            () -> new net.minecraft.world.item.BlockItem(ModBlocks.GLOWING_SCARLET_MOSS.get(), new Item.Properties()));
+    public static final RegistryObject<net.minecraft.world.item.BlockItem> AUTUMN_LEAVES = ITEMS.register("autumn_leaves",
+            () -> new net.minecraft.world.item.BlockItem(ModBlocks.AUTUMN_LEAVES.get(), new Item.Properties()));
+    public static final RegistryObject<net.minecraft.world.item.BlockItem> GOLDEN_AUTUMN_LEAVES = ITEMS.register("golden_autumn_leaves",
+            () -> new net.minecraft.world.item.BlockItem(ModBlocks.GOLDEN_AUTUMN_LEAVES.get(), new Item.Properties()));
+    public static final RegistryObject<net.minecraft.world.item.BlockItem> FALLEN_LEAVES = ITEMS.register("fallen_leaves",
+            () -> new net.minecraft.world.item.BlockItem(ModBlocks.FALLEN_LEAVES.get(), new Item.Properties()));
     public static final RegistryObject<Item> CHRONOS = ITEMS.register("chronos",
             () -> new com.example.utilitypack.item.sword.ChronosItem(new Item.Properties()));
     public static final RegistryObject<Item> HEART_OF_DUSK = ITEMS.register("heart_of_dusk",

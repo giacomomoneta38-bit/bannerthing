@@ -62,6 +62,13 @@ public class StaffBolt extends ThrowableItemProjectile {
     }
 
     @Override
+    protected boolean canHitEntity(Entity e) {
+        // the meteor only bursts on the ground; its blast does the damage
+        if (is(ModEntities.METEOR.get())) return false;
+        return super.canHitEntity(e);
+    }
+
+    @Override
     protected float getGravity() {
         return 0f;
     }

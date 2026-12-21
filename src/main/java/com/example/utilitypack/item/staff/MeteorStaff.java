@@ -34,7 +34,11 @@ public class MeteorStaff extends StaffItem {
         if (level.isClientSide() || !(player instanceof ServerPlayer p)) return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
         Vec3 eye = p.getEyePosition();
         HitResult hit = level.clip(new ClipContext(eye, eye.add(p.getLookAngle().scale(40)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
-        if (hit.getType() == HitResult.Type.MISS) return InteractionResultHolder.fail(stack);
+        if (hit.getType() == HitResult.Type.MISS) {
+            p.displayClientMessage(net.minecraft.network.chat.Component.literal("Aim at the ground within 40 blocks")
+                    .withStyle(net.minecraft.ChatFormatting.GRAY), true);
+            return InteractionResultHolder.fail(stack);
+        }
         ServerLevel sl = p.serverLevel();
         Vec3 target = hit.getLocation();
         Vec3 flat = new Vec3(p.getLookAngle().x, 0, p.getLookAngle().z);

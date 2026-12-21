@@ -39,13 +39,13 @@ public class Lore {
     public static final class Data extends SavedData {
         final List<BlockPos> pending = new ArrayList<>();
         final List<BlockPos> bells = new ArrayList<>();
-        final List<BlockPos> scarlet = new ArrayList<>();
+        final List<CompoundTag> paint = new ArrayList<>();
 
         static Data load(CompoundTag tag) {
             Data d = new Data();
             for (Tag t : tag.getList("Pending", Tag.TAG_LONG)) d.pending.add(BlockPos.of(((net.minecraft.nbt.LongTag) t).getAsLong()));
             for (Tag t : tag.getList("Bells", Tag.TAG_LONG)) d.bells.add(BlockPos.of(((net.minecraft.nbt.LongTag) t).getAsLong()));
-            for (Tag t : tag.getList("Scarlet", Tag.TAG_LONG)) d.scarlet.add(BlockPos.of(((net.minecraft.nbt.LongTag) t).getAsLong()));
+            for (Tag t : tag.getList("Paint", Tag.TAG_COMPOUND)) d.paint.add((CompoundTag) t);
             return d;
         }
 
@@ -56,9 +56,9 @@ public class Lore {
             for (BlockPos pos : bells) b.add(net.minecraft.nbt.LongTag.valueOf(pos.asLong()));
             tag.put("Pending", p);
             tag.put("Bells", b);
-            ListTag sc = new ListTag();
-            for (BlockPos pos : scarlet) sc.add(net.minecraft.nbt.LongTag.valueOf(pos.asLong()));
-            tag.put("Scarlet", sc);
+            ListTag pt = new ListTag();
+            pt.addAll(paint);
+            tag.put("Paint", pt);
             return tag;
         }
 
@@ -81,10 +81,16 @@ public class Lore {
             Data d = Data.get(l);
             d.pending.add(target);
             d.setDirty();
-        } else if (a.getTags().contains("utilitypack_scarlet")) {
+        } else if (a.getTags().contains("utilitypack_scarlet") || a.getTags().contains("utilitypack_hometown")) {
             event.setCanceled(true);
+            boolean home = a.getTags().contains("utilitypack_hometown");
+            CompoundTag job = new CompoundTag();
+            job.putLong("Center", a.blockPosition().asLong());
+            job.putString("Biome", home ? "hometown" : "scarlet_forest");
+            job.putInt("Radius", home ? 92 : 38);
+            job.putLongArray("Done", new long[0]);
             Data d = Data.get(l);
-            d.scarlet.add(a.blockPosition());
+            d.paint.add(job);
             d.setDirty();
         } else if (a.getTags().contains("utilitypack_bell")) {
             event.setCanceled(true);
@@ -100,33 +106,42 @@ public class Lore {
         }
     }
 
-    private static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.biome.Biome> SCARLET =
-            net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BIOME, new ResourceLocation(UtilityPack.MODID, "scarlet_forest"));
-    private static final int SCARLET_RADIUS = 38;
-
-    /** Like /fillbiome over a rough circle; false if some of its chunks aren't loaded yet. */
-    private static boolean paintScarlet(ServerLevel l, BlockPos c) {
-        int r = SCARLET_RADIUS;
-        int cx0 = (c.getX() - r) >> 4, cx1 = (c.getX() + r) >> 4, cz0 = (c.getZ() - r) >> 4, cz1 = (c.getZ() + r) >> 4;
-        for (int x = cx0; x <= cx1; x++) for (int z = cz0; z <= cz1; z++) if (!l.hasChunk(x, z)) return false;
-        var biome = l.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME).getHolder(SCARLET);
+    /** Like /fillbiome over a rough circle, one loaded chunk at a time. True once every chunk is done. */
+    private static boolean paint(ServerLevel l, CompoundTag job) {
+        BlockPos c = BlockPos.of(job.getLong("Center"));
+        int r = job.getInt("Radius");
+        var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BIOME,
+                new ResourceLocation(UtilityPack.MODID, job.getString("Biome")));
+        var biome = l.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME).getHolder(key);
         if (biome.isEmpty()) return true;
+        java.util.Set<Long> done = new java.util.HashSet<>();
+        for (long v : job.getLongArray("Done")) done.add(v);
+        int cx0 = (c.getX() - r - 8) >> 4, cx1 = (c.getX() + r + 8) >> 4, cz0 = (c.getZ() - r - 8) >> 4, cz1 = (c.getZ() + r + 8) >> 4;
         var sampler = l.getChunkSource().randomState().sampler();
         List<net.minecraft.world.level.chunk.ChunkAccess> changed = new ArrayList<>();
+        boolean all = true;
         for (int x = cx0; x <= cx1; x++) {
             for (int z = cz0; z <= cz1; z++) {
+                long id = net.minecraft.world.level.ChunkPos.asLong(x, z);
+                if (done.contains(id)) continue;
+                if (!l.hasChunk(x, z)) {
+                    all = false;
+                    continue;
+                }
                 net.minecraft.world.level.chunk.LevelChunk chunk = l.getChunk(x, z);
                 chunk.fillBiomesFromNoise((qx, qy, qz, s) -> {
                     double dx = (qx << 2) + 2 - c.getX(), dz = (qz << 2) + 2 - c.getZ();
-                    double wobble = 4 * Math.sin(Math.atan2(dz, dx) * 5 + c.getX());
+                    double wobble = r * 0.1 * Math.sin(Math.atan2(dz, dx) * 5 + c.getX());
                     return Math.sqrt(dx * dx + dz * dz) < r + wobble ? biome.get() : chunk.getNoiseBiome(qx, qy, qz);
                 }, sampler);
                 chunk.setUnsaved(true);
                 changed.add(chunk);
+                done.add(id);
             }
         }
-        l.getChunkSource().chunkMap.resendBiomesForChunks(changed);
-        return true;
+        if (!changed.isEmpty()) l.getChunkSource().chunkMap.resendBiomesForChunks(changed);
+        job.putLongArray("Done", done.stream().mapToLong(Long::longValue).toArray());
+        return all;
     }
 
     @SubscribeEvent
@@ -147,12 +162,10 @@ public class Lore {
             d.pending.remove(t);
             d.setDirty();
         }
-        // paint the Scarlet Forest biome over its patch once all of it is loaded
-        for (BlockPos c : new ArrayList<>(d.scarlet)) {
-            if (paintScarlet(l, c)) {
-                d.scarlet.remove(c);
-                d.setDirty();
-            }
+        // paint a structure's biome over its area, chunk by chunk as they load
+        for (CompoundTag job : new ArrayList<>(d.paint)) {
+            if (paint(l, job)) d.paint.remove(job);
+            d.setDirty();
         }
         // bells that ring by themselves
         for (BlockPos b : d.bells) {

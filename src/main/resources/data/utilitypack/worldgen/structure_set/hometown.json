@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "utilitypack:hometown",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 3125,
+    "separation": 1200,
+    "salt": 19990915
+  }
+}
