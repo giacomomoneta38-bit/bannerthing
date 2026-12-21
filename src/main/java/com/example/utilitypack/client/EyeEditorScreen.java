@@ -17,7 +17,7 @@ import java.util.function.DoubleConsumer;
  * Changes apply live and the eyes glow while you edit; press F5 first to see yourself.
  */
 public class EyeEditorScreen extends Screen {
-    private float spacing, height, depth;
+    private float spacing, eyeHeight, depth;
     private int sendDelay = -1;
 
     public static void open(float spacing, float height, float depth) {
@@ -27,7 +27,7 @@ public class EyeEditorScreen extends Screen {
     private EyeEditorScreen(float spacing, float height, float depth) {
         super(Component.literal("Bully Eyes"));
         this.spacing = spacing;
-        this.height = height;
+        this.eyeHeight = height;
         this.depth = depth;
     }
 
@@ -35,11 +35,11 @@ public class EyeEditorScreen extends Screen {
     protected void init() {
         int x = 12, w = 160, y = 40;
         addRenderableWidget(new Slider(x, y, w, "Eye spacing", 0, 0.6, spacing, v -> spacing = (float) v));
-        addRenderableWidget(new Slider(x, y + 26, w, "Eye height", -0.4, 0.4, height, v -> height = (float) v));
+        addRenderableWidget(new Slider(x, y + 26, w, "Eye height", -0.4, 0.4, eyeHeight, v -> eyeHeight = (float) v));
         addRenderableWidget(new Slider(x, y + 52, w, "Forward", -0.2, 0.6, depth, v -> depth = (float) v));
         addRenderableWidget(Button.builder(Component.literal("Reset"), b -> {
             spacing = Bully.DEF_SPACING;
-            height = Bully.DEF_HEIGHT;
+            eyeHeight = Bully.DEF_HEIGHT;
             depth = Bully.DEF_DEPTH;
             send();
             rebuildWidgets();
@@ -52,7 +52,7 @@ public class EyeEditorScreen extends Screen {
     }
 
     private void send() {
-        Net.CHANNEL.sendToServer(new Net.EyeConfig(spacing, height, depth));
+        Net.CHANNEL.sendToServer(new Net.EyeConfig(spacing, eyeHeight, depth));
     }
 
     @Override
