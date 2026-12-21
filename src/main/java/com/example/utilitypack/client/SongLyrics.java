@@ -14,7 +14,7 @@ import java.util.List;
 
 /**
  * Sing-along lyrics for "Raise Up Your Bat!" whenever you can hear it (music disc or ambience block):
- * a band across the bottom of the screen, purple for the shouted chorus, blue for the verses.
+ * outlined white text just above the hotbar.
  */
 @Mod.EventBusSubscriber(modid = UtilityPack.MODID, value = Dist.CLIENT)
 public final class SongLyrics {
@@ -71,21 +71,12 @@ public final class SongLyrics {
         if (cur < 0 || LINES[cur].isEmpty()) return;
         String line = LINES[cur];
         Minecraft mc = Minecraft.getInstance();
-        boolean chorus = line.equals(line.toUpperCase()) && !line.startsWith("(");
         float in = (float) Math.min(1, (t - TIMES[cur]) / 0.15);
-        int bandH = 26;
-        int y = h - 74;
-        int a = (int) (in * 230);
-        int base = chorus ? 0x5A4892 : 0x34508E, light = chorus ? 0x8A78C8 : 0x5C7CC4, dark = chorus ? 0x2E2252 : 0x1C2C52;
-        g.fill(0, y, w, y + bandH, (a << 24) | base);
-        g.fill(0, y, w, y + 3, (a << 24) | light);
-        g.fill(0, y + bandH - 3, w, y + bandH, (a << 24) | dark);
-        g.fill(0, y + 9, w, y + 10, ((a / 3) << 24) | light);
-        g.fill(0, y + 16, w, y + 17, ((a / 3) << 24) | dark);
+        int y = h - 66;
         int ta = Math.max(5, (int) (in * 255));
         g.pose().pushPose();
-        g.pose().translate(w / 2f, y + 5, 0);
-        g.pose().scale(2f, 2f, 1);
+        g.pose().translate(w / 2f, y, 0);
+        g.pose().scale(1.2f, 1.2f, 1);
         // a hard dark outline, then the white text
         for (int dx = -1; dx <= 1; dx++)
             for (int dy = -1; dy <= 1; dy++)
