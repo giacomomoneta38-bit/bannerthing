@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "utilitypack:witness",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 160,
+    "separation": 60,
+    "salt": 71830211
+  }
+}
