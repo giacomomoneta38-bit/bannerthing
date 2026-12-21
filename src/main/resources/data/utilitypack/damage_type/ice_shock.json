@@ -1,0 +1,6 @@
+{
+  "message_id": "utilitypack.ice_shock",
+  "scaling": "never",
+  "exhaustion": 0.1,
+  "effects": "freezing"
+}

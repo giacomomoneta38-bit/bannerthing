@@ -202,5 +202,16 @@
   "item.utilitypack.music_disc_age_of_darkness": "Music Disc",
   "item.utilitypack.music_disc_age_of_darkness.desc": "The Age of Darkness",
   "item.utilitypack.music_disc_last_light": "Music Disc",
-  "item.utilitypack.music_disc_last_light.desc": "The Last Light"
+  "item.utilitypack.music_disc_last_light.desc": "The Last Light",
+  "item.utilitypack.noelle": "Noelle",
+  "item.utilitypack.lancer_bike": "Lancer's Bike",
+  "entity.utilitypack.ice_coffin": "Ice",
+  "entity.utilitypack.lancer_bike": "Lancer's Bike",
+  "subtitles.utilitypack.snowgrave": "SNOWGRAVE",
+  "subtitles.utilitypack.ice_shock": "Ice Shock",
+  "subtitles.utilitypack.bike_honk": "Bike honks",
+  "death.attack.utilitypack.snowgrave": "%1$s was buried in the snow",
+  "death.attack.utilitypack.snowgrave.player": "%1$s was buried in the snow by %2$s",
+  "death.attack.utilitypack.ice_shock": "%1$s froze",
+  "death.attack.utilitypack.ice_shock.player": "%1$s was frozen solid by %2$s"
 }

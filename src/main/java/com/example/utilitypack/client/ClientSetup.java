@@ -67,6 +67,8 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.DARKNER_HUSK.get(), RoaringRenderers.Husk::husk);
         event.registerEntityRenderer(ModEntities.TITANS_HERALD.get(), RoaringRenderers.Husk::herald);
         event.registerEntityRenderer(ModEntities.ROARING_WING.get(), RoaringRenderers.Wing::new);
+        event.registerEntityRenderer(ModEntities.ICE_COFFIN.get(), IceCoffinRenderer::new);
+        event.registerEntityRenderer(ModEntities.LANCER_BIKE.get(), LancerBikeRenderer::new);
         event.registerEntityRenderer(ModEntities.ECLIPSE_ORB.get(), ctx -> new ThrownItemRenderer<>(ctx, 1.4f, true));
     }
 

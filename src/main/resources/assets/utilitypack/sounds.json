@@ -614,5 +614,29 @@
         "stream": true
       }
     ]
+  },
+  "snowgrave": {
+    "subtitle": "subtitles.utilitypack.snowgrave",
+    "sounds": [
+      {
+        "name": "utilitypack:snowgrave"
+      }
+    ]
+  },
+  "ice_shock": {
+    "subtitle": "subtitles.utilitypack.ice_shock",
+    "sounds": [
+      {
+        "name": "utilitypack:ice_shock"
+      }
+    ]
+  },
+  "bike_honk": {
+    "subtitle": "subtitles.utilitypack.bike_honk",
+    "sounds": [
+      {
+        "name": "utilitypack:bike_honk"
+      }
+    ]
   }
 }

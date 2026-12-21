@@ -25,7 +25,7 @@ import java.util.function.Supplier;
 
 /** Everything the server and the client tell each other. The mod is required on both sides. */
 public final class Net {
-    private static final String PROTOCOL = "14";
+    private static final String PROTOCOL = "15";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
             .named(new ResourceLocation(UtilityPack.MODID, "main"))
@@ -114,6 +114,10 @@ public final class Net {
                 .encoder(RoaringOffer::encode).decoder(RoaringOffer::decode).consumerMainThread(RoaringOffer::handle).add();
         CHANNEL.messageBuilder(RoaringAnswer.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(RoaringAnswer::encode).decoder(RoaringAnswer::decode).consumerMainThread(RoaringAnswer::handle).add();
+        CHANNEL.messageBuilder(SnowgraveFx.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(SnowgraveFx::encode).decoder(SnowgraveFx::decode).consumerMainThread(SnowgraveFx::handle).add();
+        CHANNEL.messageBuilder(BikeHonk.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(BikeHonk::encode).decoder(BikeHonk::decode).consumerMainThread(BikeHonk::handle).add();
         CHANNEL.messageBuilder(UsurperPower.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(UsurperPower::encode).decoder(UsurperPower::decode).consumerMainThread(UsurperPower::handle).add();
         CHANNEL.messageBuilder(SwordKey.class, id++, NetworkDirection.PLAY_TO_SERVER)
@@ -564,6 +568,28 @@ public final class Net {
         static void handle(RoaringAnswer m, Supplier<NetworkEvent.Context> ctx) {
             ServerPlayer p = ctx.get().getSender();
             if (p != null) com.example.utilitypack.roaring.Roaring.answer(p, m.accept());
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** Snowgrave's storm on an entity: START, or END (the storm clears). */
+    public record SnowgraveFx(int entityId, byte phase) {
+        public static final byte START = 0, END = 1;
+        static void encode(SnowgraveFx m, FriendlyByteBuf b) { b.writeVarInt(m.entityId); b.writeByte(m.phase); }
+        static SnowgraveFx decode(FriendlyByteBuf b) { return new SnowgraveFx(b.readVarInt(), b.readByte()); }
+        static void handle(SnowgraveFx m, Supplier<NetworkEvent.Context> ctx) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.example.utilitypack.client.SnowgraveClient.packet(m));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** Right-click while riding Lancer's bike. */
+    public record BikeHonk() {
+        static void encode(BikeHonk m, FriendlyByteBuf b) {}
+        static BikeHonk decode(FriendlyByteBuf b) { return new BikeHonk(); }
+        static void handle(BikeHonk m, Supplier<NetworkEvent.Context> ctx) {
+            ServerPlayer p = ctx.get().getSender();
+            if (p != null && p.getVehicle() instanceof com.example.utilitypack.entity.LancerBike bike) bike.honk();
             ctx.get().setPacketHandled(true);
         }
     }

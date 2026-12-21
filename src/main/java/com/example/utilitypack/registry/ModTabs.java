@@ -22,6 +22,8 @@ public final class ModTabs {
                 out.accept(ModItems.SUSPICIOUS_SYRINGE.get());
                 out.accept(ModItems.FINAL_RIDE.get());
                 out.accept(ModItems.JARONA.get());
+                out.accept(ModItems.NOELLE.get());
+                out.accept(ModItems.LANCER_BIKE.get());
                 out.accept(ModItems.HEALING_STAFF.get());
                 out.accept(ModItems.HEALING_STAFF_2.get());
                 out.accept(ModItems.HEALING_STAFF_3.get());

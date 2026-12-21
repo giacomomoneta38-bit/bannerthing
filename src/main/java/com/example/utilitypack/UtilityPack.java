@@ -83,5 +83,6 @@ public class UtilityPack {
         MinecraftForge.EVENT_BUS.register(new com.example.utilitypack.module.Cyberware());
         MinecraftForge.EVENT_BUS.register(new com.example.utilitypack.module.HowCute());
         MinecraftForge.EVENT_BUS.register(new ModCommands());
+        MinecraftForge.EVENT_BUS.register(new com.example.utilitypack.module.Noelle());
     }
 }

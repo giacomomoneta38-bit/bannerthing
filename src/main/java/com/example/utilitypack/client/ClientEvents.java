@@ -34,6 +34,12 @@ public final class ClientEvents {
         if (event.phase == TickEvent.Phase.START) {
             ClientTimeSlow.tick();
             ClientPackets.tickDash();
+            // on Lancer's bike right-click honks (before vanilla gets to use the click)
+            if (mc.player != null && mc.screen == null && mc.player.getVehicle() instanceof com.example.utilitypack.entity.LancerBike) {
+                boolean honk = false;
+                while (mc.options.keyUse.consumeClick()) honk = true;
+                if (honk) Net.CHANNEL.sendToServer(new Net.BikeHonk());
+            }
             return;
         }
         while (ClientSetup.SANDEVISTAN_KEY.consumeClick()) {
@@ -55,6 +61,7 @@ public final class ClientEvents {
         SwordClient.tick();
         RoaringClient.tick();
         SongLyrics.tick();
+        SnowgraveClient.tick();
         for (int i = 0; i < ClientSetup.USURPER_KEYS.length; i++) {
             while (ClientSetup.USURPER_KEYS[i].consumeClick()) {
                 if (mc.player != null && com.example.utilitypack.roaring.RoaringShared.isRevealedUsurper(mc.player))
@@ -81,6 +88,7 @@ public final class ClientEvents {
             Afterimages.render(event.getPoseStack(), event.getCamera(), event.getPartialTick());
             HealNumbers.render(event.getPoseStack(), event.getCamera(), event.getPartialTick());
             ScarfClient.render(event.getPoseStack(), event.getCamera(), event.getPartialTick());
+            SnowgraveClient.renderWorld(event.getPoseStack(), event.getCamera(), event.getPartialTick());
             CyberClient.renderCamo(event.getPoseStack(), event.getCamera(), event.getPartialTick());
             CyberClient.renderScan(event.getPoseStack(), event.getCamera(), event.getPartialTick());
         }
@@ -104,6 +112,7 @@ public final class ClientEvents {
         }
         XrayClient.render(event.getGuiGraphics(), w, h, event.getPartialTick());
         SwordClient.renderHud(event.getGuiGraphics(), w, h, event.getPartialTick());
+        SnowgraveClient.renderHud(event.getGuiGraphics(), w, h, event.getPartialTick());
         RoaringClient.renderHud(event.getGuiGraphics(), w, h, event.getPartialTick());
         SongLyrics.render(event.getGuiGraphics(), w, h);
         CyberClient.renderScanHud(event.getGuiGraphics(), w, h, event.getPartialTick());
@@ -196,6 +205,7 @@ public final class ClientEvents {
         NightFx.reset();
         SwordClient.reset();
         RoaringClient.reset();
+        SnowgraveClient.reset();
         MimicRenderer.clear();
         ClientPackets.reset();
         HoloMessages.clear();

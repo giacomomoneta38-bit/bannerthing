@@ -45,6 +45,12 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<com.example.utilitypack.roaring.RoaringWing>> ROARING_WING = ENTITIES.register("roaring_wing",
             () -> EntityType.Builder.<com.example.utilitypack.roaring.RoaringWing>of(com.example.utilitypack.roaring.RoaringWing::new, MobCategory.MONSTER)
                     .sized(0.9f, 0.5f).clientTrackingRange(8).build("roaring_wing"));
+    public static final RegistryObject<EntityType<com.example.utilitypack.entity.IceCoffin>> ICE_COFFIN = ENTITIES.register("ice_coffin",
+            () -> EntityType.Builder.<com.example.utilitypack.entity.IceCoffin>of(com.example.utilitypack.entity.IceCoffin::new, MobCategory.MISC)
+                    .sized(0.5f, 0.5f).noSave().clientTrackingRange(10).build("ice_coffin"));
+    public static final RegistryObject<EntityType<com.example.utilitypack.entity.LancerBike>> LANCER_BIKE = ENTITIES.register("lancer_bike",
+            () -> EntityType.Builder.<com.example.utilitypack.entity.LancerBike>of(com.example.utilitypack.entity.LancerBike::new, MobCategory.MISC)
+                    .sized(0.9f, 1.0f).clientTrackingRange(10).build("lancer_bike"));
     public static final RegistryObject<EntityType<StaffBolt>> SUN_BOLT = bolt("sun_bolt", 0.3f, 2);
     public static final RegistryObject<EntityType<StaffBolt>> ECLIPSE_ORB = bolt("eclipse_orb", 0.5f, 2);
 
