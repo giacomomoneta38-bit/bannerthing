@@ -12,7 +12,13 @@ Install the jar on the **server and every client** (it has client visuals, a key
   - Visuals: green screen grade, RGB split, motion smear, vignette, rainbow echoes of you (seen by everyone) and a glowing spine.
   - Heat meter; overheating locks it out.
 - **Suspicious Syringe**: crafted as diamond / glass / obsidian, top to bottom in one column. The recipe never shows in the recipe book. Gives 5 s of Sandevistan, then a comedown.
-- **Jarona** (`/jarona [player]`): JARONA! A white flash, 0.3 s wind-up, then a rush leaving pastel-rainbow echoes. The first thing hit takes 25 % of max health, ignoring armor without damaging it, plus heavy knockback.
+- **Jarona** (`/jarona [player]`): a random JARONA! voice, a white flash, 0.3 s wind-up, then a rush through everything in the way, leaving pastel-rainbow echoes.
+  - Each target takes 25 % of max health, ignoring armor without damaging it, plus heavy knockback. You have i-frames until 0.25 s after the rush.
+  - **Finisher:** a hit that would kill, or lands on someone at half health or less, turns the screen black for the user and that victim only. Every sound cuts out, the finisher sfx plays, and the victim dies 0.3 s after it ends.
+  - **Omega Flowery:** sneak and hold right-click for 5 s. You rise, transform with the rainbow aura, shout "Omega [you]!!!", and the theme plays (Omega lasts as long as the theme). As Omega:
+    - Tap: Jarona deals 33 % + 3 hearts.
+    - Hold 2 s: **Last Jarona**. The victim gets a counter prompt (jump key), the screen fades to white, Deltarune-style dialogue plays, and the victim dies.
+- **Healing Staff** (`/give @s utilitypack:healing_staff`): right-click a player within 10 blocks to heal them for 25 % of max health + 3 hearts, with green sparkles, a heal number and the heal sound.
 
 Config: `config/utilitypack-common.toml`.
 - **Final Ride** (`/give @s utilitypack:final_ride`): plays the song while time stops for everyone else. Each punch lands once per target and is held: 50 % of max health + 15, plus heavy knockback when it ends. Afterwards the screen goes black for everyone with the subtitles, the user dies, and time comes back.

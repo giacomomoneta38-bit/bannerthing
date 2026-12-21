@@ -1,6 +1,7 @@
 package com.example.utilitypack.net;
 
 import com.example.utilitypack.UtilityPack;
+import com.example.utilitypack.module.Jarona;
 import com.example.utilitypack.module.Overclock;
 import com.example.utilitypack.module.Parry;
 import net.minecraft.network.FriendlyByteBuf;
@@ -19,7 +20,7 @@ import java.util.function.Supplier;
 
 /** Everything the server and the client tell each other. The mod is required on both sides. */
 public final class Net {
-    private static final String PROTOCOL = "2";
+    private static final String PROTOCOL = "3";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
             .named(new ResourceLocation(UtilityPack.MODID, "main"))
@@ -40,6 +41,14 @@ public final class Net {
                 .encoder(FinalRideFx::encode).decoder(FinalRideFx::decode).consumerMainThread(FinalRideFx::handle).add();
         CHANNEL.messageBuilder(Holo.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(Holo::encode).decoder(Holo::decode).consumerMainThread(Holo::handle).add();
+        CHANNEL.messageBuilder(QteResult.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(QteResult::encode).decoder(QteResult::decode).consumerMainThread(QteResult::handle).add();
+        CHANNEL.messageBuilder(CineFx.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(CineFx::encode).decoder(CineFx::decode).consumerMainThread(CineFx::handle).add();
+        CHANNEL.messageBuilder(OmegaState.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(OmegaState::encode).decoder(OmegaState::decode).consumerMainThread(OmegaState::handle).add();
+        CHANNEL.messageBuilder(HealFx.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(HealFx::encode).decoder(HealFx::decode).consumerMainThread(HealFx::handle).add();
         CHANNEL.messageBuilder(Zone.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(Zone::encode).decoder(Zone::decode).consumerMainThread(Zone::handle).add();
         CHANNEL.messageBuilder(Trail.class, id++, NetworkDirection.PLAY_TO_CLIENT)
@@ -86,7 +95,53 @@ public final class Net {
         }
     }
 
+    /** The Last Jarona QTE was answered (true = countered in time). */
+    public record QteResult(boolean success) {
+        static void encode(QteResult m, FriendlyByteBuf b) { b.writeBoolean(m.success); }
+        static QteResult decode(FriendlyByteBuf b) { return new QteResult(b.readBoolean()); }
+        static void handle(QteResult m, Supplier<NetworkEvent.Context> ctx) {
+            ServerPlayer p = ctx.get().getSender();
+            if (p != null) Jarona.qteAnswer(p, m.success());
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
     // ------------------------------------------------------------------ server -> client
+
+    /**
+     * Jarona cinematics. FINISHER: black screen + finisher sfx. QTE: Last Jarona counter prompt.
+     * DIALOGUE: fade to white, then Deltarune boxes (text = lines split by newline).
+     * END: back to normal. OMEGA_SUB: "Omega [text]!!!" subtitle for `ticks`.
+     */
+    public record CineFx(byte type, int ticks, String text) {
+        public static final byte FINISHER = 0, QTE = 1, DIALOGUE = 2, END = 3, OMEGA_SUB = 4;
+        static void encode(CineFx m, FriendlyByteBuf b) { b.writeByte(m.type); b.writeVarInt(m.ticks); b.writeUtf(m.text, 2048); }
+        static CineFx decode(FriendlyByteBuf b) { return new CineFx(b.readByte(), b.readVarInt(), b.readUtf(2048)); }
+        static void handle(CineFx m, Supplier<NetworkEvent.Context> ctx) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.example.utilitypack.client.Cinematics.packet(m));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** Omega Flowery state of a player: 0 off, 1 transforming (aura), 2 active (aura + theme). */
+    public record OmegaState(int entityId, byte phase) {
+        static void encode(OmegaState m, FriendlyByteBuf b) { b.writeInt(m.entityId); b.writeByte(m.phase); }
+        static OmegaState decode(FriendlyByteBuf b) { return new OmegaState(b.readInt(), b.readByte()); }
+        static void handle(OmegaState m, Supplier<NetworkEvent.Context> ctx) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.example.utilitypack.client.OmegaClient.state(m.entityId(), m.phase()));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** Someone was healed: show the green number. */
+    public record HealFx(int entityId, float amount) {
+        static void encode(HealFx m, FriendlyByteBuf b) { b.writeInt(m.entityId); b.writeFloat(m.amount); }
+        static HealFx decode(FriendlyByteBuf b) { return new HealFx(b.readInt(), b.readFloat()); }
+        static void handle(HealFx m, Supplier<NetworkEvent.Context> ctx) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.example.utilitypack.client.HealNumbers.add(m.entityId(), m.amount()));
+            ctx.get().setPacketHandled(true);
+        }
+    }
 
     /** Final Ride: phase 0 = start (play the song), 1 = screen goes black, 2 = subtitle line, 3 = back to normal. */
     public record FinalRideFx(byte phase, String text) {

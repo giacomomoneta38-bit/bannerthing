@@ -1,0 +1,14 @@
+{
+  "providers": [
+    {
+      "type": "ttf",
+      "file": "utilitypack:big_shot.ttf",
+      "shift": [
+        0,
+        1
+      ],
+      "size": 11.0,
+      "oversample": 4.0
+    }
+  ]
+}

@@ -2,6 +2,7 @@ package com.example.utilitypack.registry;
 
 import com.example.utilitypack.UtilityPack;
 import com.example.utilitypack.item.FinalRideItem;
+import com.example.utilitypack.item.HealingStaffItem;
 import com.example.utilitypack.item.JaronaItem;
 import com.example.utilitypack.item.SandevistanItem;
 import com.example.utilitypack.item.SyringeItem;
@@ -25,6 +26,10 @@ public final class ModItems {
     /** /give only: no recipe, no creative tab. */
     public static final RegistryObject<FinalRideItem> FINAL_RIDE = ITEMS.register("final_ride",
             () -> new FinalRideItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
+
+    /** /give only. */
+    public static final RegistryObject<HealingStaffItem> HEALING_STAFF = ITEMS.register("healing_staff",
+            () -> new HealingStaffItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
 
     private ModItems() {}
 }

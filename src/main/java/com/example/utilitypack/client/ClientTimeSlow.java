@@ -108,6 +108,11 @@ public final class ClientTimeSlow {
     // ------------------------------------------------------------------ called from mixins
 
     public static boolean shouldSkip(Entity e) {
+        // during a Jarona cinematic you're held still
+        if (Cinematics.active() && e == Minecraft.getInstance().player) {
+            e.setOldPosAndRot();
+            return true;
+        }
         if (ZONES.isEmpty()) return false;
         // Time stop: everything except its owner freezes, including you and other players.
         if (frozen(e)) {

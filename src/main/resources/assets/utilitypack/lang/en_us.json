@@ -24,5 +24,18 @@
   "subtitles.utilitypack.final_ride": "Final Ride",
   "subtitles.utilitypack.donut": "Impact",
   "subtitles.utilitypack.heavy_punch": "Heavy punch",
-  "subtitles.utilitypack.holomessage": "Holo message"
+  "subtitles.utilitypack.holomessage": "Holo message",
+  "item.utilitypack.healing_staff": "Healing Staff",
+  "subtitles.utilitypack.jarona_finisher": "Finisher",
+  "subtitles.utilitypack.heal": "Healed",
+  "subtitles.utilitypack.last_jarona": "LAST JARONA!",
+  "subtitles.utilitypack.lend_me_your_power": "Lend me your power!",
+  "subtitles.utilitypack.with_your_powers_combined": "With your powers combined...",
+  "subtitles.utilitypack.omega_flowery": "Omega!",
+  "subtitles.utilitypack.omega_theme": "Omega theme",
+  "subtitles.utilitypack.last_jarona_parry": "Clash",
+  "death.attack.utilitypack.jarona_finisher": "%1$s was finished",
+  "death.attack.utilitypack.jarona_finisher.player": "%1$s was finished by %2$s",
+  "death.attack.utilitypack.last_jarona": "%1$s took the Last Jarona",
+  "death.attack.utilitypack.last_jarona.player": "%1$s took %2$s's Last Jarona"
 }

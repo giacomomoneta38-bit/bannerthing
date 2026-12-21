@@ -23,6 +23,16 @@ public final class TimeSlow {
     public record Zone(ServerPlayer owner, double radius, double slow, boolean stop) {}
 
     private static final Map<UUID, Zone> ZONES = new HashMap<>();
+    /** Single entities held perfectly still (Jarona finisher / Last Jarona victims). */
+    private static final java.util.Set<UUID> HELD = new java.util.HashSet<>();
+
+    public static void hold(Entity e) {
+        HELD.add(e.getUUID());
+    }
+
+    public static void release(Entity e) {
+        HELD.remove(e.getUUID());
+    }
 
     private TimeSlow() {}
 
@@ -40,6 +50,7 @@ public final class TimeSlow {
 
     public static void clear() {
         ZONES.clear();
+        HELD.clear();
     }
 
     public static Iterable<Zone> zones() {
@@ -79,6 +90,7 @@ public final class TimeSlow {
     }
 
     public static boolean shouldSkip(ServerLevel level, Entity e) {
+        if (!HELD.isEmpty() && !(e instanceof Player) && HELD.contains(e.getUUID())) return true;
         if (ZONES.isEmpty() || e instanceof Player) return false;
         for (Entity passenger : e.getIndirectPassengers()) {
             if (passenger instanceof Player) return false;

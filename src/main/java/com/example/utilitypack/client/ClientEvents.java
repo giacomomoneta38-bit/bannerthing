@@ -44,12 +44,17 @@ public final class ClientEvents {
         ClientPackets.tickParry();
         ClientPackets.tickFinalRide();
         HoloMessages.tick();
+        Cinematics.tick();
+        OmegaClient.tick();
+        HealNumbers.tick();
     }
 
     @SubscribeEvent
     public static void onRenderLevel(RenderLevelStageEvent event) {
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
             Afterimages.render(event.getPoseStack(), event.getCamera(), event.getPartialTick());
+            OmegaClient.render(event.getPoseStack(), event.getCamera(), event.getPartialTick());
+            HealNumbers.render(event.getPoseStack(), event.getCamera(), event.getPartialTick());
         }
     }
 
@@ -70,6 +75,7 @@ public final class ClientEvents {
         }
         HoloMessages.render(event.getGuiGraphics(), event.getPartialTick());
         ClientPackets.renderFinalRide(event.getGuiGraphics(), w, h, event.getPartialTick());
+        Cinematics.render(event.getGuiGraphics(), w, h, event.getPartialTick());
     }
 
     /** Right-click with a Parry sword: ask the server for a window, whatever you're aiming at. */
@@ -95,7 +101,8 @@ public final class ClientEvents {
     public static void onSound(PlaySoundEvent event) {
         SoundInstance s = event.getSound();
         if (s == null) return;
-        if (ClientPackets.muting() && !s.getLocation().equals(ModSounds.PARRY_HIT.getId())) {
+        if (Cinematics.blocksSound(s.getLocation())
+                || ClientPackets.muting() && !s.getLocation().equals(ModSounds.PARRY_HIT.getId())) {
             event.setSound(null);
             return;
         }
@@ -111,6 +118,8 @@ public final class ClientEvents {
     public static void onRespawnOrDimension(ClientPlayerNetworkEvent.Clone event) {
         ClientTimeSlow.clear();
         Afterimages.clear();
+        Cinematics.reset();
+        OmegaClient.clear();
     }
 
     @SubscribeEvent
@@ -120,5 +129,8 @@ public final class ClientEvents {
         ScreenFx.reset();
         ClientPackets.reset();
         HoloMessages.clear();
+        Cinematics.reset();
+        OmegaClient.clear();
+        HealNumbers.clear();
     }
 }

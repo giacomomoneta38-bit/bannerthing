@@ -139,6 +139,49 @@ public final class Afterimages {
         return s;
     }
 
+    /** Draws a player model in a given pose, tinted, at full brightness. scale grows it around its middle. */
+    public static void drawPose(PoseStack ps, Vec3 cp, PlayerModel<AbstractClientPlayer> model, AbstractClientPlayer p,
+                                double x, double y, double z, float bodyYaw, float headYaw, float pitch, float limbPos,
+                                float limbSpeed, float attack, float age, boolean crouch, float scale,
+                                com.mojang.blaze3d.vertex.VertexConsumer vc, float r, float g, float b, float a) {
+        ps.pushPose();
+        ps.translate(x - cp.x, y - cp.y, z - cp.z);
+        if (crouch) ps.translate(0, -0.125, 0);
+        if (scale != 1f) {
+            ps.translate(0, 0.9, 0);
+            ps.scale(scale, scale, scale);
+            ps.translate(0, -0.9, 0);
+        }
+        ps.mulPose(Axis.YP.rotationDegrees(180f - bodyYaw));
+        ps.scale(-1f, -1f, 1f);
+        ps.scale(0.9375f, 0.9375f, 0.9375f);
+        ps.translate(0, -1.501f, 0);
+        model.setAllVisible(true);
+        model.attackTime = attack;
+        model.riding = false;
+        model.young = false;
+        model.crouching = crouch;
+        model.leftArmPose = HumanoidModel.ArmPose.EMPTY;
+        model.rightArmPose = HumanoidModel.ArmPose.EMPTY;
+        model.setupAnim(p, limbPos, limbSpeed, age, Mth.wrapDegrees(headYaw - bodyYaw), pitch);
+        model.renderToBuffer(ps, vc, 0xF000F0, OverlayTexture.NO_OVERLAY, r, g, b, a);
+        ps.popPose();
+    }
+
+    /** The player renderer's model, or null if some other mod replaced it. */
+    @SuppressWarnings("unchecked")
+    public static PlayerModel<AbstractClientPlayer> modelFor(AbstractClientPlayer p) {
+        EntityRenderer<? super AbstractClientPlayer> r = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(p);
+        if (r instanceof LivingEntityRenderer<?, ?> lr && lr.getModel() instanceof PlayerModel<?> raw) {
+            return (PlayerModel<AbstractClientPlayer>) raw;
+        }
+        return null;
+    }
+
+    public static ResourceLocation white() {
+        return WHITE;
+    }
+
     @SuppressWarnings("unchecked")
     public static void render(PoseStack ps, Camera cam, float partial) {
         if (TRAILS.isEmpty()) return;
@@ -175,24 +218,8 @@ public final class Afterimages {
                     default -> { c = new float[]{1f, 1f, 1f}; alpha = 0.85f * (1f - f); }
                 }
 
-                ps.pushPose();
-                ps.translate(s.x - cp.x, s.y - cp.y, s.z - cp.z);
-                if (s.crouch) ps.translate(0, -0.125, 0);
-                ps.mulPose(Axis.YP.rotationDegrees(180f - s.bodyYaw));
-                ps.scale(-1f, -1f, 1f);
-                ps.scale(0.9375f, 0.9375f, 0.9375f);
-                ps.translate(0, -1.501f, 0);
-
-                model.setAllVisible(true);
-                model.attackTime = s.attack;
-                model.riding = false;
-                model.young = false;
-                model.crouching = s.crouch;
-                model.leftArmPose = HumanoidModel.ArmPose.EMPTY;
-                model.rightArmPose = HumanoidModel.ArmPose.EMPTY;
-                model.setupAnim(p, s.limbPos, s.limbSpeed, s.age, Mth.wrapDegrees(s.headYaw - s.bodyYaw), s.pitch);
-                model.renderToBuffer(ps, buffers.getBuffer(type), 0xF000F0, OverlayTexture.NO_OVERLAY, c[0], c[1], c[2], alpha);
-                ps.popPose();
+                drawPose(ps, cp, model, p, s.x, s.y, s.z, s.bodyYaw, s.headYaw, s.pitch, s.limbPos, s.limbSpeed, s.attack, s.age,
+                        s.crouch, 1f, buffers.getBuffer(type), c[0], c[1], c[2], alpha);
             }
         }
         for (RenderType type : used) buffers.endBatch(type);

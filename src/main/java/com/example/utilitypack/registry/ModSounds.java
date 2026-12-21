@@ -22,6 +22,14 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> DONUT = make("donut");
     public static final RegistryObject<SoundEvent> HEAVY_PUNCH = make("heavy_punch");
     public static final RegistryObject<SoundEvent> HOLOMESSAGE = make("holomessage");
+    public static final RegistryObject<SoundEvent> JARONA_FINISHER = make("jarona_finisher");
+    public static final RegistryObject<SoundEvent> HEAL = make("heal");
+    public static final RegistryObject<SoundEvent> LAST_JARONA = make("last_jarona");
+    public static final RegistryObject<SoundEvent> LAST_JARONA_PARRY = make("last_jarona_parry");
+    public static final RegistryObject<SoundEvent> LEND_ME_YOUR_POWER = make("lend_me_your_power");
+    public static final RegistryObject<SoundEvent> WITH_YOUR_POWERS_COMBINED = make("with_your_powers_combined");
+    public static final RegistryObject<SoundEvent> OMEGA_FLOWERY = make("omega_flowery");
+    public static final RegistryObject<SoundEvent> OMEGA_THEME = make("omega_theme");
     /** Not used by anything: /playsound utilitypack:spiderman ... */
     public static final RegistryObject<SoundEvent> SPIDERMAN = make("spiderman");
 

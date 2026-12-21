@@ -14,7 +14,15 @@
   "jarona": {
     "subtitle": "subtitles.utilitypack.jarona",
     "sounds": [
-      "utilitypack:jarona"
+      {
+        "name": "utilitypack:jarona1"
+      },
+      {
+        "name": "utilitypack:jarona2"
+      },
+      {
+        "name": "utilitypack:jarona3"
+      }
     ]
   },
   "jarona_hit": {
@@ -89,6 +97,83 @@
       {
         "name": "utilitypack:holomessage",
         "stream": false
+      }
+    ]
+  },
+  "jarona_finisher": {
+    "subtitle": "subtitles.utilitypack.jarona_finisher",
+    "sounds": [
+      {
+        "name": "utilitypack:jarona_finisher",
+        "stream": false
+      }
+    ]
+  },
+  "heal": {
+    "subtitle": "subtitles.utilitypack.heal",
+    "sounds": [
+      {
+        "name": "utilitypack:heal",
+        "stream": false
+      }
+    ]
+  },
+  "last_jarona_parry": {
+    "subtitle": "subtitles.utilitypack.last_jarona_parry",
+    "sounds": [
+      {
+        "name": "utilitypack:last_jarona_parry",
+        "stream": false
+      }
+    ]
+  },
+  "last_jarona": {
+    "subtitle": "subtitles.utilitypack.last_jarona",
+    "sounds": [
+      {
+        "name": "utilitypack:last_jarona",
+        "stream": false,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "lend_me_your_power": {
+    "subtitle": "subtitles.utilitypack.lend_me_your_power",
+    "sounds": [
+      {
+        "name": "utilitypack:lend_me_your_power",
+        "stream": false,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "with_your_powers_combined": {
+    "subtitle": "subtitles.utilitypack.with_your_powers_combined",
+    "sounds": [
+      {
+        "name": "utilitypack:with_your_powers_combined",
+        "stream": false,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "omega_flowery": {
+    "subtitle": "subtitles.utilitypack.omega_flowery",
+    "sounds": [
+      {
+        "name": "utilitypack:omega_flowery",
+        "stream": false,
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "omega_theme": {
+    "subtitle": "subtitles.utilitypack.omega_theme",
+    "sounds": [
+      {
+        "name": "utilitypack:omega_theme",
+        "stream": true,
+        "attenuation_distance": 64
       }
     ]
   }
