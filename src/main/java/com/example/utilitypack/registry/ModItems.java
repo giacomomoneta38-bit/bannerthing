@@ -85,6 +85,22 @@ public final class ModItems {
             () -> new com.example.utilitypack.item.sword.NightfallItem(new Item.Properties()));
     public static final RegistryObject<net.minecraft.world.item.BlockItem> SOVEREIGN_ALTAR = ITEMS.register("sovereign_altar",
             () -> new net.minecraft.world.item.BlockItem(ModBlocks.SOVEREIGN_ALTAR.get(), new Item.Properties().rarity(Rarity.EPIC)));
+    public static final RegistryObject<Item> DAWNGUARD_HELMET = ITEMS.register("dawnguard_helmet",
+            () -> new com.example.utilitypack.item.sword.RegaliaArmor(com.example.utilitypack.item.ModArmorMaterial.DAWNGUARD, net.minecraft.world.item.ArmorItem.Type.HELMET));
+    public static final RegistryObject<Item> DAWNGUARD_CHESTPLATE = ITEMS.register("dawnguard_chestplate",
+            () -> new com.example.utilitypack.item.sword.RegaliaArmor(com.example.utilitypack.item.ModArmorMaterial.DAWNGUARD, net.minecraft.world.item.ArmorItem.Type.CHESTPLATE));
+    public static final RegistryObject<Item> DAWNGUARD_LEGGINGS = ITEMS.register("dawnguard_leggings",
+            () -> new com.example.utilitypack.item.sword.RegaliaArmor(com.example.utilitypack.item.ModArmorMaterial.DAWNGUARD, net.minecraft.world.item.ArmorItem.Type.LEGGINGS));
+    public static final RegistryObject<Item> DAWNGUARD_BOOTS = ITEMS.register("dawnguard_boots",
+            () -> new com.example.utilitypack.item.sword.RegaliaArmor(com.example.utilitypack.item.ModArmorMaterial.DAWNGUARD, net.minecraft.world.item.ArmorItem.Type.BOOTS));
+    public static final RegistryObject<Item> DUSKBORNE_HELMET = ITEMS.register("duskborne_helmet",
+            () -> new com.example.utilitypack.item.sword.RegaliaArmor(com.example.utilitypack.item.ModArmorMaterial.DUSKBORNE, net.minecraft.world.item.ArmorItem.Type.HELMET));
+    public static final RegistryObject<Item> DUSKBORNE_CHESTPLATE = ITEMS.register("duskborne_chestplate",
+            () -> new com.example.utilitypack.item.sword.RegaliaArmor(com.example.utilitypack.item.ModArmorMaterial.DUSKBORNE, net.minecraft.world.item.ArmorItem.Type.CHESTPLATE));
+    public static final RegistryObject<Item> DUSKBORNE_LEGGINGS = ITEMS.register("duskborne_leggings",
+            () -> new com.example.utilitypack.item.sword.RegaliaArmor(com.example.utilitypack.item.ModArmorMaterial.DUSKBORNE, net.minecraft.world.item.ArmorItem.Type.LEGGINGS));
+    public static final RegistryObject<Item> DUSKBORNE_BOOTS = ITEMS.register("duskborne_boots",
+            () -> new com.example.utilitypack.item.sword.RegaliaArmor(com.example.utilitypack.item.ModArmorMaterial.DUSKBORNE, net.minecraft.world.item.ArmorItem.Type.BOOTS));
     public static final RegistryObject<Item> CHRONOS = ITEMS.register("chronos",
             () -> new com.example.utilitypack.item.sword.ChronosItem(new Item.Properties()));
     public static final RegistryObject<Item> HEART_OF_DUSK = ITEMS.register("heart_of_dusk",

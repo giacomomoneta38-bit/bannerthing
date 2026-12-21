@@ -208,7 +208,7 @@ public class Swords {
         }
         if (!held) return;
         // First Light: Dawnwalker charges just from being held
-        if (sword instanceof DawnwalkerItem && now % (hasHeart(p) ? 6 : 8) == 0 && LegendSword.energy(stack) < LegendSword.MAX) {
+        if (sword instanceof DawnwalkerItem && now % (com.example.utilitypack.item.sword.RegaliaArmor.fullSet(p) == 1 ? 5 : hasHeart(p) ? 6 : 8) == 0 && LegendSword.energy(stack) < LegendSword.MAX) {
             LegendSword.setEnergy(stack, LegendSword.energy(stack) + 1);
         }
         boolean full = LegendSword.energy(stack) >= LegendSword.MAX;
@@ -230,6 +230,8 @@ public class Swords {
     private static void addEnergy(Player p, ItemStack stack, int amount) {
         if (LegendSword.isAwake(stack)) return;
         if (hasHeart(p)) amount = Math.round(amount * 1.25f);
+        int set = com.example.utilitypack.item.sword.RegaliaArmor.fullSet(p);
+        if ((set == 1 && stack.getItem() instanceof DawnwalkerItem) || (set == 2 && stack.getItem() instanceof NightfallItem)) amount = Math.round(amount * 1.5f);
         LegendSword.setEnergy(stack, LegendSword.energy(stack) + amount);
     }
 
@@ -247,7 +249,7 @@ public class Swords {
         long now = p.level().getGameTime();
         Heat h = HEAT.computeIfAbsent(p.getUUID(), k -> new Heat());
         h.heat = Math.max(0, h.heat - (now - h.last) / 20f);
-        float mult = Math.max(0.4f, 1f - 0.2f * h.heat);
+        float mult = com.example.utilitypack.item.sword.RegaliaArmor.fullSet(p) == 1 ? 1f : Math.max(0.4f, 1f - 0.2f * h.heat);
         h.heat += 1;
         h.last = now;
         float dmg = (awake ? 8f : 6f) * mult;
@@ -441,6 +443,7 @@ public class Swords {
     public void onHurt(LivingHurtEvent event) {
         if (!(event.getSource().getDirectEntity() instanceof Player p) || event.getSource().getEntity() != p) return;
         ItemStack s = p.getMainHandItem();
+        if (s.getItem() instanceof NightfallItem && com.example.utilitypack.item.sword.RegaliaArmor.fullSet(p) == 2) p.heal(event.getAmount() * 0.1f);
         if (!(s.getItem() instanceof LegendSword sword) || !LegendSword.isAwake(s)) return;
         event.setAmount(event.getAmount() + (sword.dawn() ? 2f : 4f));
     }
@@ -485,6 +488,19 @@ public class Swords {
                 l.sendParticles(BLACK, p.getX(), p.getY() + 0.2, p.getZ(), 4, 1.2, 0.1, 1.2, 0);
                 l.sendParticles(ParticleTypes.REVERSE_PORTAL, p.getX(), p.getY() + 1, p.getZ(), 2, 0.6, 0.8, 0.6, 0.02);
             }
+        }
+
+        // Dawnguard / Duskborne full-set effects
+        int set = com.example.utilitypack.item.sword.RegaliaArmor.fullSet(p);
+        if (set == 1) {
+            p.removeEffect(MobEffects.BLINDNESS);
+            p.removeEffect(MobEffects.DARKNESS);
+            if (now % 5 == 0) l.sendParticles(PALE_GOLD, p.getX(), p.getY() + 0.1, p.getZ(), 1, 0.3, 0, 0.3, 0);
+        } else if (set == 2) {
+            p.removeEffect(MobEffects.WITHER);
+            p.removeEffect(MobEffects.DARKNESS);
+            if (now % 40 == 0) p.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 260, 0, true, false, false));
+            if (now % 4 == 0) l.sendParticles(BLACK, p.getX(), p.getY() + 0.1, p.getZ(), 1, 0.3, 0, 0.3, 0);
         }
 
         // crown auras

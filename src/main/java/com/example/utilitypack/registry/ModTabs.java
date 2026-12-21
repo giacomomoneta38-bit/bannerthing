@@ -44,6 +44,14 @@ public final class ModTabs {
                 out.accept(ModItems.DAWNWALKER.get());
                 out.accept(ModItems.NIGHTFALL.get());
                 out.accept(ModItems.CHRONOS.get());
+                out.accept(ModItems.DAWNGUARD_HELMET.get());
+                out.accept(ModItems.DAWNGUARD_CHESTPLATE.get());
+                out.accept(ModItems.DAWNGUARD_LEGGINGS.get());
+                out.accept(ModItems.DAWNGUARD_BOOTS.get());
+                out.accept(ModItems.DUSKBORNE_HELMET.get());
+                out.accept(ModItems.DUSKBORNE_CHESTPLATE.get());
+                out.accept(ModItems.DUSKBORNE_LEGGINGS.get());
+                out.accept(ModItems.DUSKBORNE_BOOTS.get());
                 out.accept(ModItems.SOVEREIGN_ALTAR.get());
                 out.accept(ModItems.HEART_OF_DUSK.get());
                 out.accept(ModItems.HEART_OF_DAWN.get());

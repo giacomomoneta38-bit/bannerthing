@@ -148,5 +148,13 @@
   "advancements.utilitypack.first_sovereign.title": "THE THRONE IS EMPTY",
   "advancements.utilitypack.first_sovereign.description": "Defeat the First Sovereign, dawn and night side by side.",
   "dimension.utilitypack.underthrone": "The Underthrone",
-  "entity.utilitypack.mimic_knight": "Mimic Knight"
+  "entity.utilitypack.mimic_knight": "Mimic Knight",
+  "item.utilitypack.dawnguard_helmet": "Dawnguard Helm",
+  "item.utilitypack.dawnguard_chestplate": "Dawnguard Cuirass",
+  "item.utilitypack.dawnguard_leggings": "Dawnguard Greaves",
+  "item.utilitypack.dawnguard_boots": "Dawnguard Sabatons",
+  "item.utilitypack.duskborne_helmet": "Duskborne Helm",
+  "item.utilitypack.duskborne_chestplate": "Duskborne Cuirass",
+  "item.utilitypack.duskborne_leggings": "Duskborne Greaves",
+  "item.utilitypack.duskborne_boots": "Duskborne Sabatons"
 }

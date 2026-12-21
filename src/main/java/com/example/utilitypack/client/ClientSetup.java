@@ -69,6 +69,7 @@ public final class ClientSetup {
                 renderer.addLayer(new MantisLayer(renderer));
                 renderer.addLayer(new AmethystLayer(renderer));
                 renderer.addLayer(new CrownLayer(renderer));
+                renderer.addLayer(new RegaliaLayer(renderer));
             }
         }
     }
