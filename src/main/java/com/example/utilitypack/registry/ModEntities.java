@@ -1,5 +1,7 @@
 package com.example.utilitypack.registry;
 
+import com.example.utilitypack.entity.FirstSovereign;
+
 import com.example.utilitypack.UtilityPack;
 import com.example.utilitypack.entity.StaffBolt;
 import com.example.utilitypack.entity.YellowShot;
@@ -25,6 +27,9 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<StaffBolt>> MICRO_MISSILE = bolt("micro_missile", 0.3f, 2);
     public static final RegistryObject<EntityType<StaffBolt>> METEOR = bolt("meteor", 0.9f, 2);
     public static final RegistryObject<EntityType<StaffBolt>> GRAPPLE_HOOK = bolt("grapple_hook", 0.3f, 2);
+    public static final RegistryObject<EntityType<FirstSovereign>> FIRST_SOVEREIGN = ENTITIES.register("first_sovereign",
+            () -> EntityType.Builder.<FirstSovereign>of(FirstSovereign::new, MobCategory.MONSTER).sized(1.6f, 5.6f).fireImmune()
+                    .clientTrackingRange(10).build("first_sovereign"));
     public static final RegistryObject<EntityType<StaffBolt>> SUN_BOLT = bolt("sun_bolt", 0.3f, 2);
     public static final RegistryObject<EntityType<StaffBolt>> ECLIPSE_ORB = bolt("eclipse_orb", 0.5f, 2);
 

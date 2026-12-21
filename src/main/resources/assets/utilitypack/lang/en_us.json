@@ -142,5 +142,10 @@
   "advancements.utilitypack.last_sovereign.title": "THE LAST SOVEREIGN",
   "advancements.utilitypack.last_sovereign_dawn.description": "One light remains. One darkness falls. Only one shall walk beyond the end.",
   "advancements.utilitypack.last_sovereign_night.description": "One darkness remains. One light falls. Only one shall walk beyond the end.",
-  "item.utilitypack.chronos": "Chronos"
+  "item.utilitypack.chronos": "Chronos",
+  "block.utilitypack.sovereign_altar": "Sovereign Altar",
+  "entity.utilitypack.first_sovereign": "Kaelor, the First Sovereign",
+  "advancements.utilitypack.first_sovereign.title": "THE THRONE IS EMPTY",
+  "advancements.utilitypack.first_sovereign.description": "Defeat the First Sovereign, dawn and night side by side.",
+  "dimension.utilitypack.underthrone": "The Underthrone"
 }

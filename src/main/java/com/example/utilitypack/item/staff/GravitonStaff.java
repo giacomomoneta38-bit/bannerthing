@@ -44,7 +44,7 @@ public class GravitonStaff extends StaffItem {
         if (wall.getType() != HitResult.Type.MISS) end = wall.getLocation();
         AABB box = p.getBoundingBox().expandTowards(end.subtract(eye)).inflate(1.0);
         EntityHitResult hit = ProjectileUtil.getEntityHitResult(p, eye, end, box, e -> e instanceof LivingEntity le && le.isAlive()
-                && !(e instanceof EnderDragon) && !(e instanceof WitherBoss) && !e.isSpectator()
+                && !(e instanceof EnderDragon) && !(e instanceof WitherBoss) && !(e instanceof com.example.utilitypack.entity.FirstSovereign) && !e.isSpectator()
                 && !(e instanceof Player pl && pl.isCreative()), end.distanceToSqr(eye));
         if (hit == null) return InteractionResultHolder.fail(stack);
         FunStaffs.grab(p, (LivingEntity) hit.getEntity());

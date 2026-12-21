@@ -393,7 +393,7 @@ public class Swords {
         Entity target = event.getTarget();
 
         // the two blades meeting: intercept and maybe start the duel
-        if (target instanceof ServerPlayer tp && counterpart(stack, tp.getMainHandItem()) && duelOf(p.getUUID()) == null
+        if (target instanceof ServerPlayer tp && !com.example.utilitypack.world.Underthrone.is(l) && counterpart(stack, tp.getMainHandItem()) && duelOf(p.getUUID()) == null
                 && duelOf(tp.getUUID()) == null && p.distanceTo(tp) <= RESONANCE_RANGE) {
             if (intercept(p, tp)) {
                 event.setCanceled(true);

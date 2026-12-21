@@ -1,0 +1,7 @@
+{
+  "type": "utilitypack:underthrone",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": { "biome": "utilitypack:underthrone", "layers": [], "lakes": false, "features": false, "structure_overrides": [] }
+  }
+}

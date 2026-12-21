@@ -46,6 +46,8 @@ public class UtilityPack {
         ModEnchantments.ENCHANTMENTS.register(modBus);
         ModEntities.ENTITIES.register(modBus);
         ModTabs.TABS.register(modBus);
+        modBus.addListener((net.minecraftforge.event.entity.EntityAttributeCreationEvent e) ->
+                e.put(ModEntities.FIRST_SOVEREIGN.get(), com.example.utilitypack.entity.FirstSovereign.createAttributes().build()));
         RainBoots.init();
         AutoSmelt.LOOT.register(modBus);
         Net.init();

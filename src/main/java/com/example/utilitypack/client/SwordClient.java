@@ -130,9 +130,9 @@ public final class SwordClient {
         warp = approach(warp, warpTarget, 0.05f);
         duelK = approach(duelK, duelPhase == 0 ? 0 : duelPhase == 1 ? 0.6f : 1f, 0.03f);
 
-        // resonance: the two blades within 12 blocks of each other
+        // resonance: the two blades within 12 blocks of each other (never in the Underthrone)
         RESONATING.clear();
-        for (Player a : level.players()) {
+        if (!com.example.utilitypack.world.Underthrone.is(level)) for (Player a : level.players()) {
             ItemStack sa = a.getMainHandItem();
             if (!(sa.getItem() instanceof LegendSword)) continue;
             for (Player b : level.players()) {

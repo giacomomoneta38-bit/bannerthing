@@ -19,6 +19,10 @@ public final class ModBlocks {
     public static final RegistryObject<AmbienceBlock> AMBIENCE = BLOCKS.register("ambience_block",
             () -> new AmbienceBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(1.5f, 6f).sound(SoundType.WOOD)));
 
+    public static final RegistryObject<com.example.utilitypack.block.SovereignAltarBlock> SOVEREIGN_ALTAR = BLOCKS.register("sovereign_altar",
+            () -> new com.example.utilitypack.block.SovereignAltarBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK)
+                    .strength(-1.0f, 3600000f).noLootTable().lightLevel(s -> 9).sound(SoundType.GILDED_BLACKSTONE).noOcclusion()));
+
     @SuppressWarnings("DataFlowIssue")
     public static final RegistryObject<BlockEntityType<AmbienceBlockEntity>> AMBIENCE_ENTITY = BLOCK_ENTITIES.register("ambience_block",
             () -> BlockEntityType.Builder.of(AmbienceBlockEntity::new, AMBIENCE.get()).build(null));

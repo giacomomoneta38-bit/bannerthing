@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "utilitypack:celestial_citadel",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 110,
+    "separation": 45,
+    "salt": 61620077
+  }
+}

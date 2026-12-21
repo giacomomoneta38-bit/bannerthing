@@ -83,6 +83,8 @@ public final class ModItems {
             () -> new com.example.utilitypack.item.sword.DawnwalkerItem(new Item.Properties()));
     public static final RegistryObject<Item> NIGHTFALL = ITEMS.register("nightfall",
             () -> new com.example.utilitypack.item.sword.NightfallItem(new Item.Properties()));
+    public static final RegistryObject<net.minecraft.world.item.BlockItem> SOVEREIGN_ALTAR = ITEMS.register("sovereign_altar",
+            () -> new net.minecraft.world.item.BlockItem(ModBlocks.SOVEREIGN_ALTAR.get(), new Item.Properties().rarity(Rarity.EPIC)));
     public static final RegistryObject<Item> CHRONOS = ITEMS.register("chronos",
             () -> new com.example.utilitypack.item.sword.ChronosItem(new Item.Properties()));
     public static final RegistryObject<Item> HEART_OF_DUSK = ITEMS.register("heart_of_dusk",

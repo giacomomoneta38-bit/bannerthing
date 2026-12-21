@@ -44,6 +44,7 @@ public final class ModTabs {
                 out.accept(ModItems.DAWNWALKER.get());
                 out.accept(ModItems.NIGHTFALL.get());
                 out.accept(ModItems.CHRONOS.get());
+                out.accept(ModItems.SOVEREIGN_ALTAR.get());
                 out.accept(ModItems.HEART_OF_DUSK.get());
                 out.accept(ModItems.HEART_OF_DAWN.get());
                 out.accept(ModItems.SOLAR_CROWN.get());

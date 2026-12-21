@@ -88,7 +88,7 @@ public class Chronos {
         ServerLevel l = p.serverLevel();
         long until = l.getGameTime() + FREEZE_TICKS;
         int n = 0;
-        for (LivingEntity e : l.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(FREEZE_RADIUS), x -> Swords.canHit(x, p))) {
+        for (LivingEntity e : l.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(FREEZE_RADIUS), x -> Swords.canHit(x, p) && !(x instanceof com.example.utilitypack.entity.FirstSovereign))) {
             if (e.distanceTo(p) > FREEZE_RADIUS || n++ >= 40) continue;
             freeze(l, e, until);
         }

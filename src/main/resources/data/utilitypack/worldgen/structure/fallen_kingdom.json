@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:jigsaw",
+  "biomes": "#utilitypack:has_structure/fallen_kingdom",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "start_pool": "utilitypack:fallen_kingdom/start",
+  "size": 1,
+  "start_height": {
+    "absolute": -42
+  },
+  "max_distance_from_center": 116,
+  "use_expansion_hack": false,
+  "project_start_to_heightmap": "WORLD_SURFACE_WG"
+}
