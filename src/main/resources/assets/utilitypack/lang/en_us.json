@@ -71,5 +71,18 @@
   "subtitles.utilitypack.jack_mew": "Music",
   "subtitles.utilitypack.mew_jack": "Music",
   "item.utilitypack.music_disc_raise_up_your_bat": "Music Disc",
-  "item.utilitypack.music_disc_raise_up_your_bat.desc": "Raise Up Your Bat!"
+  "item.utilitypack.music_disc_raise_up_your_bat.desc": "Raise Up Your Bat!",
+  "item.utilitypack.voidcaller_staff": "Voidcaller Staff",
+  "item.utilitypack.soulbinder_staff": "Soulbinder Staff",
+  "item.utilitypack.seeker_staff": "Seeker Staff",
+  "item.utilitypack.tempest_staff": "Tempest Staff",
+  "item.utilitypack.frostbite_staff": "Frostbite Staff",
+  "item.utilitypack.void_bolt": "Void Bolt",
+  "item.utilitypack.seeker_missile": "Seeker Missile",
+  "item.utilitypack.frost_shard": "Frost Shard",
+  "entity.utilitypack.void_bolt": "Void Bolt",
+  "entity.utilitypack.seeker_missile": "Seeker Missile",
+  "entity.utilitypack.frost_shard": "Frost Shard",
+  "death.attack.utilitypack.staff_magic": "%1$s was blasted",
+  "death.attack.utilitypack.staff_magic.player": "%1$s was blasted by %2$s"
 }

@@ -37,6 +37,12 @@ Install the jar on the **server and every client** (it has client visuals, a key
 - **Ambience Block** (creative / commands only): right-click (operators only) to pick a song, a radius (1-100) and a volume. Everyone inside the radius hears it, with fades in and out.
 - **/howcute `<player> <player>`** [op]: the two players, and anyone within 30 blocks of either, get a pink screen frame, floating hearts and "BEST FRIENDS <3" with both names while the song plays. The pair get heart particles.
 - **Music disc: "Raise Up Your Bat!"** (creative tab / `/give @s utilitypack:music_disc_raise_up_your_bat`). Also in the Juggernaut / Ambience song list.
+- **Combat staffs** (crafted, blaze-rod shafts; 400 uses, repair with a blaze rod in an anvil):
+  - **Voidcaller** (ender pearls, eye of ender, crying obsidian): instant Void Bolt, 12 blocks, 3 hearts, 12 s cooldown.
+  - **Soulbinder** (echo shards, soul lantern, bone block): hold 1.25 s, then a 12-block soul shockwave hits hostiles for 4 hearts, Slowness I for 2 s and knockback. 40 s cooldown.
+  - **Seeker** (amethyst, spyglass, gold): hold your crosshair on a target for 3 s to lock on, then right-click to fire 5 slow-turning homing missiles (1.5 hearts each, 15 s life, walls kill them). 20 s cooldown.
+  - **Tempest** (copper blocks, lightning rod, diamond): chain lightning, 16 blocks, jumps to 2 more hostiles, 2.5 / 2 / 1.5 hearts. 14 s cooldown; misses are free.
+  - **Frostbite** (packed/blue ice, prismarine crystals): 3 ice shards in a fan, 1.5 hearts + Slowness II for 3 s each. 8 s cooldown.
 - Creative tab "Utility Pack" has every item.
 
 Config: `config/utilitypack-common.toml`.

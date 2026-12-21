@@ -31,6 +31,9 @@ public final class ClientSetup {
     public static void onRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.YELLOW_SHOT.get(), ctx -> new ThrownItemRenderer<>(ctx, 1.0f, true));
         event.registerEntityRenderer(ModEntities.BIG_SHOT.get(), ctx -> new ThrownItemRenderer<>(ctx, 2.6f, true));
+        event.registerEntityRenderer(ModEntities.VOID_BOLT.get(), ctx -> new ThrownItemRenderer<>(ctx, 1.3f, true));
+        event.registerEntityRenderer(ModEntities.SEEKER_MISSILE.get(), ctx -> new ThrownItemRenderer<>(ctx, 0.8f, true));
+        event.registerEntityRenderer(ModEntities.FROST_SHARD.get(), ctx -> new ThrownItemRenderer<>(ctx, 0.9f, true));
     }
 
     @SubscribeEvent

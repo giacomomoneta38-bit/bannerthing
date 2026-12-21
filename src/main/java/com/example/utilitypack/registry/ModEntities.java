@@ -1,6 +1,7 @@
 package com.example.utilitypack.registry;
 
 import com.example.utilitypack.UtilityPack;
+import com.example.utilitypack.entity.StaffBolt;
 import com.example.utilitypack.entity.YellowShot;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -17,6 +18,15 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<YellowShot>> BIG_SHOT = ENTITIES.register("big_shot",
             () -> EntityType.Builder.<YellowShot>of(YellowShot::new, MobCategory.MISC).sized(0.8f, 0.8f)
                     .clientTrackingRange(6).updateInterval(5).build("big_shot"));
+
+    public static final RegistryObject<EntityType<StaffBolt>> VOID_BOLT = bolt("void_bolt", 0.35f, 3);
+    public static final RegistryObject<EntityType<StaffBolt>> SEEKER_MISSILE = bolt("seeker_missile", 0.3f, 2);
+    public static final RegistryObject<EntityType<StaffBolt>> FROST_SHARD = bolt("frost_shard", 0.3f, 3);
+
+    private static RegistryObject<EntityType<StaffBolt>> bolt(String name, float size, int interval) {
+        return ENTITIES.register(name, () -> EntityType.Builder.<StaffBolt>of(StaffBolt::new, MobCategory.MISC).sized(size, size)
+                .clientTrackingRange(6).updateInterval(interval).build(name));
+    }
 
     private ModEntities() {}
 }

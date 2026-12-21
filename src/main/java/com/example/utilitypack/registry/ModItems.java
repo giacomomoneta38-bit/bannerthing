@@ -58,6 +58,22 @@ public final class ModItems {
             () -> new net.minecraft.world.item.RecordItem(7, ModSounds.RAISE_UP_YOUR_BAT,
                     new Item.Properties().stacksTo(1).rarity(Rarity.RARE), 2672));
 
+    // combat staffs (crafted; blaze rod shafts)
+    public static final RegistryObject<Item> VOIDCALLER_STAFF = ITEMS.register("voidcaller_staff",
+            () -> new com.example.utilitypack.item.staff.VoidcallerStaff(new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> SOULBINDER_STAFF = ITEMS.register("soulbinder_staff",
+            () -> new com.example.utilitypack.item.staff.SoulbinderStaff(new Item.Properties().rarity(Rarity.EPIC)));
+    public static final RegistryObject<Item> SEEKER_STAFF = ITEMS.register("seeker_staff",
+            () -> new com.example.utilitypack.item.staff.SeekerStaff(new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> TEMPEST_STAFF = ITEMS.register("tempest_staff",
+            () -> new com.example.utilitypack.item.staff.TempestStaff(new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> FROSTBITE_STAFF = ITEMS.register("frostbite_staff",
+            () -> new com.example.utilitypack.item.staff.FrostbiteStaff(new Item.Properties().rarity(Rarity.UNCOMMON)));
+    /** Sprites for the staff projectiles. */
+    public static final RegistryObject<Item> VOID_BOLT = ITEMS.register("void_bolt", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> SEEKER_MISSILE = ITEMS.register("seeker_missile", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> FROST_SHARD = ITEMS.register("frost_shard", () -> new Item(new Item.Properties()));
+
     // admin items (not obtainable in survival)
     public static final RegistryObject<BullyItem> BULLY = ITEMS.register("bully",
             () -> new BullyItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
