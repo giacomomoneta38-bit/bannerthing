@@ -334,5 +334,29 @@
         "stream": true
       }
     ]
+  },
+  "lost_girl": {
+    "sounds": [
+      {
+        "name": "utilitypack:lost_girl",
+        "stream": true
+      }
+    ]
+  },
+  "idk_what_to_name_this": {
+    "sounds": [
+      {
+        "name": "utilitypack:idk_what_to_name_this",
+        "stream": true
+      }
+    ]
+  },
+  "distance_between_house": {
+    "sounds": [
+      {
+        "name": "utilitypack:distance_between_house",
+        "stream": true
+      }
+    ]
   }
 }
