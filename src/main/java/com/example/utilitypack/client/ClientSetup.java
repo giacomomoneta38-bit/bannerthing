@@ -23,6 +23,12 @@ public final class ClientSetup {
     public static final KeyMapping CYBER_MANTIS = new KeyMapping("key.utilitypack.cyber_mantis", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, "key.categories.utilitypack");
     public static final KeyMapping CYBER_CAMO = new KeyMapping("key.utilitypack.cyber_camo", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, "key.categories.utilitypack");
     public static final KeyMapping CYBER_SCAN = new KeyMapping("key.utilitypack.cyber_scan", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, "key.categories.utilitypack");
+    public static final KeyMapping[] USURPER_KEYS = {
+            new KeyMapping("key.utilitypack.usurper_pulse", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_J, "key.categories.utilitypack"),
+            new KeyMapping("key.utilitypack.usurper_rift", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, "key.categories.utilitypack"),
+            new KeyMapping("key.utilitypack.usurper_grasp", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_L, "key.categories.utilitypack"),
+            new KeyMapping("key.utilitypack.usurper_corrupt", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_U, "key.categories.utilitypack"),
+            new KeyMapping("key.utilitypack.usurper_summon", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Y, "key.categories.utilitypack")};
     public static final KeyMapping SWORD_ULTIMATE = new KeyMapping("key.utilitypack.sword_ultimate", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, "key.categories.utilitypack");
     public static final KeyMapping CYBER_LAUNCH = new KeyMapping("key.utilitypack.cyber_launch", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, "key.categories.utilitypack");
 
@@ -41,6 +47,7 @@ public final class ClientSetup {
         event.register(CYBER_SCAN);
         event.register(CYBER_LAUNCH);
         event.register(SWORD_ULTIMATE);
+        for (KeyMapping k : USURPER_KEYS) event.register(k);
     }
 
     @SubscribeEvent
@@ -57,6 +64,9 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.FIRST_SOVEREIGN.get(), SovereignRenderer::new);
         event.registerEntityRenderer(ModEntities.MIMIC_KNIGHT.get(), MimicRenderer::new);
         event.registerEntityRenderer(ModEntities.THROWN_SCYTHE.get(), ThrownScytheRenderer::new);
+        event.registerEntityRenderer(ModEntities.DARKNER_HUSK.get(), RoaringRenderers.Husk::husk);
+        event.registerEntityRenderer(ModEntities.TITANS_HERALD.get(), RoaringRenderers.Husk::herald);
+        event.registerEntityRenderer(ModEntities.ROARING_WING.get(), RoaringRenderers.Wing::new);
         event.registerEntityRenderer(ModEntities.ECLIPSE_ORB.get(), ctx -> new ThrownItemRenderer<>(ctx, 1.4f, true));
     }
 
@@ -72,6 +82,7 @@ public final class ClientSetup {
                 renderer.addLayer(new CrownLayer(renderer));
                 renderer.addLayer(new RegaliaLayer(renderer));
                 renderer.addLayer(new GreenHatLayer(renderer));
+                renderer.addLayer(new UsurperLayer(renderer));
             }
         }
     }

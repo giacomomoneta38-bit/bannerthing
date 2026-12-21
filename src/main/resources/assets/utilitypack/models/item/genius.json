@@ -1,6 +1,11 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "utilitypack:item/jarona"
+ "loader": "forge:separate_transforms",
+ "base": {
+  "parent": "utilitypack:item/genius_empty"
+ },
+ "perspectives": {
+  "gui": {
+   "parent": "utilitypack:item/genius_icon"
   }
+ }
 }

@@ -1,0 +1,19 @@
+{
+  "parent": "minecraft:end/root",
+  "display": {
+    "icon": {
+      "item": "utilitypack:lightbearer_halo"
+    },
+    "title": "THE LAST LIGHT",
+    "description": "The Fountain has been sealed. The world is safe... for now.",
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "won": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

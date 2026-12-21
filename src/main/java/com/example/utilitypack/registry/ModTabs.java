@@ -48,6 +48,12 @@ public final class ModTabs {
                 out.accept(ModItems.HEROES_BLADE.get());
                 out.accept(ModItems.MANE_AX.get());
                 out.accept(ModItems.GREEN_HAT.get());
+                out.accept(ModItems.SHADOW_CRYSTAL.get());
+                out.accept(ModItems.SOVEREIGN_EMBER.get());
+                out.accept(ModItems.FOUNTAIN_OF_DARKNESS.get());
+                out.accept(ModItems.FOUNTAIN_SHARD.get());
+                out.accept(ModItems.LIGHTBEARER_HALO.get());
+                out.accept(ModItems.USURPER_HORNS.get());
                 out.accept(ModItems.DAWNGUARD_HELMET.get());
                 out.accept(ModItems.DAWNGUARD_CHESTPLATE.get());
                 out.accept(ModItems.DAWNGUARD_LEGGINGS.get());

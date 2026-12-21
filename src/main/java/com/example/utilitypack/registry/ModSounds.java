@@ -14,6 +14,8 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> PARRY_ACTIVATE = make("parry_activate");
     public static final RegistryObject<SoundEvent> SCARLET_FOREST = make("scarlet_forest");
     public static final RegistryObject<SoundEvent> HOMETOWN = make("hometown");
+    public static final RegistryObject<SoundEvent> THE_ROARING = make("the_roaring");
+    public static final RegistryObject<SoundEvent> USURPER_FIGHT = make("usurper_fight");
     public static final RegistryObject<SoundEvent> DAWN_SWING = make("dawn_swing");
     public static final RegistryObject<SoundEvent> DAWN_HIT = make("dawn_hit");
     public static final RegistryObject<SoundEvent> DAWN_SUNRISE = make("dawn_sunrise");

@@ -25,7 +25,7 @@ import java.util.function.Supplier;
 
 /** Everything the server and the client tell each other. The mod is required on both sides. */
 public final class Net {
-    private static final String PROTOCOL = "12";
+    private static final String PROTOCOL = "13";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
             .named(new ResourceLocation(UtilityPack.MODID, "main"))
@@ -106,6 +106,16 @@ public final class Net {
                 .encoder(Dash::encode).decoder(Dash::decode).consumerMainThread(Dash::handle).add();
         CHANNEL.messageBuilder(ParryFx.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(ParryFx::encode).decoder(ParryFx::decode).consumerMainThread(ParryFx::handle).add();
+        CHANNEL.messageBuilder(RoaringState.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(RoaringState::encode).decoder(RoaringState::decode).consumerMainThread(RoaringState::handle).add();
+        CHANNEL.messageBuilder(RoaringCine.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(RoaringCine::encode).decoder(RoaringCine::decode).consumerMainThread(RoaringCine::handle).add();
+        CHANNEL.messageBuilder(RoaringOffer.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(RoaringOffer::encode).decoder(RoaringOffer::decode).consumerMainThread(RoaringOffer::handle).add();
+        CHANNEL.messageBuilder(RoaringAnswer.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(RoaringAnswer::encode).decoder(RoaringAnswer::decode).consumerMainThread(RoaringAnswer::handle).add();
+        CHANNEL.messageBuilder(UsurperPower.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(UsurperPower::encode).decoder(UsurperPower::decode).consumerMainThread(UsurperPower::handle).add();
         CHANNEL.messageBuilder(SwordKey.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(SwordKey::encode).decoder(SwordKey::decode).consumerMainThread(SwordKey::handle).add();
         CHANNEL.messageBuilder(SwordFx.class, id++, NetworkDirection.PLAY_TO_CLIENT)
@@ -512,6 +522,62 @@ public final class Net {
     }
 
     /** You parried something. */
+    /** The Roaring's state for this client. */
+    public record RoaringState(byte stage, float progress, String usurper, int flags, long fountain, int endingTick) {
+        static void encode(RoaringState m, FriendlyByteBuf b) {
+            b.writeByte(m.stage); b.writeFloat(m.progress); b.writeUtf(m.usurper, 40); b.writeVarInt(m.flags); b.writeLong(m.fountain); b.writeVarInt(m.endingTick);
+        }
+        static RoaringState decode(FriendlyByteBuf b) {
+            return new RoaringState(b.readByte(), b.readFloat(), b.readUtf(40), b.readVarInt(), b.readLong(), b.readVarInt());
+        }
+        static void handle(RoaringState m, Supplier<NetworkEvent.Context> ctx) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.example.utilitypack.client.RoaringClient.state(m));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** One-off Roaring moments for the client to show. */
+    public record RoaringCine(byte kind, int ticks, String text) {
+        public static final byte REVEAL = 0, MUSIC_STOP = 1, FOCUS = 2, FINAL_FORM = 3, MUSIC_CLIMAX = 4, END_DARK = 5,
+                MUSIC_FADE = 6, RESTORE = 7, END_LIGHT = 8, END_DEFEAT = 9, CORRUPT = 10;
+        static void encode(RoaringCine m, FriendlyByteBuf b) { b.writeByte(m.kind); b.writeVarInt(m.ticks); b.writeUtf(m.text, 64); }
+        static RoaringCine decode(FriendlyByteBuf b) { return new RoaringCine(b.readByte(), b.readVarInt(), b.readUtf(64)); }
+        static void handle(RoaringCine m, Supplier<NetworkEvent.Context> ctx) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.example.utilitypack.client.RoaringClient.cine(m.kind(), m.ticks(), m.text()));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** Opens the secret "become the Usurper?" screen. */
+    public record RoaringOffer() {
+        static void encode(RoaringOffer m, FriendlyByteBuf b) {}
+        static RoaringOffer decode(FriendlyByteBuf b) { return new RoaringOffer(); }
+        static void handle(RoaringOffer m, Supplier<NetworkEvent.Context> ctx) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.example.utilitypack.client.RoaringClient.openOffer());
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    public record RoaringAnswer(boolean accept) {
+        static void encode(RoaringAnswer m, FriendlyByteBuf b) { b.writeBoolean(m.accept); }
+        static RoaringAnswer decode(FriendlyByteBuf b) { return new RoaringAnswer(b.readBoolean()); }
+        static void handle(RoaringAnswer m, Supplier<NetworkEvent.Context> ctx) {
+            ServerPlayer p = ctx.get().getSender();
+            if (p != null) com.example.utilitypack.roaring.Roaring.answer(p, m.accept());
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    public record UsurperPower(byte ability) {
+        static void encode(UsurperPower m, FriendlyByteBuf b) { b.writeByte(m.ability); }
+        static UsurperPower decode(FriendlyByteBuf b) { return new UsurperPower(b.readByte()); }
+        static void handle(UsurperPower m, Supplier<NetworkEvent.Context> ctx) {
+            ServerPlayer p = ctx.get().getSender();
+            if (p != null) com.example.utilitypack.roaring.Roaring.power(p, m.ability());
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
     /** The sword ultimate key (Solstice / Eternal Night). */
     public record SwordKey() {
         static void encode(SwordKey m, FriendlyByteBuf b) {}

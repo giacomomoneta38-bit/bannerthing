@@ -133,6 +133,22 @@ public final class ModItems {
                     net.minecraft.world.item.Tiers.DIAMOND, 4, -2.4f));
     public static final RegistryObject<Item> MANE_AX = ITEMS.register("mane_ax", com.example.utilitypack.item.delta.ManeAxItem::new);
     public static final RegistryObject<Item> GREEN_HAT = ITEMS.register("green_hat", com.example.utilitypack.item.delta.GreenHatItem::new);
+    public static final RegistryObject<Item> SHADOW_CRYSTAL = ITEMS.register("shadow_crystal",
+            () -> new com.example.utilitypack.roaring.RoaringBlocks.Lore(Rarity.RARE, true, "It hums when you hold it near deep places."));
+    public static final RegistryObject<Item> ROARING_KEY = ITEMS.register("roaring_key",
+            () -> new com.example.utilitypack.roaring.RoaringBlocks.Lore(Rarity.EPIC, true, "It doesn't open a door.", "It opens a mouth."));
+    public static final RegistryObject<Item> SOVEREIGN_EMBER = ITEMS.register("sovereign_ember",
+            () -> new com.example.utilitypack.roaring.RoaringBlocks.Lore(Rarity.EPIC, true, "Still warm from the Underthrone."));
+    public static final RegistryObject<Item> FOUNTAIN_SHARD = ITEMS.register("fountain_shard",
+            () -> new com.example.utilitypack.roaring.RoaringBlocks.Lore(Rarity.EPIC, true, "A piece of the sealed Fountain.", "Proof that the light held."));
+    public static final RegistryObject<Item> LIGHTBEARER_HALO = ITEMS.register("lightbearer_halo",
+            () -> new com.example.utilitypack.roaring.RoaringBlocks.Cosmetic("Worn by those who stopped the Roaring."));
+    public static final RegistryObject<Item> USURPER_HORNS = ITEMS.register("usurper_horns",
+            () -> new com.example.utilitypack.roaring.RoaringBlocks.Cosmetic("Worn by The One Who Started It All."));
+    public static final RegistryObject<net.minecraft.world.item.BlockItem> FOUNTAIN_OF_DARKNESS = ITEMS.register("fountain_of_darkness",
+            () -> new net.minecraft.world.item.BlockItem(ModBlocks.FOUNTAIN_OF_DARKNESS.get(), new Item.Properties().rarity(Rarity.EPIC)));
+    public static final RegistryObject<net.minecraft.world.item.BlockItem> SEALED_FOUNTAIN = ITEMS.register("sealed_fountain",
+            () -> new net.minecraft.world.item.BlockItem(ModBlocks.SEALED_FOUNTAIN.get(), new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<Item> CHRONOS = ITEMS.register("chronos",
             () -> new com.example.utilitypack.item.sword.ChronosItem(new Item.Properties()));
     public static final RegistryObject<Item> HEART_OF_DUSK = ITEMS.register("heart_of_dusk",

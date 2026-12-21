@@ -1,0 +1,19 @@
+{
+  "parent": "minecraft:end/root",
+  "display": {
+    "icon": {
+      "item": "utilitypack:usurper_horns"
+    },
+    "title": "THE AGE OF DARKNESS",
+    "description": "You trusted them. They stood beside you. And now... they stand above you.",
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "won": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

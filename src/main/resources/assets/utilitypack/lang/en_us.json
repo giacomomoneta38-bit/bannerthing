@@ -175,5 +175,21 @@
   "item.utilitypack.heroes_blade": "Heroes Blade",
   "item.utilitypack.mane_ax": "Mane Ax",
   "item.utilitypack.green_hat": "Green Hat",
-  "entity.utilitypack.thrown_scythe": "Devilsknife"
+  "entity.utilitypack.thrown_scythe": "Devilsknife",
+  "item.utilitypack.shadow_crystal": "Shadow Crystal",
+  "item.utilitypack.roaring_key": "The Key",
+  "item.utilitypack.sovereign_ember": "Sovereign's Ember",
+  "item.utilitypack.fountain_shard": "Fountain Shard",
+  "item.utilitypack.lightbearer_halo": "Lightbearer's Halo",
+  "item.utilitypack.usurper_horns": "Usurper's Horns",
+  "block.utilitypack.fountain_of_darkness": "Fountain of Darkness",
+  "block.utilitypack.sealed_fountain": "Sealed Fountain",
+  "entity.utilitypack.darkner_husk": "Darkner Husk",
+  "entity.utilitypack.titans_herald": "Titan's Herald",
+  "entity.utilitypack.roaring_wing": "Roaring Wing",
+  "key.utilitypack.usurper_pulse": "Usurper: Dark Pulse",
+  "key.utilitypack.usurper_rift": "Usurper: Rift Step",
+  "key.utilitypack.usurper_grasp": "Usurper: Titan's Grasp",
+  "key.utilitypack.usurper_corrupt": "Usurper: World Corruption",
+  "key.utilitypack.usurper_summon": "Usurper: Summon"
 }

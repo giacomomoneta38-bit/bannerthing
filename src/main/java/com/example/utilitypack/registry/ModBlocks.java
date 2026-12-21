@@ -39,6 +39,12 @@ public final class ModBlocks {
             () -> new net.minecraft.world.level.block.LeavesBlock(leaves(MapColor.COLOR_ORANGE)));
     public static final RegistryObject<Block> GOLDEN_AUTUMN_LEAVES = BLOCKS.register("golden_autumn_leaves",
             () -> new net.minecraft.world.level.block.LeavesBlock(leaves(MapColor.GOLD)));
+    public static final RegistryObject<Block> FOUNTAIN_OF_DARKNESS = BLOCKS.register("fountain_of_darkness",
+            () -> new com.example.utilitypack.roaring.RoaringBlocks.Fountain(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK)
+                    .strength(-1.0f, 3600000f).noLootTable().lightLevel(s -> 6).sound(SoundType.DEEPSLATE_BRICKS).noOcclusion()));
+    public static final RegistryObject<Block> SEALED_FOUNTAIN = BLOCKS.register("sealed_fountain",
+            () -> new com.example.utilitypack.roaring.RoaringBlocks.Sealed(BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ)
+                    .strength(-1.0f, 3600000f).noLootTable().lightLevel(s -> 10).sound(SoundType.DEEPSLATE_BRICKS).noOcclusion()));
     public static final RegistryObject<Block> HOMETOWN_GRASS_BLOCK = BLOCKS.register("hometown_grass_block",
             () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(0.6f).sound(SoundType.GRASS)));
     public static final RegistryObject<Block> AUTUMN_LOG = BLOCKS.register("autumn_log",

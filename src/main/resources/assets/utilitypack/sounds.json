@@ -526,5 +526,21 @@
         "stream": true
       }
     ]
+  },
+  "the_roaring": {
+    "sounds": [
+      {
+        "name": "utilitypack:the_roaring",
+        "stream": true
+      }
+    ]
+  },
+  "usurper_fight": {
+    "sounds": [
+      {
+        "name": "utilitypack:usurper_fight",
+        "stream": true
+      }
+    ]
   }
 }

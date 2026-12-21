@@ -53,6 +53,13 @@ public final class ClientEvents {
         HowCuteClient.tick();
         CyberClient.tick();
         SwordClient.tick();
+        RoaringClient.tick();
+        for (int i = 0; i < ClientSetup.USURPER_KEYS.length; i++) {
+            while (ClientSetup.USURPER_KEYS[i].consumeClick()) {
+                if (mc.player != null && com.example.utilitypack.roaring.RoaringShared.isRevealedUsurper(mc.player))
+                    Net.CHANNEL.sendToServer(new Net.UsurperPower((byte) i));
+            }
+        }
         NightFx.tick();
         while (ClientSetup.SWORD_ULTIMATE.consumeClick()) {
             if (mc.player != null && (mc.player.getMainHandItem().getItem() instanceof com.example.utilitypack.item.sword.LegendSword
@@ -66,6 +73,7 @@ public final class ClientEvents {
     public static void onRenderLevel(RenderLevelStageEvent event) {
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_SKY) {
             SwordClient.renderSky(event.getPoseStack(), event.getCamera(), event.getPartialTick());
+            RoaringClient.renderSky(event.getPoseStack(), event.getCamera(), event.getPartialTick());
         }
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
             SwordClient.renderWorld(event.getPoseStack(), event.getCamera(), event.getPartialTick());
@@ -95,6 +103,7 @@ public final class ClientEvents {
         }
         XrayClient.render(event.getGuiGraphics(), w, h, event.getPartialTick());
         SwordClient.renderHud(event.getGuiGraphics(), w, h, event.getPartialTick());
+        RoaringClient.renderHud(event.getGuiGraphics(), w, h, event.getPartialTick());
         CyberClient.renderScanHud(event.getGuiGraphics(), w, h, event.getPartialTick());
         JuggernautClient.render(event.getGuiGraphics(), w, event.getPartialTick());
         HoloMessages.render(event.getGuiGraphics(), event.getPartialTick());
@@ -184,6 +193,7 @@ public final class ClientEvents {
         ScreenFx.reset();
         NightFx.reset();
         SwordClient.reset();
+        RoaringClient.reset();
         MimicRenderer.clear();
         ClientPackets.reset();
         HoloMessages.clear();

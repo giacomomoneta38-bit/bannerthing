@@ -521,6 +521,8 @@ public class FirstSovereign extends Monster {
             p.displayClientMessage(Component.literal("The altar at the hall's entrance will take you home.").withStyle(ChatFormatting.GRAY), false);
         }
         l.playSound(null, getX(), getY(), getZ(), SoundEvents.WITHER_DEATH, SoundSource.HOSTILE, 3f, 0.5f);
+        // what the Usurper would need
+        spawnAtLocation(new ItemStack(com.example.utilitypack.registry.ModItems.SOVEREIGN_EMBER.get()));
         // his knights fall with him
         for (WitherSkeleton k : l.getEntitiesOfClass(WitherSkeleton.class, getBoundingBox().inflate(96))) {
             if (k.hasCustomName()) k.kill();

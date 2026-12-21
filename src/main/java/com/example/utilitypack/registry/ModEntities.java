@@ -36,6 +36,15 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<com.example.utilitypack.entity.ThrownScythe>> THROWN_SCYTHE = ENTITIES.register("thrown_scythe",
             () -> EntityType.Builder.<com.example.utilitypack.entity.ThrownScythe>of(com.example.utilitypack.entity.ThrownScythe::new, MobCategory.MISC)
                     .sized(1.2f, 0.4f).clientTrackingRange(6).updateInterval(1).build("thrown_scythe"));
+    public static final RegistryObject<EntityType<com.example.utilitypack.roaring.RoaringMob>> DARKNER_HUSK = ENTITIES.register("darkner_husk",
+            () -> EntityType.Builder.<com.example.utilitypack.roaring.RoaringMob>of(com.example.utilitypack.roaring.RoaringMob::husk, MobCategory.MONSTER)
+                    .sized(0.6f, 1.95f).clientTrackingRange(8).build("darkner_husk"));
+    public static final RegistryObject<EntityType<com.example.utilitypack.roaring.RoaringMob>> TITANS_HERALD = ENTITIES.register("titans_herald",
+            () -> EntityType.Builder.<com.example.utilitypack.roaring.RoaringMob>of(com.example.utilitypack.roaring.RoaringMob::herald, MobCategory.MONSTER)
+                    .sized(1.3f, 4.3f).fireImmune().clientTrackingRange(10).build("titans_herald"));
+    public static final RegistryObject<EntityType<com.example.utilitypack.roaring.RoaringWing>> ROARING_WING = ENTITIES.register("roaring_wing",
+            () -> EntityType.Builder.<com.example.utilitypack.roaring.RoaringWing>of(com.example.utilitypack.roaring.RoaringWing::new, MobCategory.MONSTER)
+                    .sized(0.9f, 0.5f).clientTrackingRange(8).build("roaring_wing"));
     public static final RegistryObject<EntityType<StaffBolt>> SUN_BOLT = bolt("sun_bolt", 0.3f, 2);
     public static final RegistryObject<EntityType<StaffBolt>> ECLIPSE_ORB = bolt("eclipse_orb", 0.5f, 2);
 

@@ -175,6 +175,28 @@ public class ModCommands {
                                     c.getSource().sendSuccess(() -> Component.literal("Removed " + fn + " piece(s) of cyberware"), true);
                                     return n;
                                 })))));
+        d.register(Commands.literal("roaring")
+                .requires(s -> s.hasPermission(OP))
+                .then(Commands.literal("offer").then(Commands.argument("player", EntityArgument.player()).executes(c -> {
+                    ServerPlayer p = EntityArgument.getPlayer(c, "player");
+                    com.example.utilitypack.roaring.Roaring.offer(p, c.getSource().getPlayer());
+                    c.getSource().sendSuccess(() -> Component.literal("Offered the Usurper role to " + p.getGameProfile().getName() + " (only they see it)."), false);
+                    return 1;
+                })))
+                .then(Commands.literal("status").executes(c -> {
+                    c.getSource().sendSuccess(() -> Component.literal(com.example.utilitypack.roaring.Roaring.status(c.getSource().getServer())), false);
+                    return 1;
+                }))
+                .then(Commands.literal("progress").then(Commands.argument("percent", IntegerArgumentType.integer(0, 99)).executes(c -> {
+                    com.example.utilitypack.roaring.Roaring.setProgress(c.getSource().getServer(), IntegerArgumentType.getInteger(c, "percent"));
+                    c.getSource().sendSuccess(() -> Component.literal("Roaring progress set."), false);
+                    return 1;
+                })))
+                .then(Commands.literal("reset").executes(c -> {
+                    com.example.utilitypack.roaring.Roaring.reset(c.getSource().getServer());
+                    c.getSource().sendSuccess(() -> Component.literal("The Roaring was reset."), true);
+                    return 1;
+                })));
         d.register(Commands.literal("mimic")
                 .requires(s -> s.hasPermission(OP))
                 .then(Commands.literal("summon").then(Commands.argument("player", EntityArgument.player()).executes(c -> {
