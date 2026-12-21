@@ -27,6 +27,7 @@ public final class ModTabs {
                 out.accept(ModItems.ROCKET_BOOTS.get());
                 out.accept(ModItems.RIGHT_HAND.get());
                 out.accept(ModItems.DUAL_HAND.get());
+                out.accept(ModItems.GRAVITY_DISRUPTER.get());
                 out.accept(ModItems.HEALING_STAFF.get());
                 out.accept(ModItems.HEALING_STAFF_2.get());
                 out.accept(ModItems.HEALING_STAFF_3.get());

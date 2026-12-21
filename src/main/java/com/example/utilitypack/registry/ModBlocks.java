@@ -64,6 +64,12 @@ public final class ModBlocks {
                     .sound(SoundType.AZALEA_LEAVES).noOcclusion().replaceable()));
 
     @SuppressWarnings("DataFlowIssue")
+    public static final RegistryObject<com.example.utilitypack.gravity.GravityDisrupterBlock> GRAVITY_DISRUPTER = BLOCKS.register("gravity_disrupter",
+            () -> new com.example.utilitypack.gravity.GravityDisrupterBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE)
+                    .strength(25f, 1200f).requiresCorrectToolForDrops().sound(SoundType.NETHERITE_BLOCK)
+                    .lightLevel(s -> s.getValue(com.example.utilitypack.gravity.GravityDisrupterBlock.ACTIVE) ? 12 : 3)));
+    public static final RegistryObject<BlockEntityType<com.example.utilitypack.gravity.GravityDisrupterBlockEntity>> GRAVITY_DISRUPTER_ENTITY =
+            BLOCK_ENTITIES.register("gravity_disrupter", () -> BlockEntityType.Builder.of(com.example.utilitypack.gravity.GravityDisrupterBlockEntity::new, GRAVITY_DISRUPTER.get()).build(null));
     public static final RegistryObject<BlockEntityType<AmbienceBlockEntity>> AMBIENCE_ENTITY = BLOCK_ENTITIES.register("ambience_block",
             () -> BlockEntityType.Builder.of(AmbienceBlockEntity::new, AMBIENCE.get()).build(null));
 

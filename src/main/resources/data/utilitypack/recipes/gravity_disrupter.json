@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "DED",
+    "PHP",
+    "OBO"
+  ],
+  "key": {
+    "D": {
+      "item": "minecraft:diamond_block"
+    },
+    "E": {
+      "item": "minecraft:end_crystal"
+    },
+    "P": {
+      "item": "minecraft:purpur_block"
+    },
+    "H": {
+      "item": "minecraft:heart_of_the_sea"
+    },
+    "O": {
+      "item": "minecraft:crying_obsidian"
+    },
+    "B": {
+      "item": "minecraft:blast_furnace"
+    }
+  },
+  "result": {
+    "item": "utilitypack:gravity_disrupter"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "utilitypack:block/gravity_disrupter_top_on",
+    "bottom": "utilitypack:block/gravity_disrupter_bottom",
+    "side": "utilitypack:block/gravity_disrupter_side_on"
+  }
+}

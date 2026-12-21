@@ -37,6 +37,7 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void onClientSetup(net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent event) {
         event.enqueueWork(SwordClient::registerProperties);
+        event.enqueueWork(() -> net.minecraft.client.gui.screens.MenuScreens.register(com.example.utilitypack.registry.ModMenus.GRAVITY_DISRUPTER.get(), GravityDisrupterScreen::new));
     }
 
     @SubscribeEvent
@@ -68,6 +69,7 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.TITANS_HERALD.get(), RoaringRenderers.Husk::herald);
         event.registerEntityRenderer(ModEntities.ROARING_WING.get(), RoaringRenderers.Wing::new);
         event.registerEntityRenderer(ModEntities.ICE_COFFIN.get(), IceCoffinRenderer::new);
+        event.registerBlockEntityRenderer(com.example.utilitypack.registry.ModBlocks.GRAVITY_DISRUPTER_ENTITY.get(), GravityBubbleRenderer::new);
         event.registerEntityRenderer(ModEntities.LANCER_BIKE.get(), LancerBikeRenderer::new);
         event.registerEntityRenderer(ModEntities.ECLIPSE_ORB.get(), ctx -> new ThrownItemRenderer<>(ctx, 1.4f, true));
     }

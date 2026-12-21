@@ -25,7 +25,7 @@ import java.util.function.Supplier;
 
 /** Everything the server and the client tell each other. The mod is required on both sides. */
 public final class Net {
-    private static final String PROTOCOL = "19";
+    private static final String PROTOCOL = "20";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
             .named(new ResourceLocation(UtilityPack.MODID, "main"))
@@ -124,6 +124,10 @@ public final class Net {
                 .encoder(PartyTextBox::encode).decoder(PartyTextBox::decode).consumerMainThread(PartyTextBox::handle).add();
         CHANNEL.messageBuilder(PartyMenuAction.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(PartyMenuAction::encode).decoder(PartyMenuAction::decode).consumerMainThread(PartyMenuAction::handle).add();
+        CHANNEL.messageBuilder(GravityState.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(GravityState::encode).decoder(GravityState::decode).consumerMainThread(GravityState::handle).add();
+        CHANNEL.messageBuilder(GravityOther.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(GravityOther::encode).decoder(GravityOther::decode).consumerMainThread(GravityOther::handle).add();
         CHANNEL.messageBuilder(WebState.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(WebState::encode).decoder(WebState::decode).consumerMainThread(WebState::handle).add();
         CHANNEL.messageBuilder(WebLine.class, id++, NetworkDirection.PLAY_TO_CLIENT)
@@ -152,6 +156,10 @@ public final class Net {
 
     public static void toTrackingAndSelf(Entity e, Object msg) {
         CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> e), msg);
+    }
+
+    public static void toTracking(Entity e, Object msg) {
+        CHANNEL.send(PacketDistributor.TRACKING_ENTITY.with(() -> e), msg);
     }
 
     public static void toLevel(Entity e, Object msg) {
@@ -664,6 +672,28 @@ public final class Net {
         static void handle(PartyMenuAction m, Supplier<NetworkEvent.Context> ctx) {
             ServerPlayer p = ctx.get().getSender();
             if (p != null) com.example.utilitypack.party.Parties.menuAction(p, m.force(), m.name());
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** Which surface you're standing on in a Gravity Disrupter bubble (0 = floor), and your view on it. */
+    public record GravityState(byte face, float yaw, float pitch) {
+        static void encode(GravityState m, FriendlyByteBuf b) { b.writeByte(m.face); b.writeFloat(m.yaw); b.writeFloat(m.pitch); }
+        static GravityState decode(FriendlyByteBuf b) { return new GravityState(b.readByte(), b.readFloat(), b.readFloat()); }
+        static void handle(GravityState m, Supplier<NetworkEvent.Context> ctx) {
+            ServerPlayer p = ctx.get().getSender();
+            if (p != null && Float.isFinite(m.yaw()) && Float.isFinite(m.pitch()))
+                com.example.utilitypack.gravity.GravityServer.state(p, m.face(), m.yaw(), m.pitch());
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    public record GravityOther(int entityId, byte face, float yaw, float pitch) {
+        static void encode(GravityOther m, FriendlyByteBuf b) { b.writeVarInt(m.entityId); b.writeByte(m.face); b.writeFloat(m.yaw); b.writeFloat(m.pitch); }
+        static GravityOther decode(FriendlyByteBuf b) { return new GravityOther(b.readVarInt(), b.readByte(), b.readFloat(), b.readFloat()); }
+        static void handle(GravityOther m, Supplier<NetworkEvent.Context> ctx) {
+            if (m.face() >= 0 && m.face() <= 5)
+                DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.example.utilitypack.client.GravityClient.other(m));
             ctx.get().setPacketHandled(true);
         }
     }

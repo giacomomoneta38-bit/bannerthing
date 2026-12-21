@@ -42,6 +42,9 @@ public final class ModItems {
     public static final RegistryObject<com.example.utilitypack.item.WebShooterItem> DUAL_HAND = ITEMS.register("dual_hand",
             () -> new com.example.utilitypack.item.WebShooterItem(true, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
 
+    public static final RegistryObject<net.minecraft.world.item.BlockItem> GRAVITY_DISRUPTER = ITEMS.register("gravity_disrupter",
+            () -> new net.minecraft.world.item.BlockItem(ModBlocks.GRAVITY_DISRUPTER.get(), new Item.Properties().rarity(Rarity.EPIC)));
+
     /** /give only: no recipe, no creative tab. */
     public static final RegistryObject<FinalRideItem> FINAL_RIDE = ITEMS.register("final_ride",
             () -> new FinalRideItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));

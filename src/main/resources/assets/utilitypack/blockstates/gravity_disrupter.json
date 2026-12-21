@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "utilitypack:block/gravity_disrupter"
+    },
+    "active=true": {
+      "model": "utilitypack:block/gravity_disrupter_on"
+    }
+  }
+}

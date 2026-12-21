@@ -3,6 +3,7 @@
   "values": [
     "utilitypack:asphalt",
     "utilitypack:asphalt_line",
-    "utilitypack:sidewalk"
+    "utilitypack:sidewalk",
+    "utilitypack:gravity_disrupter"
   ]
 }

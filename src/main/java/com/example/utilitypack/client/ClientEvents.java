@@ -80,6 +80,7 @@ public final class ClientEvents {
         PartyClient.tick();
         JetsClient.tick();
         WebClient.tick();
+        GravityClient.tick();
         for (int i = 0; i < ClientSetup.USURPER_KEYS.length; i++) {
             while (ClientSetup.USURPER_KEYS[i].consumeClick()) {
                 if (mc.player != null && com.example.utilitypack.roaring.RoaringShared.isRevealedUsurper(mc.player))
@@ -183,7 +184,30 @@ public final class ClientEvents {
     /** Optical Camo: hide the cloaked player's real model (the shimmer is drawn separately). */
     @SubscribeEvent
     public static void onRenderPlayer(net.minecraftforge.client.event.RenderPlayerEvent.Pre event) {
-        if (CyberClient.camo(event.getEntity())) event.setCanceled(true);
+        if (CyberClient.camo(event.getEntity())) {
+            event.setCanceled(true);
+            return;
+        }
+        GravityClient.preRender(event.getEntity(), event.getPoseStack(), event.getPartialTick());
+    }
+
+    @SubscribeEvent
+    public static void onRenderPlayerPost(net.minecraftforge.client.event.RenderPlayerEvent.Post event) {
+        GravityClient.postRender(event.getEntity(), event.getPoseStack());
+    }
+
+    @SubscribeEvent
+    public static void onMoveInput(net.minecraftforge.client.event.MovementInputUpdateEvent event) {
+        GravityClient.input(event.getInput());
+    }
+
+    @SubscribeEvent
+    public static void onCameraAngles(net.minecraftforge.client.event.ViewportEvent.ComputeCameraAngles event) {
+        float[] a = GravityClient.cameraAngles((float) event.getPartialTick());
+        if (a == null) return;
+        event.setYaw(a[0]);
+        event.setPitch(a[1]);
+        event.setRoll(a[2]);
     }
 
     @SubscribeEvent
@@ -236,6 +260,7 @@ public final class ClientEvents {
         PartyClient.reset();
         JetsClient.reset();
         WebClient.reset();
+        GravityClient.reset();
         MimicRenderer.clear();
         ClientPackets.reset();
         HoloMessages.clear();
