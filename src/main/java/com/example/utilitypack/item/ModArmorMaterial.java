@@ -18,7 +18,8 @@ public enum ModArmorMaterial implements ArmorMaterial {
     AMETHYST("amethyst", 25, new int[]{2, 6, 7, 2}, 18, SoundEvents.AMETHYST_BLOCK_CHIME, 1.0f, 0f,
             () -> Ingredient.of(Items.AMETHYST_SHARD)),
     XRAY_GOGGLES("xray_goggles", 0, new int[]{1, 1, 1, 1}, 10, SoundEvents.ARMOR_EQUIP_IRON, 0f, 0f,
-            () -> Ingredient.of(Items.IRON_INGOT));
+            () -> Ingredient.of(Items.IRON_INGOT)),
+    CROWN("crown", 0, new int[]{0, 0, 0, 0}, 0, SoundEvents.ARMOR_EQUIP_GOLD, 0f, 0f, () -> Ingredient.EMPTY);
 
     // durability per piece (boots, legs, chest, helmet) like vanilla
     private static final int[] BASE = {13, 15, 16, 11};

@@ -25,6 +25,8 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<StaffBolt>> MICRO_MISSILE = bolt("micro_missile", 0.3f, 2);
     public static final RegistryObject<EntityType<StaffBolt>> METEOR = bolt("meteor", 0.9f, 2);
     public static final RegistryObject<EntityType<StaffBolt>> GRAPPLE_HOOK = bolt("grapple_hook", 0.3f, 2);
+    public static final RegistryObject<EntityType<StaffBolt>> SUN_BOLT = bolt("sun_bolt", 0.3f, 2);
+    public static final RegistryObject<EntityType<StaffBolt>> ECLIPSE_ORB = bolt("eclipse_orb", 0.5f, 2);
 
     private static RegistryObject<EntityType<StaffBolt>> bolt(String name, float size, int interval) {
         return ENTITIES.register(name, () -> EntityType.Builder.<StaffBolt>of(StaffBolt::new, MobCategory.MISC).sized(size, size)

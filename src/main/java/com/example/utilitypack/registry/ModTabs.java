@@ -41,6 +41,14 @@ public final class ModTabs {
                 out.accept(ModItems.BLINK_STAFF.get());
                 out.accept(ModItems.METEOR_STAFF.get());
                 out.accept(ModItems.GRAPPLE_STAFF.get());
+                out.accept(ModItems.DAWNWALKER.get());
+                out.accept(ModItems.NIGHTFALL.get());
+                out.accept(ModItems.HEART_OF_DUSK.get());
+                out.accept(ModItems.HEART_OF_DAWN.get());
+                out.accept(ModItems.SOLAR_CROWN.get());
+                out.accept(ModItems.VOID_CROWN.get());
+                out.accept(ModItems.UMBRAL_ESSENCE.get());
+                out.accept(ModItems.RADIANT_ESSENCE.get());
                 out.accept(ModItems.BULLY.get());
                 out.accept(ModItems.GENIUS.get());
                 out.accept(ModItems.SALESMAN.get());

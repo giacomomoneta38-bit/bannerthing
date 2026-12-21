@@ -56,6 +56,8 @@ public class StaffBolt extends ThrowableItemProjectile {
         if (is(ModEntities.MICRO_MISSILE.get())) return ModItems.MICRO_MISSILE.get();
         if (is(ModEntities.METEOR.get())) return ModItems.METEOR.get();
         if (is(ModEntities.GRAPPLE_HOOK.get())) return ModItems.GRAPPLE_HOOK.get();
+        if (is(ModEntities.SUN_BOLT.get())) return ModItems.SUN_BOLT.get();
+        if (is(ModEntities.ECLIPSE_ORB.get())) return ModItems.ECLIPSE_ORB.get();
         return ModItems.VOID_BOLT.get();
     }
 
@@ -70,6 +72,8 @@ public class StaffBolt extends ThrowableItemProjectile {
         if (is(ModEntities.MICRO_MISSILE.get())) return 50;    // ~65 blocks
         if (is(ModEntities.METEOR.get())) return 60;
         if (is(ModEntities.GRAPPLE_HOOK.get())) return 13;     // ~30 blocks of rope
+        if (is(ModEntities.SUN_BOLT.get())) return 25;
+        if (is(ModEntities.ECLIPSE_ORB.get())) return 30;      // ~45 blocks
         return 8;                                              // 12 blocks at 1.5 blocks/tick
     }
 
@@ -79,6 +83,8 @@ public class StaffBolt extends ThrowableItemProjectile {
         if (is(ModEntities.MICRO_MISSILE.get())) return ParticleTypes.SMOKE;
         if (is(ModEntities.METEOR.get())) return ParticleTypes.LARGE_SMOKE;
         if (is(ModEntities.GRAPPLE_HOOK.get())) return ParticleTypes.CRIT;
+        if (is(ModEntities.SUN_BOLT.get())) return com.example.utilitypack.module.Swords.GOLD;
+        if (is(ModEntities.ECLIPSE_ORB.get())) return com.example.utilitypack.module.Swords.BLACK;
         return ParticleTypes.REVERSE_PORTAL;
     }
 
@@ -93,12 +99,44 @@ public class StaffBolt extends ThrowableItemProjectile {
         }
         sl.sendParticles(trail(), getX(), getY(), getZ(), 2, 0.04, 0.04, 0.04, 0.0);
         if (is(ModEntities.SEEKER_MISSILE.get())) steer(sl);
+        if (is(ModEntities.SUN_BOLT.get())) seekNearest(sl);
+        if (is(ModEntities.ECLIPSE_ORB.get())) {
+            sl.sendParticles(com.example.utilitypack.module.Swords.VIOLET, getX(), getY(), getZ(), 3, 0.15, 0.15, 0.15, 0);
+            sl.sendParticles(ParticleTypes.REVERSE_PORTAL, getX(), getY(), getZ(), 2, 0.1, 0.1, 0.1, 0.02);
+        }
+        if (is(ModEntities.SUN_BOLT.get())) sl.sendParticles(ParticleTypes.END_ROD, getX(), getY(), getZ(), 1, 0, 0, 0, 0);
         if (is(ModEntities.MICRO_MISSILE.get())) sl.sendParticles(ParticleTypes.FLAME, getX(), getY(), getZ(), 1, 0.02, 0.02, 0.02, 0.0);
         if (is(ModEntities.METEOR.get())) {
             sl.sendParticles(ParticleTypes.FLAME, getX(), getY(), getZ(), 8, 0.3, 0.3, 0.3, 0.02);
             sl.sendParticles(ParticleTypes.LAVA, getX(), getY(), getZ(), 1, 0.2, 0.2, 0.2, 0);
         }
         if (is(ModEntities.GRAPPLE_HOOK.get()) && getOwner() != null) rope(sl, getOwner().position().add(0, 1.2, 0), position());
+    }
+
+    /** Solstice motes: drift toward the nearest thing worth hitting. */
+    private void seekNearest(ServerLevel sl) {
+        if (!(getOwner() instanceof net.minecraft.world.entity.player.Player owner)) return;
+        Entity t = targetId < 0 ? null : sl.getEntity(targetId);
+        if (!(t instanceof LivingEntity lt) || !lt.isAlive()) {
+            LivingEntity best = null;
+            double bd = 12 * 12;
+            for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(12),
+                    e -> com.example.utilitypack.module.Swords.canHit(e, owner))) {
+                double d = e.distanceToSqr(this);
+                if (d < bd) {
+                    bd = d;
+                    best = e;
+                }
+            }
+            if (best == null) return;
+            targetId = best.getId();
+            t = best;
+        }
+        Vec3 v = getDeltaMovement();
+        Vec3 to = t.getBoundingBox().getCenter().subtract(position());
+        double[] n = Homing.steer(v.x, v.y, v.z, to.x, to.y, to.z, 0.15);
+        setDeltaMovement(new Vec3(n[0], n[1], n[2]));
+        hasImpulse = true;
     }
 
     /** Clumsy homing: it turns a few degrees a tick, so sharp jukes and walls beat it. */
@@ -123,6 +161,17 @@ public class StaffBolt extends ThrowableItemProjectile {
         Entity e = hit.getEntity();
         Entity owner = getOwner();
         if (is(ModEntities.MICRO_MISSILE.get()) || is(ModEntities.METEOR.get())) return; // they blow up in onHit
+        if (is(ModEntities.SUN_BOLT.get())) {
+            if (owner instanceof net.minecraft.world.entity.player.Player op && e instanceof LivingEntity le && !com.example.utilitypack.module.Swords.canHit(le, op)) return;
+            e.hurt(CombatStaffs.magic(sl, this, owner), 3f);
+            sl.sendParticles(ParticleTypes.END_ROD, getX(), getY(), getZ(), 8, 0.1, 0.1, 0.1, 0.1);
+            sl.playSound(null, getX(), getY(), getZ(), com.example.utilitypack.registry.ModSounds.DAWN_HIT.get(), SoundSource.PLAYERS, 0.5f, 1.6f);
+            return;
+        }
+        if (is(ModEntities.ECLIPSE_ORB.get())) {
+            if (e instanceof LivingEntity le) com.example.utilitypack.module.Swords.eclipseHit(sl, this, owner, le);
+            return;
+        }
         if (is(ModEntities.GRAPPLE_HOOK.get())) {
             // hooked a creature: yank it toward you
             if (owner != null && e instanceof LivingEntity le) {

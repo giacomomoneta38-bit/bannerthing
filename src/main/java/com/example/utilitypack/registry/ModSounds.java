@@ -12,6 +12,21 @@ public final class ModSounds {
             DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, UtilityPack.MODID);
 
     public static final RegistryObject<SoundEvent> PARRY_ACTIVATE = make("parry_activate");
+    public static final RegistryObject<SoundEvent> DAWN_SWING = make("dawn_swing");
+    public static final RegistryObject<SoundEvent> DAWN_HIT = make("dawn_hit");
+    public static final RegistryObject<SoundEvent> DAWN_SUNRISE = make("dawn_sunrise");
+    public static final RegistryObject<SoundEvent> DAWN_DAYBREAK = make("dawn_daybreak");
+    public static final RegistryObject<SoundEvent> DAWN_SOLSTICE = make("dawn_solstice");
+    public static final RegistryObject<SoundEvent> DAWN_EQUIP = make("dawn_equip");
+    public static final RegistryObject<SoundEvent> NIGHT_SWING = make("night_swing");
+    public static final RegistryObject<SoundEvent> NIGHT_ECLIPSE = make("night_eclipse");
+    public static final RegistryObject<SoundEvent> NIGHT_EVENTIDE = make("night_eventide");
+    public static final RegistryObject<SoundEvent> NIGHT_ULTIMATE = make("night_ultimate");
+    public static final RegistryObject<SoundEvent> NIGHT_WAVE = make("night_wave");
+    public static final RegistryObject<SoundEvent> NIGHT_EQUIP = make("night_equip");
+    public static final RegistryObject<SoundEvent> SWORD_RESONANCE = make("sword_resonance");
+    public static final RegistryObject<SoundEvent> DUEL_CLASH = make("duel_clash");
+    public static final RegistryObject<SoundEvent> DUEL_WIN = make("duel_win");
     public static final RegistryObject<SoundEvent> PARRY_HIT = make("parry_hit");
     public static final RegistryObject<SoundEvent> JARONA = make("jarona");
     public static final RegistryObject<SoundEvent> JARONA_HIT = make("jarona_hit");

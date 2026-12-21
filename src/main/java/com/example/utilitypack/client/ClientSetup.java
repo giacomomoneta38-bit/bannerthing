@@ -23,9 +23,15 @@ public final class ClientSetup {
     public static final KeyMapping CYBER_MANTIS = new KeyMapping("key.utilitypack.cyber_mantis", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, "key.categories.utilitypack");
     public static final KeyMapping CYBER_CAMO = new KeyMapping("key.utilitypack.cyber_camo", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, "key.categories.utilitypack");
     public static final KeyMapping CYBER_SCAN = new KeyMapping("key.utilitypack.cyber_scan", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, "key.categories.utilitypack");
+    public static final KeyMapping SWORD_ULTIMATE = new KeyMapping("key.utilitypack.sword_ultimate", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, "key.categories.utilitypack");
     public static final KeyMapping CYBER_LAUNCH = new KeyMapping("key.utilitypack.cyber_launch", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, "key.categories.utilitypack");
 
     private ClientSetup() {}
+
+    @SubscribeEvent
+    public static void onClientSetup(net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent event) {
+        event.enqueueWork(SwordClient::registerProperties);
+    }
 
     @SubscribeEvent
     public static void onKeys(RegisterKeyMappingsEvent event) {
@@ -34,6 +40,7 @@ public final class ClientSetup {
         event.register(CYBER_CAMO);
         event.register(CYBER_SCAN);
         event.register(CYBER_LAUNCH);
+        event.register(SWORD_ULTIMATE);
     }
 
     @SubscribeEvent
@@ -46,6 +53,8 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.MICRO_MISSILE.get(), ctx -> new ThrownItemRenderer<>(ctx, 0.7f, true));
         event.registerEntityRenderer(ModEntities.METEOR.get(), ctx -> new ThrownItemRenderer<>(ctx, 3.0f, true));
         event.registerEntityRenderer(ModEntities.GRAPPLE_HOOK.get(), ctx -> new ThrownItemRenderer<>(ctx, 0.8f, true));
+        event.registerEntityRenderer(ModEntities.SUN_BOLT.get(), ctx -> new ThrownItemRenderer<>(ctx, 0.7f, true));
+        event.registerEntityRenderer(ModEntities.ECLIPSE_ORB.get(), ctx -> new ThrownItemRenderer<>(ctx, 1.4f, true));
     }
 
     @SubscribeEvent
@@ -57,6 +66,7 @@ public final class ClientSetup {
                 renderer.addLayer(new ScarfLayer(renderer));
                 renderer.addLayer(new MantisLayer(renderer));
                 renderer.addLayer(new AmethystLayer(renderer));
+                renderer.addLayer(new CrownLayer(renderer));
             }
         }
     }

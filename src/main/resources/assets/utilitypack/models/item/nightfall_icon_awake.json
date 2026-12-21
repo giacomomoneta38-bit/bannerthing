@@ -1,0 +1,6 @@
+{
+ "parent": "minecraft:item/handheld",
+ "textures": {
+  "layer0": "utilitypack:item/nightfall_icon_awake"
+ }
+}

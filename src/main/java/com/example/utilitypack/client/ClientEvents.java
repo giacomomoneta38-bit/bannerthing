@@ -52,12 +52,22 @@ public final class ClientEvents {
         WorldMusic.tick();
         HowCuteClient.tick();
         CyberClient.tick();
+        SwordClient.tick();
+        NightFx.tick();
+        while (ClientSetup.SWORD_ULTIMATE.consumeClick()) {
+            if (mc.player != null && mc.player.getMainHandItem().getItem() instanceof com.example.utilitypack.item.sword.LegendSword)
+                Net.CHANNEL.sendToServer(new Net.SwordKey());
+        }
         HealNumbers.tick();
     }
 
     @SubscribeEvent
     public static void onRenderLevel(RenderLevelStageEvent event) {
+        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_SKY) {
+            SwordClient.renderSky(event.getPoseStack(), event.getCamera(), event.getPartialTick());
+        }
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
+            SwordClient.renderWorld(event.getPoseStack(), event.getCamera(), event.getPartialTick());
             Afterimages.render(event.getPoseStack(), event.getCamera(), event.getPartialTick());
             HealNumbers.render(event.getPoseStack(), event.getCamera(), event.getPartialTick());
             ScarfClient.render(event.getPoseStack(), event.getCamera(), event.getPartialTick());
@@ -69,6 +79,7 @@ public final class ClientEvents {
     @SubscribeEvent
     public static void onGuiPre(RenderGuiEvent.Pre event) {
         ScreenFx.render(event.getPartialTick());
+        NightFx.render(event.getPartialTick());
     }
 
     @SubscribeEvent
@@ -82,6 +93,7 @@ public final class ClientEvents {
             event.getGuiGraphics().fill(0, 0, w, h, (a << 24) | 0xFFFFFF);
         }
         XrayClient.render(event.getGuiGraphics(), w, h, event.getPartialTick());
+        SwordClient.renderHud(event.getGuiGraphics(), w, h, event.getPartialTick());
         CyberClient.renderScanHud(event.getGuiGraphics(), w, h, event.getPartialTick());
         JuggernautClient.render(event.getGuiGraphics(), w, event.getPartialTick());
         HoloMessages.render(event.getGuiGraphics(), event.getPartialTick());
@@ -169,6 +181,8 @@ public final class ClientEvents {
         ClientTimeSlow.clear();
         Afterimages.clear();
         ScreenFx.reset();
+        NightFx.reset();
+        SwordClient.reset();
         ClientPackets.reset();
         HoloMessages.clear();
         Cinematics.reset();

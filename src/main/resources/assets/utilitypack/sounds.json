@@ -382,5 +382,125 @@
         "stream": true
       }
     ]
+  },
+  "dawn_swing": {
+    "sounds": [
+      {
+        "name": "utilitypack:dawn_swing"
+      }
+    ],
+    "subtitle": "subtitles.utilitypack.dawn_swing"
+  },
+  "dawn_hit": {
+    "sounds": [
+      {
+        "name": "utilitypack:dawn_hit"
+      }
+    ],
+    "subtitle": "subtitles.utilitypack.dawn_hit"
+  },
+  "dawn_sunrise": {
+    "sounds": [
+      {
+        "name": "utilitypack:dawn_sunrise"
+      }
+    ],
+    "subtitle": "subtitles.utilitypack.dawn_sunrise"
+  },
+  "dawn_daybreak": {
+    "sounds": [
+      {
+        "name": "utilitypack:dawn_daybreak"
+      }
+    ],
+    "subtitle": "subtitles.utilitypack.dawn_daybreak"
+  },
+  "dawn_solstice": {
+    "sounds": [
+      {
+        "name": "utilitypack:dawn_solstice"
+      }
+    ],
+    "subtitle": "subtitles.utilitypack.dawn_solstice"
+  },
+  "dawn_equip": {
+    "sounds": [
+      {
+        "name": "utilitypack:dawn_equip"
+      }
+    ],
+    "subtitle": "subtitles.utilitypack.dawn_equip"
+  },
+  "night_swing": {
+    "sounds": [
+      {
+        "name": "utilitypack:night_swing"
+      }
+    ],
+    "subtitle": "subtitles.utilitypack.night_swing"
+  },
+  "night_eclipse": {
+    "sounds": [
+      {
+        "name": "utilitypack:night_eclipse"
+      }
+    ],
+    "subtitle": "subtitles.utilitypack.night_eclipse"
+  },
+  "night_eventide": {
+    "sounds": [
+      {
+        "name": "utilitypack:night_eventide"
+      }
+    ],
+    "subtitle": "subtitles.utilitypack.night_eventide"
+  },
+  "night_ultimate": {
+    "sounds": [
+      {
+        "name": "utilitypack:night_ultimate"
+      }
+    ],
+    "subtitle": "subtitles.utilitypack.night_ultimate"
+  },
+  "night_wave": {
+    "sounds": [
+      {
+        "name": "utilitypack:night_wave"
+      }
+    ],
+    "subtitle": "subtitles.utilitypack.night_wave"
+  },
+  "night_equip": {
+    "sounds": [
+      {
+        "name": "utilitypack:night_equip"
+      }
+    ],
+    "subtitle": "subtitles.utilitypack.night_equip"
+  },
+  "sword_resonance": {
+    "sounds": [
+      {
+        "name": "utilitypack:sword_resonance"
+      }
+    ],
+    "subtitle": "subtitles.utilitypack.sword_resonance"
+  },
+  "duel_clash": {
+    "sounds": [
+      {
+        "name": "utilitypack:duel_clash"
+      }
+    ],
+    "subtitle": "subtitles.utilitypack.duel_clash"
+  },
+  "duel_win": {
+    "sounds": [
+      {
+        "name": "utilitypack:duel_win"
+      }
+    ],
+    "subtitle": "subtitles.utilitypack.duel_win"
   }
 }

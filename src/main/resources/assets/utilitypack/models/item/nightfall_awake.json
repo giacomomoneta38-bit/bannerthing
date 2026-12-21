@@ -1,0 +1,11 @@
+{
+ "loader": "forge:separate_transforms",
+ "base": {
+  "parent": "utilitypack:item/nightfall_awake_3d"
+ },
+ "perspectives": {
+  "gui": {
+   "parent": "utilitypack:item/nightfall_icon_awake"
+  }
+ }
+}

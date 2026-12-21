@@ -1,0 +1,11 @@
+{
+ "loader": "forge:separate_transforms",
+ "base": {
+  "parent": "utilitypack:item/dawnwalker_1_3d"
+ },
+ "perspectives": {
+  "gui": {
+   "parent": "utilitypack:item/dawnwalker_icon"
+  }
+ }
+}

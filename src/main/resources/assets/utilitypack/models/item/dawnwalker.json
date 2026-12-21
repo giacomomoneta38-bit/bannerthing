@@ -1,0 +1,37 @@
+{
+ "loader": "forge:separate_transforms",
+ "base": {
+  "parent": "utilitypack:item/dawnwalker_0_3d"
+ },
+ "perspectives": {
+  "gui": {
+   "parent": "utilitypack:item/dawnwalker_icon"
+  }
+ },
+ "overrides": [
+  {
+   "predicate": {
+    "utilitypack:charge": 0.5
+   },
+   "model": "utilitypack:item/dawnwalker_1"
+  },
+  {
+   "predicate": {
+    "utilitypack:charge": 1.0
+   },
+   "model": "utilitypack:item/dawnwalker_2"
+  },
+  {
+   "predicate": {
+    "utilitypack:resonance": 1
+   },
+   "model": "utilitypack:item/dawnwalker_2"
+  },
+  {
+   "predicate": {
+    "utilitypack:awake": 1
+   },
+   "model": "utilitypack:item/dawnwalker_awake"
+  }
+ ]
+}

@@ -79,6 +79,22 @@ public final class ModItems {
             () -> new com.example.utilitypack.item.staff.GrappleStaff(new Item.Properties().rarity(Rarity.UNCOMMON)));
     public static final RegistryObject<Item> METEOR = ITEMS.register("meteor", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> GRAPPLE_HOOK = ITEMS.register("grapple_hook", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> DAWNWALKER = ITEMS.register("dawnwalker",
+            () -> new com.example.utilitypack.item.sword.DawnwalkerItem(new Item.Properties()));
+    public static final RegistryObject<Item> NIGHTFALL = ITEMS.register("nightfall",
+            () -> new com.example.utilitypack.item.sword.NightfallItem(new Item.Properties()));
+    public static final RegistryObject<Item> HEART_OF_DUSK = ITEMS.register("heart_of_dusk",
+            () -> new com.example.utilitypack.item.sword.TrophyItem(com.example.utilitypack.item.sword.TrophyItem.Kind.HEART_OF_DUSK));
+    public static final RegistryObject<Item> HEART_OF_DAWN = ITEMS.register("heart_of_dawn",
+            () -> new com.example.utilitypack.item.sword.TrophyItem(com.example.utilitypack.item.sword.TrophyItem.Kind.HEART_OF_DAWN));
+    public static final RegistryObject<Item> UMBRAL_ESSENCE = ITEMS.register("umbral_essence",
+            () -> new com.example.utilitypack.item.sword.TrophyItem(com.example.utilitypack.item.sword.TrophyItem.Kind.UMBRAL_ESSENCE));
+    public static final RegistryObject<Item> RADIANT_ESSENCE = ITEMS.register("radiant_essence",
+            () -> new com.example.utilitypack.item.sword.TrophyItem(com.example.utilitypack.item.sword.TrophyItem.Kind.RADIANT_ESSENCE));
+    public static final RegistryObject<Item> SOLAR_CROWN = ITEMS.register("solar_crown", () -> new com.example.utilitypack.item.sword.CrownItem(true));
+    public static final RegistryObject<Item> VOID_CROWN = ITEMS.register("void_crown", () -> new com.example.utilitypack.item.sword.CrownItem(false));
+    public static final RegistryObject<Item> SUN_BOLT = ITEMS.register("sun_bolt", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> ECLIPSE_ORB = ITEMS.register("eclipse_orb", () -> new Item(new Item.Properties()));
     /** Sprites for the staff projectiles. */
     public static final RegistryObject<Item> VOID_BOLT = ITEMS.register("void_bolt", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> SEEKER_MISSILE = ITEMS.register("seeker_missile", () -> new Item(new Item.Properties()));

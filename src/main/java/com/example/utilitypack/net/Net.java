@@ -25,7 +25,7 @@ import java.util.function.Supplier;
 
 /** Everything the server and the client tell each other. The mod is required on both sides. */
 public final class Net {
-    private static final String PROTOCOL = "11";
+    private static final String PROTOCOL = "12";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
             .named(new ResourceLocation(UtilityPack.MODID, "main"))
@@ -106,6 +106,12 @@ public final class Net {
                 .encoder(Dash::encode).decoder(Dash::decode).consumerMainThread(Dash::handle).add();
         CHANNEL.messageBuilder(ParryFx.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(ParryFx::encode).decoder(ParryFx::decode).consumerMainThread(ParryFx::handle).add();
+        CHANNEL.messageBuilder(SwordKey.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(SwordKey::encode).decoder(SwordKey::decode).consumerMainThread(SwordKey::handle).add();
+        CHANNEL.messageBuilder(SwordFx.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(SwordFx::encode).decoder(SwordFx::decode).consumerMainThread(SwordFx::handle).add();
+        CHANNEL.messageBuilder(DuelState.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(DuelState::encode).decoder(DuelState::decode).consumerMainThread(DuelState::handle).add();
     }
 
     public static void toPlayer(ServerPlayer p, Object msg) {
@@ -506,6 +512,37 @@ public final class Net {
     }
 
     /** You parried something. */
+    /** The sword ultimate key (Solstice / Eternal Night). */
+    public record SwordKey() {
+        static void encode(SwordKey m, FriendlyByteBuf b) {}
+        static SwordKey decode(FriendlyByteBuf b) { return new SwordKey(); }
+        static void handle(SwordKey m, Supplier<NetworkEvent.Context> ctx) {
+            ServerPlayer p = ctx.get().getSender();
+            if (p != null) com.example.utilitypack.module.Swords.ultimate(p);
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** Sword screen effects: kind 0 = Daybreak flash. */
+    public record SwordFx(byte kind, float strength) {
+        static void encode(SwordFx m, FriendlyByteBuf b) { b.writeByte(m.kind); b.writeFloat(m.strength); }
+        static SwordFx decode(FriendlyByteBuf b) { return new SwordFx(b.readByte(), b.readFloat()); }
+        static void handle(SwordFx m, Supplier<NetworkEvent.Context> ctx) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.example.utilitypack.client.SwordClient.fx(m.kind(), m.strength()));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** Dawnwalker vs Nightfall duel: phase 1 collision, 2 fighting, 0 over. */
+    public record DuelState(byte phase, double x, double y, double z) {
+        static void encode(DuelState m, FriendlyByteBuf b) { b.writeByte(m.phase); b.writeDouble(m.x); b.writeDouble(m.y); b.writeDouble(m.z); }
+        static DuelState decode(FriendlyByteBuf b) { return new DuelState(b.readByte(), b.readDouble(), b.readDouble(), b.readDouble()); }
+        static void handle(DuelState m, Supplier<NetworkEvent.Context> ctx) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.example.utilitypack.client.SwordClient.duel(m.phase(), m.x(), m.y(), m.z()));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
     public record ParryFx() {
         static void encode(ParryFx m, FriendlyByteBuf b) {}
         static ParryFx decode(FriendlyByteBuf b) { return new ParryFx(); }

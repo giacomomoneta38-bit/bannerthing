@@ -1,0 +1,23 @@
+{
+ "parent": "minecraft:end/root",
+ "display": {
+  "icon": {
+   "item": "utilitypack:solar_crown"
+  },
+  "title": {
+   "translate": "advancements.utilitypack.last_sovereign.title"
+  },
+  "description": {
+   "translate": "advancements.utilitypack.last_sovereign_dawn.description"
+  },
+  "frame": "challenge",
+  "show_toast": true,
+  "announce_to_chat": true,
+  "hidden": true
+ },
+ "criteria": {
+  "won": {
+   "trigger": "minecraft:impossible"
+  }
+ }
+}
