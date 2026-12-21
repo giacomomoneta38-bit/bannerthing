@@ -39,12 +39,14 @@ public class Lore {
     public static final class Data extends SavedData {
         final List<BlockPos> pending = new ArrayList<>();
         final List<BlockPos> bells = new ArrayList<>();
+        final List<BlockPos> bellMarkers = new ArrayList<>();
         final List<CompoundTag> paint = new ArrayList<>();
 
         static Data load(CompoundTag tag) {
             Data d = new Data();
             for (Tag t : tag.getList("Pending", Tag.TAG_LONG)) d.pending.add(BlockPos.of(((net.minecraft.nbt.LongTag) t).getAsLong()));
             for (Tag t : tag.getList("Bells", Tag.TAG_LONG)) d.bells.add(BlockPos.of(((net.minecraft.nbt.LongTag) t).getAsLong()));
+            for (Tag t : tag.getList("BellMarkers", Tag.TAG_LONG)) d.bellMarkers.add(BlockPos.of(((net.minecraft.nbt.LongTag) t).getAsLong()));
             for (Tag t : tag.getList("Paint", Tag.TAG_COMPOUND)) d.paint.add((CompoundTag) t);
             return d;
         }
@@ -54,6 +56,9 @@ public class Lore {
             ListTag p = new ListTag(), b = new ListTag();
             for (BlockPos pos : pending) p.add(net.minecraft.nbt.LongTag.valueOf(pos.asLong()));
             for (BlockPos pos : bells) b.add(net.minecraft.nbt.LongTag.valueOf(pos.asLong()));
+            net.minecraft.nbt.ListTag bm = new net.minecraft.nbt.ListTag();
+            for (BlockPos pos : bellMarkers) bm.add(net.minecraft.nbt.LongTag.valueOf(pos.asLong()));
+            tag.put("BellMarkers", bm);
             tag.put("Pending", p);
             tag.put("Bells", b);
             ListTag pt = new ListTag();
@@ -94,15 +99,11 @@ public class Lore {
             d.setDirty();
         } else if (a.getTags().contains("utilitypack_bell")) {
             event.setCanceled(true);
-            BlockPos at = a.blockPosition();
-            for (BlockPos p : BlockPos.betweenClosed(at.offset(-2, -2, -2), at.offset(2, 2, 2))) {
-                if (l.getBlockState(p).is(Blocks.BELL)) {
-                    Data d = Data.get(l);
-                    d.bells.add(p.immutable());
-                    d.setDirty();
-                    break;
-                }
-            }
+            // Don't look at blocks here: this runs while the chunk itself is loading, and touching a
+            // neighbouring chunk that isn't loaded yet freezes the server. Find the bell later, in the tick.
+            Data d = Data.get(l);
+            d.bellMarkers.add(a.blockPosition());
+            d.setDirty();
         }
     }
 
@@ -176,6 +177,18 @@ public class Lore {
         // paint a structure's biome over its area, chunk by chunk as they load
         for (CompoundTag job : new ArrayList<>(d.paint)) {
             if (paint(l, job)) d.paint.remove(job);
+            d.setDirty();
+        }
+        // find the bells their markers point at, once everything around them is loaded
+        for (BlockPos at : new ArrayList<>(d.bellMarkers)) {
+            if (!l.hasChunksAt(at.offset(-2, -2, -2), at.offset(2, 2, 2))) continue;
+            for (BlockPos p : BlockPos.betweenClosed(at.offset(-2, -2, -2), at.offset(2, 2, 2))) {
+                if (l.getBlockState(p).is(Blocks.BELL)) {
+                    d.bells.add(p.immutable());
+                    break;
+                }
+            }
+            d.bellMarkers.remove(at);
             d.setDirty();
         }
         // bells that ring by themselves
