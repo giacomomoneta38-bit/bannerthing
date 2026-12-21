@@ -102,5 +102,13 @@
   "item.utilitypack.amethyst_chestplate": "Amethyst Chestplate",
   "item.utilitypack.amethyst_leggings": "Amethyst Leggings",
   "item.utilitypack.amethyst_boots": "Amethyst Boots",
-  "item.utilitypack.xray_goggles": "X-Ray Goggles"
+  "item.utilitypack.xray_goggles": "X-Ray Goggles",
+  "item.utilitypack.graviton_staff": "Graviton Staff",
+  "item.utilitypack.blink_staff": "Blink Staff",
+  "item.utilitypack.meteor_staff": "Meteor Staff",
+  "item.utilitypack.grapple_staff": "Grapple Staff",
+  "item.utilitypack.meteor": "Meteor",
+  "item.utilitypack.grapple_hook": "Grapple Hook",
+  "entity.utilitypack.meteor": "Meteor",
+  "entity.utilitypack.grapple_hook": "Grapple Hook"
 }

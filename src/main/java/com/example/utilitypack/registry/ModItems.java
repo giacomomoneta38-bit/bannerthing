@@ -69,6 +69,16 @@ public final class ModItems {
             () -> new com.example.utilitypack.item.staff.TempestStaff(new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<Item> FROSTBITE_STAFF = ITEMS.register("frostbite_staff",
             () -> new com.example.utilitypack.item.staff.FrostbiteStaff(new Item.Properties().rarity(Rarity.UNCOMMON)));
+    public static final RegistryObject<Item> GRAVITON_STAFF = ITEMS.register("graviton_staff",
+            () -> new com.example.utilitypack.item.staff.GravitonStaff(new Item.Properties().rarity(Rarity.EPIC)));
+    public static final RegistryObject<Item> BLINK_STAFF = ITEMS.register("blink_staff",
+            () -> new com.example.utilitypack.item.staff.BlinkStaff(new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> METEOR_STAFF = ITEMS.register("meteor_staff",
+            () -> new com.example.utilitypack.item.staff.MeteorStaff(new Item.Properties().rarity(Rarity.EPIC)));
+    public static final RegistryObject<Item> GRAPPLE_STAFF = ITEMS.register("grapple_staff",
+            () -> new com.example.utilitypack.item.staff.GrappleStaff(new Item.Properties().rarity(Rarity.UNCOMMON)));
+    public static final RegistryObject<Item> METEOR = ITEMS.register("meteor", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> GRAPPLE_HOOK = ITEMS.register("grapple_hook", () -> new Item(new Item.Properties()));
     /** Sprites for the staff projectiles. */
     public static final RegistryObject<Item> VOID_BOLT = ITEMS.register("void_bolt", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> SEEKER_MISSILE = ITEMS.register("seeker_missile", () -> new Item(new Item.Properties()));

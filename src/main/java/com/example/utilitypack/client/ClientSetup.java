@@ -44,6 +44,8 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.SEEKER_MISSILE.get(), ctx -> new ThrownItemRenderer<>(ctx, 0.8f, true));
         event.registerEntityRenderer(ModEntities.FROST_SHARD.get(), ctx -> new ThrownItemRenderer<>(ctx, 0.9f, true));
         event.registerEntityRenderer(ModEntities.MICRO_MISSILE.get(), ctx -> new ThrownItemRenderer<>(ctx, 0.7f, true));
+        event.registerEntityRenderer(ModEntities.METEOR.get(), ctx -> new ThrownItemRenderer<>(ctx, 3.0f, true));
+        event.registerEntityRenderer(ModEntities.GRAPPLE_HOOK.get(), ctx -> new ThrownItemRenderer<>(ctx, 0.8f, true));
     }
 
     @SubscribeEvent

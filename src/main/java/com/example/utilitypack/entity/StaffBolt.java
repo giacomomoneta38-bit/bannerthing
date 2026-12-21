@@ -54,6 +54,8 @@ public class StaffBolt extends ThrowableItemProjectile {
         if (is(ModEntities.SEEKER_MISSILE.get())) return ModItems.SEEKER_MISSILE.get();
         if (is(ModEntities.FROST_SHARD.get())) return ModItems.FROST_SHARD.get();
         if (is(ModEntities.MICRO_MISSILE.get())) return ModItems.MICRO_MISSILE.get();
+        if (is(ModEntities.METEOR.get())) return ModItems.METEOR.get();
+        if (is(ModEntities.GRAPPLE_HOOK.get())) return ModItems.GRAPPLE_HOOK.get();
         return ModItems.VOID_BOLT.get();
     }
 
@@ -66,6 +68,8 @@ public class StaffBolt extends ThrowableItemProjectile {
         if (is(ModEntities.SEEKER_MISSILE.get())) return 300;  // 15 s
         if (is(ModEntities.FROST_SHARD.get())) return 13;      // ~20 blocks
         if (is(ModEntities.MICRO_MISSILE.get())) return 50;    // ~65 blocks
+        if (is(ModEntities.METEOR.get())) return 60;
+        if (is(ModEntities.GRAPPLE_HOOK.get())) return 13;     // ~30 blocks of rope
         return 8;                                              // 12 blocks at 1.5 blocks/tick
     }
 
@@ -73,6 +77,8 @@ public class StaffBolt extends ThrowableItemProjectile {
         if (is(ModEntities.SEEKER_MISSILE.get())) return ParticleTypes.ELECTRIC_SPARK;
         if (is(ModEntities.FROST_SHARD.get())) return ParticleTypes.SNOWFLAKE;
         if (is(ModEntities.MICRO_MISSILE.get())) return ParticleTypes.SMOKE;
+        if (is(ModEntities.METEOR.get())) return ParticleTypes.LARGE_SMOKE;
+        if (is(ModEntities.GRAPPLE_HOOK.get())) return ParticleTypes.CRIT;
         return ParticleTypes.REVERSE_PORTAL;
     }
 
@@ -88,6 +94,11 @@ public class StaffBolt extends ThrowableItemProjectile {
         sl.sendParticles(trail(), getX(), getY(), getZ(), 2, 0.04, 0.04, 0.04, 0.0);
         if (is(ModEntities.SEEKER_MISSILE.get())) steer(sl);
         if (is(ModEntities.MICRO_MISSILE.get())) sl.sendParticles(ParticleTypes.FLAME, getX(), getY(), getZ(), 1, 0.02, 0.02, 0.02, 0.0);
+        if (is(ModEntities.METEOR.get())) {
+            sl.sendParticles(ParticleTypes.FLAME, getX(), getY(), getZ(), 8, 0.3, 0.3, 0.3, 0.02);
+            sl.sendParticles(ParticleTypes.LAVA, getX(), getY(), getZ(), 1, 0.2, 0.2, 0.2, 0);
+        }
+        if (is(ModEntities.GRAPPLE_HOOK.get()) && getOwner() != null) rope(sl, getOwner().position().add(0, 1.2, 0), position());
     }
 
     /** Clumsy homing: it turns a few degrees a tick, so sharp jukes and walls beat it. */
@@ -111,7 +122,18 @@ public class StaffBolt extends ThrowableItemProjectile {
         if (!(level() instanceof ServerLevel sl)) return;
         Entity e = hit.getEntity();
         Entity owner = getOwner();
-        if (is(ModEntities.MICRO_MISSILE.get())) return; // it explodes in onHit
+        if (is(ModEntities.MICRO_MISSILE.get()) || is(ModEntities.METEOR.get())) return; // they blow up in onHit
+        if (is(ModEntities.GRAPPLE_HOOK.get())) {
+            // hooked a creature: yank it toward you
+            if (owner != null && e instanceof LivingEntity le) {
+                Vec3 pull = owner.position().subtract(le.position()).normalize();
+                le.setDeltaMovement(pull.scale(1.1).add(0, 0.35, 0));
+                le.hurtMarked = true;
+                e.hurt(damageSources().thrown(this, owner), 1f);
+            }
+            sl.playSound(null, getX(), getY(), getZ(), SoundEvents.FISHING_BOBBER_RETRIEVE, SoundSource.PLAYERS, 1f, 0.8f);
+            return;
+        }
         if (is(ModEntities.VOID_BOLT.get())) {
             e.hurt(CombatStaffs.magic(sl, this, owner), 6f);
             sl.playSound(null, getX(), getY(), getZ(), SoundEvents.ENDERMAN_HURT, SoundSource.PLAYERS, 0.6f, 1.6f);
@@ -131,13 +153,40 @@ public class StaffBolt extends ThrowableItemProjectile {
     protected void onHit(HitResult hit) {
         super.onHit(hit);
         if (level() instanceof ServerLevel sl) {
+            Entity owner = getOwner();
+            net.minecraft.world.entity.player.Player op = owner instanceof net.minecraft.world.entity.player.Player pl ? pl : null;
             if (is(ModEntities.MICRO_MISSILE.get())) {
-                sl.explode(this, getOwner() == null ? null : damageSources().explosion(this, getOwner()), null,
-                        getX(), getY(), getZ(), 2.2f, false, Level.ExplosionInteraction.NONE);
+                CombatStaffs.blast(sl, position(), op, this, 3.5, 7f, 0); // up to 3.5 hearts
+                sl.sendParticles(ParticleTypes.EXPLOSION, getX(), getY(), getZ(), 3, 0.5, 0.5, 0.5, 0);
+                sl.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 1f, 1.3f);
+            }
+            if (is(ModEntities.METEOR.get())) {
+                CombatStaffs.blast(sl, position(), op, this, 4.5, 8f, 80); // up to 4 hearts + 4 s of fire
+                sl.sendParticles(ParticleTypes.EXPLOSION_EMITTER, getX(), getY(), getZ(), 1, 0, 0, 0, 0);
+                sl.sendParticles(ParticleTypes.LAVA, getX(), getY(), getZ(), 30, 1.5, 0.5, 1.5, 0);
+                sl.sendParticles(ParticleTypes.FLAME, getX(), getY() + 0.2, getZ(), 80, 2.5, 0.2, 2.5, 0.05);
+                sl.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 2f, 0.7f);
+                sl.playSound(null, getX(), getY(), getZ(), SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 1.5f, 0.5f);
+            }
+            if (is(ModEntities.GRAPPLE_HOOK.get()) && hit.getType() == HitResult.Type.BLOCK && owner instanceof net.minecraft.server.level.ServerPlayer sp) {
+                com.example.utilitypack.module.FunStaffs.anchor(sp, hit.getLocation());
             }
             puff(sl);
             discard();
         }
+    }
+
+    private static void rope(ServerLevel sl, Vec3 a, Vec3 b) {
+        Vec3 d = b.subtract(a);
+        int n = (int) Math.min(60, d.length() * 2);
+        for (int i = 0; i <= n; i++) {
+            Vec3 q = a.add(d.scale((double) i / Math.max(1, n)));
+            sl.sendParticles(new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(0.75f, 0.65f, 0.45f), 0.5f), q.x, q.y, q.z, 1, 0, 0, 0, 0);
+        }
+    }
+
+    public static void ropeLine(ServerLevel sl, Vec3 a, Vec3 b) {
+        rope(sl, a, b);
     }
 
     private void puff(ServerLevel sl) {

@@ -37,6 +37,10 @@ public final class ModTabs {
                 out.accept(ModItems.SEEKER_STAFF.get());
                 out.accept(ModItems.TEMPEST_STAFF.get());
                 out.accept(ModItems.FROSTBITE_STAFF.get());
+                out.accept(ModItems.GRAVITON_STAFF.get());
+                out.accept(ModItems.BLINK_STAFF.get());
+                out.accept(ModItems.METEOR_STAFF.get());
+                out.accept(ModItems.GRAPPLE_STAFF.get());
                 out.accept(ModItems.BULLY.get());
                 out.accept(ModItems.GENIUS.get());
                 out.accept(ModItems.SALESMAN.get());

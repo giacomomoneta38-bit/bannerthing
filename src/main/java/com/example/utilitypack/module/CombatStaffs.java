@@ -48,6 +48,30 @@ public class CombatStaffs {
         return e instanceof Mob m && m.getTarget() == user;
     }
 
+    /**
+     * A controlled blast: damage falls from max at the centre to half at the edge, plus knockback
+     * and optional fire. Only hostiles (see hostileTo) get hit; blocks are never broken.
+     */
+    public static void blast(ServerLevel level, net.minecraft.world.phys.Vec3 c, Player owner, Entity direct, double radius,
+                             float maxDamage, int fireTicks) {
+        net.minecraft.world.phys.AABB box = new net.minecraft.world.phys.AABB(c, c).inflate(radius);
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box, x -> owner == null ? x.isAlive() : hostileTo(x, owner))) {
+            double d = e.getBoundingBox().getCenter().distanceTo(c);
+            if (d > radius) continue;
+            float dmg = (float) (maxDamage * (1.0 - 0.5 * d / radius));
+            DamageSource src = owner == null ? level.damageSources().explosion(direct, null) : level.damageSources().explosion(direct, owner);
+            if (e.hurt(src, dmg)) {
+                net.minecraft.world.phys.Vec3 dir = e.position().subtract(c);
+                dir = new net.minecraft.world.phys.Vec3(dir.x, 0, dir.z);
+                if (dir.lengthSqr() > 1e-4) dir = dir.normalize();
+                e.knockback(0.8 * (1.0 - d / radius) + 0.3, -dir.x, -dir.z);
+                e.setDeltaMovement(e.getDeltaMovement().add(0, 0.3, 0));
+                e.hurtMarked = true;
+                if (fireTicks > 0) e.setSecondsOnFire(fireTicks / 20);
+            }
+        }
+    }
+
     // ------------------------------------------------------------------ Seeker locks
 
     public record Lock(int targetId, long until) {}
