@@ -97,6 +97,35 @@ public class ModCommands {
                                     c.getSource().sendSuccess(() -> Component.literal("Evil message sent to " + targets.size()), true);
                                     return targets.size();
                                 }))));
+        d.register(Commands.literal("bossmusic")
+                .requires(s -> s.hasPermission(OP))
+                .then(Commands.argument("boss", StringArgumentType.word())
+                        .suggests((ctx, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(new String[]{"dragon", "wither"}, b))
+                        .then(Commands.argument("song", StringArgumentType.greedyString())
+                                .suggests((ctx, b) -> {
+                                    java.util.List<String> ids = new java.util.ArrayList<>(java.util.List.of("none"));
+                                    for (com.example.utilitypack.core.Songs.Entry e : com.example.utilitypack.core.Songs.ALL) if (!e.id().isEmpty()) ids.add(e.id());
+                                    return net.minecraft.commands.SharedSuggestionProvider.suggest(ids, b);
+                                })
+                                .executes(c -> {
+                                    String boss = StringArgumentType.getString(c, "boss");
+                                    String song = StringArgumentType.getString(c, "song").trim();
+                                    if (song.equals("none")) song = "";
+                                    if (!com.example.utilitypack.core.Songs.valid(song)) {
+                                        c.getSource().sendFailure(Component.literal("Unknown song. Use the suggestions."));
+                                        return 0;
+                                    }
+                                    if (boss.equals("dragon")) com.example.utilitypack.UtilityConfig.setDragonMusic(song);
+                                    else if (boss.equals("wither")) com.example.utilitypack.UtilityConfig.setWitherMusic(song);
+                                    else {
+                                        c.getSource().sendFailure(Component.literal("Boss must be dragon or wither."));
+                                        return 0;
+                                    }
+                                    BossMusic.syncAll(c.getSource().getServer());
+                                    String label = com.example.utilitypack.core.Songs.ALL.get(com.example.utilitypack.core.Songs.indexOf(song)).label();
+                                    c.getSource().sendSuccess(() -> Component.literal(boss + " music: " + label), true);
+                                    return 1;
+                                }))));
         d.register(Commands.literal("juggernaut")
                 .requires(s -> s.hasPermission(OP))
                 .executes(c -> {

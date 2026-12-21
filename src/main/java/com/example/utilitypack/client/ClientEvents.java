@@ -49,6 +49,7 @@ public final class ClientEvents {
         RainBootsClient.tick();
         JuggernautClient.tick();
         EvilMessage.tick();
+        WorldMusic.tick();
         HealNumbers.tick();
     }
 
@@ -129,6 +130,7 @@ public final class ClientEvents {
         ScarfClient.clear();
         JuggernautClient.clear();
         EvilMessage.clear();
+        WorldMusic.stopNow();
     }
 
     @SubscribeEvent
@@ -144,10 +146,12 @@ public final class ClientEvents {
         ScarfClient.clear();
         JuggernautClient.clear();
         EvilMessage.clear();
+        WorldMusic.stopNow();
         HealNumbers.clear();
         MusicClient.clear();
         ScarfClient.clear();
         JuggernautClient.clear();
         EvilMessage.clear();
+        WorldMusic.stopNow();
     }
 }

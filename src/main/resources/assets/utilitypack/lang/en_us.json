@@ -65,5 +65,6 @@
   "subtitles.utilitypack.omega_powering_up": "Powering up",
   "death.attack.utilitypack.scarf_whip": "%1$s was whipped",
   "death.attack.utilitypack.scarf_whip.player": "%1$s was whipped by %2$s's scarf",
-  "subtitles.utilitypack.evil_message": "..."
+  "subtitles.utilitypack.evil_message": "...",
+  "block.utilitypack.ambience_block": "Ambience Block"
 }

@@ -30,6 +30,7 @@ public final class ModTabs {
                 out.accept(ModItems.BULLY.get());
                 out.accept(ModItems.GENIUS.get());
                 out.accept(ModItems.SALESMAN.get());
+                out.accept(ModItems.AMBIENCE_BLOCK.get());
             })
             .build());
 

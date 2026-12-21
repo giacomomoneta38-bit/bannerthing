@@ -49,6 +49,10 @@ public final class ModItems {
     public static final RegistryObject<RedScarfItem> RED_SCARF = ITEMS.register("red_scarf",
             () -> new RedScarfItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
 
+    /** Creative / commands only. */
+    public static final RegistryObject<net.minecraft.world.item.BlockItem> AMBIENCE_BLOCK = ITEMS.register("ambience_block",
+            () -> new net.minecraft.world.item.BlockItem(ModBlocks.AMBIENCE.get(), new Item.Properties().rarity(Rarity.EPIC)));
+
     // admin items (not obtainable in survival)
     public static final RegistryObject<BullyItem> BULLY = ITEMS.register("bully",
             () -> new BullyItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));

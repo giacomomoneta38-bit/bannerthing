@@ -6,7 +6,9 @@ import com.example.utilitypack.module.Juggernaut;
 import com.example.utilitypack.module.RainBoots;
 import com.example.utilitypack.module.Scarf;
 import com.example.utilitypack.module.Themes;
+import com.example.utilitypack.registry.ModBlocks;
 import com.example.utilitypack.registry.ModEntities;
+import com.example.utilitypack.module.BossMusic;
 import com.example.utilitypack.registry.ModTabs;
 import com.example.utilitypack.module.FinalRide;
 import com.example.utilitypack.module.Jarona;
@@ -37,6 +39,8 @@ public class UtilityPack {
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, UtilityConfig.SPEC);
 
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
+        ModBlocks.BLOCKS.register(modBus);
+        ModBlocks.BLOCK_ENTITIES.register(modBus);
         ModItems.ITEMS.register(modBus);
         ModSounds.SOUNDS.register(modBus);
         ModEnchantments.ENCHANTMENTS.register(modBus);
@@ -56,6 +60,7 @@ public class UtilityPack {
         MinecraftForge.EVENT_BUS.register(new RainBoots());
         MinecraftForge.EVENT_BUS.register(new Scarf());
         MinecraftForge.EVENT_BUS.register(new Juggernaut());
+        MinecraftForge.EVENT_BUS.register(new BossMusic());
         MinecraftForge.EVENT_BUS.register(new ModCommands());
     }
 }

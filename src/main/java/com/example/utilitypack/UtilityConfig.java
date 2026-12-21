@@ -26,6 +26,9 @@ public final class UtilityConfig {
     private static final ForgeConfigSpec.ConfigValue<String> JARONA_BASIS;
     private static final ForgeConfigSpec.IntValue JARONA_COOLDOWN;
 
+    private static final ForgeConfigSpec.ConfigValue<String> DRAGON_MUSIC;
+    private static final ForgeConfigSpec.ConfigValue<String> WITHER_MUSIC;
+
     private static final ForgeConfigSpec.BooleanValue SMELT_ENABLED;
     private static final ForgeConfigSpec.BooleanValue SMELT_EVERYTHING;
 
@@ -81,6 +84,13 @@ public final class UtilityConfig {
                 .defineInRange("cooldownSeconds", 2, 0, 600);
         b.pop();
 
+        b.push("bossMusic");
+        DRAGON_MUSIC = b.comment("Song during Ender Dragon fights (a sound id, or empty for none). Change in game with /bossmusic.")
+                .define("dragon", "utilitypack:omega_theme");
+        WITHER_MUSIC = b.comment("Song during Wither fights.")
+                .define("wither", "utilitypack:bully_rage_theme");
+        b.pop();
+
         b.push("autoSmelt");
         SMELT_ENABLED = b.comment("Enable the Auto Smelt enchantment's effect.",
                         "(The enchantment itself is always registered so existing books keep working.)")
@@ -113,6 +123,11 @@ public final class UtilityConfig {
     public static double jaronaFraction() { return JARONA_PERCENT.get() / 100.0; }
     public static boolean jaronaFromUser() { return "user".equals(JARONA_BASIS.get()); }
     public static int jaronaCooldownTicks() { return JARONA_COOLDOWN.get() * 20; }
+
+    public static String dragonMusic() { return DRAGON_MUSIC.get(); }
+    public static String witherMusic() { return WITHER_MUSIC.get(); }
+    public static void setDragonMusic(String id) { DRAGON_MUSIC.set(id); DRAGON_MUSIC.save(); }
+    public static void setWitherMusic(String id) { WITHER_MUSIC.set(id); WITHER_MUSIC.save(); }
 
     public static boolean autoSmeltEnabled() { return SMELT_ENABLED.get(); }
     public static boolean smeltEverything() { return SMELT_EVERYTHING.get(); }

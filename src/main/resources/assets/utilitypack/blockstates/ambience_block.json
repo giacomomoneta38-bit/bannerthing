@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "utilitypack:block/ambience_block"
+    }
+  }
+}

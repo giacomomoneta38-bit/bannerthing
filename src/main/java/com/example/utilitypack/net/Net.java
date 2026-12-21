@@ -25,7 +25,7 @@ import java.util.function.Supplier;
 
 /** Everything the server and the client tell each other. The mod is required on both sides. */
 public final class Net {
-    private static final String PROTOCOL = "7";
+    private static final String PROTOCOL = "8";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
             .named(new ResourceLocation(UtilityPack.MODID, "main"))
@@ -82,6 +82,10 @@ public final class Net {
                 .encoder(JuggRemove::encode).decoder(JuggRemove::decode).consumerMainThread(JuggRemove::handle).add();
         CHANNEL.messageBuilder(Evil.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(Evil::encode).decoder(Evil::decode).consumerMainThread(Evil::handle).add();
+        CHANNEL.messageBuilder(AmbienceSet.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(AmbienceSet::encode).decoder(AmbienceSet::decode).consumerMainThread(AmbienceSet::handle).add();
+        CHANNEL.messageBuilder(BossSongs.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(BossSongs::encode).decoder(BossSongs::decode).consumerMainThread(BossSongs::handle).add();
         CHANNEL.messageBuilder(Zone.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(Zone::encode).decoder(Zone::decode).consumerMainThread(Zone::handle).add();
         CHANNEL.messageBuilder(Trail.class, id++, NetworkDirection.PLAY_TO_CLIENT)
@@ -203,6 +207,31 @@ public final class Net {
     }
 
     // ------------------------------------------------------------------ server -> client
+
+    /** Save an Ambience Block's settings (creative or operator only, within reach). */
+    public record AmbienceSet(net.minecraft.core.BlockPos pos, String song, int radius, float volume) {
+        static void encode(AmbienceSet m, FriendlyByteBuf b) { b.writeBlockPos(m.pos); b.writeUtf(m.song, 256); b.writeVarInt(m.radius); b.writeFloat(m.volume); }
+        static AmbienceSet decode(FriendlyByteBuf b) { return new AmbienceSet(b.readBlockPos(), b.readUtf(256), b.readVarInt(), b.readFloat()); }
+        static void handle(AmbienceSet m, Supplier<NetworkEvent.Context> ctx) {
+            ServerPlayer p = ctx.get().getSender();
+            if (p != null && com.example.utilitypack.block.AmbienceBlock.canEdit(p)
+                    && p.distanceToSqr(m.pos.getX() + 0.5, m.pos.getY() + 0.5, m.pos.getZ() + 0.5) < 100
+                    && p.level().getBlockEntity(m.pos) instanceof com.example.utilitypack.block.AmbienceBlockEntity be) {
+                be.set(m.song, m.radius, m.volume);
+            }
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** The songs for Ender Dragon and Wither fights. */
+    public record BossSongs(String dragon, String wither) {
+        static void encode(BossSongs m, FriendlyByteBuf b) { b.writeUtf(m.dragon, 256); b.writeUtf(m.wither, 256); }
+        static BossSongs decode(FriendlyByteBuf b) { return new BossSongs(b.readUtf(256), b.readUtf(256)); }
+        static void handle(BossSongs m, Supplier<NetworkEvent.Context> ctx) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.example.utilitypack.client.WorldMusic.bossSongs(m.dragon(), m.wither()));
+            ctx.get().setPacketHandled(true);
+        }
+    }
 
     /** Deltarune-style "... don't forget, Kris..." message. */
     public record Evil(String text) {

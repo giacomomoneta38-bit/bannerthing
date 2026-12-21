@@ -110,6 +110,13 @@ public final class JuggernautClient {
         for (Jugg j : JUGGS.values()) if (j.loop) playMusic(j);
     }
 
+    public static boolean musicPlaying() {
+        for (Jugg j : JUGGS.values()) {
+            if (j.sound != null && Minecraft.getInstance().getSoundManager().isActive(j.sound)) return true;
+        }
+        return false;
+    }
+
     public static void tick() {
         boolean anyMusic = false;
         for (Jugg j : JUGGS.values()) {
