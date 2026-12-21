@@ -147,5 +147,6 @@
   "entity.utilitypack.first_sovereign": "Kaelor, the First Sovereign",
   "advancements.utilitypack.first_sovereign.title": "THE THRONE IS EMPTY",
   "advancements.utilitypack.first_sovereign.description": "Defeat the First Sovereign, dawn and night side by side.",
-  "dimension.utilitypack.underthrone": "The Underthrone"
+  "dimension.utilitypack.underthrone": "The Underthrone",
+  "entity.utilitypack.mimic_knight": "Mimic Knight"
 }

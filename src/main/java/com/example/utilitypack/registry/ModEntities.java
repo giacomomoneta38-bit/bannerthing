@@ -30,6 +30,9 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<FirstSovereign>> FIRST_SOVEREIGN = ENTITIES.register("first_sovereign",
             () -> EntityType.Builder.<FirstSovereign>of(FirstSovereign::new, MobCategory.MONSTER).sized(1.6f, 5.6f).fireImmune()
                     .clientTrackingRange(10).build("first_sovereign"));
+    public static final RegistryObject<EntityType<com.example.utilitypack.entity.MimicKnight>> MIMIC_KNIGHT = ENTITIES.register("mimic_knight",
+            () -> EntityType.Builder.<com.example.utilitypack.entity.MimicKnight>of(com.example.utilitypack.entity.MimicKnight::new, MobCategory.MONSTER)
+                    .sized(0.6f, 1.8f).clientTrackingRange(8).build("mimic_knight"));
     public static final RegistryObject<EntityType<StaffBolt>> SUN_BOLT = bolt("sun_bolt", 0.3f, 2);
     public static final RegistryObject<EntityType<StaffBolt>> ECLIPSE_ORB = bolt("eclipse_orb", 0.5f, 2);
 

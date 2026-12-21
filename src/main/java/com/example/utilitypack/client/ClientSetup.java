@@ -55,6 +55,7 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.GRAPPLE_HOOK.get(), ctx -> new ThrownItemRenderer<>(ctx, 0.8f, true));
         event.registerEntityRenderer(ModEntities.SUN_BOLT.get(), ctx -> new ThrownItemRenderer<>(ctx, 0.7f, true));
         event.registerEntityRenderer(ModEntities.FIRST_SOVEREIGN.get(), SovereignRenderer::new);
+        event.registerEntityRenderer(ModEntities.MIMIC_KNIGHT.get(), MimicRenderer::new);
         event.registerEntityRenderer(ModEntities.ECLIPSE_ORB.get(), ctx -> new ThrownItemRenderer<>(ctx, 1.4f, true));
     }
 

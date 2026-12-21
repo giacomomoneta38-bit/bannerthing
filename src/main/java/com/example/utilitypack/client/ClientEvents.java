@@ -184,6 +184,7 @@ public final class ClientEvents {
         ScreenFx.reset();
         NightFx.reset();
         SwordClient.reset();
+        MimicRenderer.clear();
         ClientPackets.reset();
         HoloMessages.clear();
         Cinematics.reset();

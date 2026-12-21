@@ -175,6 +175,14 @@ public class ModCommands {
                                     c.getSource().sendSuccess(() -> Component.literal("Removed " + fn + " piece(s) of cyberware"), true);
                                     return n;
                                 })))));
+        d.register(Commands.literal("mimic")
+                .requires(s -> s.hasPermission(OP))
+                .then(Commands.literal("summon").then(Commands.argument("player", EntityArgument.player()).executes(c -> {
+                    ServerPlayer p = EntityArgument.getPlayer(c, "player");
+                    boolean ok = MimicKnights.summon(p) != null;
+                    c.getSource().sendSuccess(() -> Component.literal(ok ? "A Mimic Knight hunts " + p.getGameProfile().getName() : "Couldn't summon it"), true);
+                    return ok ? 1 : 0;
+                }))));
         d.register(Commands.literal("juggernaut")
                 .requires(s -> s.hasPermission(OP))
                 .executes(c -> {

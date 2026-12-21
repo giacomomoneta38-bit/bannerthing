@@ -47,7 +47,10 @@ public class UtilityPack {
         ModEntities.ENTITIES.register(modBus);
         ModTabs.TABS.register(modBus);
         modBus.addListener((net.minecraftforge.event.entity.EntityAttributeCreationEvent e) ->
-                e.put(ModEntities.FIRST_SOVEREIGN.get(), com.example.utilitypack.entity.FirstSovereign.createAttributes().build()));
+                {
+                    e.put(ModEntities.FIRST_SOVEREIGN.get(), com.example.utilitypack.entity.FirstSovereign.createAttributes().build());
+                    e.put(ModEntities.MIMIC_KNIGHT.get(), com.example.utilitypack.entity.MimicKnight.createAttributes().build());
+                });
         RainBoots.init();
         AutoSmelt.LOOT.register(modBus);
         Net.init();
@@ -70,6 +73,7 @@ public class UtilityPack {
         MinecraftForge.EVENT_BUS.register(new com.example.utilitypack.module.Swords());
         MinecraftForge.EVENT_BUS.register(new com.example.utilitypack.module.Chronos());
         MinecraftForge.EVENT_BUS.register(new com.example.utilitypack.world.Lore());
+        MinecraftForge.EVENT_BUS.register(new com.example.utilitypack.module.MimicKnights());
         MinecraftForge.EVENT_BUS.register(new com.example.utilitypack.module.Cyberware());
         MinecraftForge.EVENT_BUS.register(new com.example.utilitypack.module.HowCute());
         MinecraftForge.EVENT_BUS.register(new ModCommands());
