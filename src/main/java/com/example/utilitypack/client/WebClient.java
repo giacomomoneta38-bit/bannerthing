@@ -58,7 +58,9 @@ public final class WebClient {
 
     public static boolean holdingDual() {
         Minecraft mc = Minecraft.getInstance();
-        return mc.player != null && held(mc.player) instanceof WebShooterItem w && w.dual;
+        if (mc.player == null) return false;
+        WebShooterItem w = held(mc.player);
+        return w != null && w.dual;
     }
 
     public static boolean holdingAny() {
