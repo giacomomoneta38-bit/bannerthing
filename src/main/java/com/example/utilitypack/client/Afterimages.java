@@ -68,7 +68,7 @@ public final class Afterimages {
 
     public static void start(int entityId, byte style, int ticks) {
         Trail t = TRAILS.computeIfAbsent(key(entityId, style), k -> new Trail(entityId, style));
-        t.until = Math.max(t.until, ClientTimeSlow.counter() + ticks);
+        t.until = ticks <= 0 ? 0 : Math.max(t.until, ClientTimeSlow.counter() + ticks);
     }
 
     public static boolean flashing(int entityId) {

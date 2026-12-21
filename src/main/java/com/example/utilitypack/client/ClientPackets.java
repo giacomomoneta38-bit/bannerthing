@@ -20,6 +20,8 @@ public final class ClientPackets {
 
     public static void trail(Net.Trail m) {
         Afterimages.start(m.entityId(), m.style(), m.ticks());
+        Minecraft mc = Minecraft.getInstance();
+        if (m.style() == Net.Trail.FLASH && mc.player != null && m.entityId() == mc.player.getId()) ClientEvents.jaronaWindup = m.ticks();
     }
 
     // ---------------------------------------------------------------- Jarona dash

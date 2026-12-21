@@ -28,7 +28,8 @@ import net.minecraftforge.fml.common.Mod;
 public final class ClientEvents {
     private ClientEvents() {}
 
-    private static boolean jaronaCancelled;
+    /** Ticks left in your own Jarona windup (from the server's flash). */
+    public static int jaronaWindup;
 
     @SubscribeEvent
     public static void onClientTick(TickEvent.ClientTickEvent event) {
@@ -36,19 +37,17 @@ public final class ClientEvents {
         if (event.phase == TickEvent.Phase.START) {
             ClientTimeSlow.tick();
             ClientPackets.tickDash();
-            // holding a base-form Jarona: left-click cancels it (and right-click stays dead until you let go)
-            if (mc.player != null && mc.screen == null && mc.player.isUsingItem()
-                    && mc.player.getUseItem().getItem() instanceof com.example.utilitypack.item.JaronaItem
-                    && !mc.player.isShiftKeyDown() && !com.example.utilitypack.module.Jarona.OMEGA_CLIENT.contains(mc.player.getId())) {
+            // during your own Jarona windup, left-click calls it off ("ja kidding!")
+            if (jaronaWindup > 0) jaronaWindup--;
+            if (mc.player != null && mc.screen == null && jaronaWindup > 0
+                    && mc.player.getMainHandItem().getItem() instanceof com.example.utilitypack.item.JaronaItem) {
                 boolean cancel = false;
                 while (mc.options.keyAttack.consumeClick()) cancel = true;
                 if (cancel) {
                     Net.CHANNEL.sendToServer(new Net.JaronaCancel());
-                    mc.player.stopUsingItem();
-                    jaronaCancelled = true;
+                    jaronaWindup = 0;
                 }
             }
-            if (jaronaCancelled && !mc.options.keyUse.isDown()) jaronaCancelled = false;
             WebClient.tickStart();
             // on Lancer's bike right-click honks (before vanilla gets to use the click)
             if (mc.player != null && mc.screen == null && mc.player.getVehicle() instanceof com.example.utilitypack.entity.LancerBike) {
@@ -151,11 +150,6 @@ public final class ClientEvents {
     public static void onUseKey(InputEvent.InteractionKeyMappingTriggered event) {
         // web shooters: the buttons are for swinging, never for using, placing or breaking
         if ((event.isUseItem() && WebClient.holdingAny()) || (event.isAttack() && WebClient.holdingDual())) {
-            event.setCanceled(true);
-            event.setSwingHand(false);
-            return;
-        }
-        if (event.isUseItem() && jaronaCancelled) { // a cancelled Jarona doesn't restart while right-click is still held
             event.setCanceled(true);
             event.setSwingHand(false);
             return;

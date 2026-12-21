@@ -159,6 +159,21 @@ public class Jarona {
         return true;
     }
 
+    /** Left-click during the windup of a normal Jarona: called off. True if there was one to cancel. */
+    public static boolean cancelWindup(ServerPlayer p) {
+        Run r = RUNS.get(p.getUUID());
+        if (r == null || r.last || r.age >= r.windup) return false;
+        RUNS.remove(p.getUUID());
+        IMMUNE.remove(p.getUUID());
+        p.getCooldowns().removeCooldown(ModItems.JARONA.get());
+        // cut the "JARONA!" short for everyone who heard it, and stop the glow
+        net.minecraft.network.protocol.game.ClientboundStopSoundPacket stop =
+                new net.minecraft.network.protocol.game.ClientboundStopSoundPacket(ModSounds.JARONA.getId(), SoundSource.PLAYERS);
+        for (ServerPlayer o : p.serverLevel().players()) if (o.distanceToSqr(p) < 96 * 96) o.connection.send(stop);
+        Net.toTrackingAndSelf(p, new Net.Trail(p.getId(), Net.Trail.FLASH, 0));
+        return true;
+    }
+
     /** Where you look, kept fairly flat so you don't drill into the floor. */
     private static Vec3 direction(ServerPlayer p) {
         Vec3 look = p.getLookAngle();

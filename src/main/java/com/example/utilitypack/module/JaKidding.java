@@ -20,7 +20,7 @@ import java.util.UUID;
 
 /**
  * Jarona's base-form hold: hold right-click as long as you like, Jarona fires when you let go.
- * Left-click while holding cancels it ("ja kidding!"), and a hit in the next half second misses:
+ * Left-click during the windup cancels it ("ja kidding!"), and a hit in the next half second misses:
  * you blink a few blocks back instead.
  */
 public class JaKidding {
@@ -43,10 +43,9 @@ public class JaKidding {
         return HOLDING.remove(p.getUUID());
     }
 
-    /** Left-click while holding. */
+    /** Left-click during the Jarona windup. */
     public static void cancel(ServerPlayer p) {
-        if (!HOLDING.remove(p.getUUID())) return;
-        p.stopUsingItem();
+        if (!Jarona.cancelWindup(p)) return;
         ServerLevel l = p.serverLevel();
         l.playSound(null, p.getX(), p.getY(), p.getZ(), ModSounds.JAKIDDING.get(), SoundSource.PLAYERS, 1.4f, 1f);
         DODGE.put(p.getUUID(), l.getGameTime() + DODGE_TICKS);
