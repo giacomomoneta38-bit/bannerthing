@@ -12,6 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
@@ -83,6 +84,8 @@ public class Roaring {
     private static final Map<UUID, UUID> OFFERS = new HashMap<>(); // player -> who offered (just for the log)
     private static final Map<UUID, Map<Integer, Long>> COOLDOWNS = new HashMap<>();
     private static int lastStage;
+    /** Dev tool: freeze the Roaring's clock. */
+    public static boolean paused;
 
     // ------------------------------------------------------------------ helpers
 
@@ -294,10 +297,32 @@ public class Roaring {
 
     // ------------------------------------------------------------------ ticking
 
+    /** Promise this player the credits disc once the song has played out (kept with the player, so logging out doesn't lose it). */
+    private static void creditsDisc(ServerPlayer p, String item, int ticks) {
+        CompoundTag t = p.getPersistentData();
+        t.putString("utilitypack_credits_disc", item);
+        t.putLong("utilitypack_credits_at", p.server.overworld().getGameTime() + ticks);
+    }
+
+    private static void deliverDiscs(MinecraftServer s) {
+        long now = s.overworld().getGameTime();
+        for (ServerPlayer p : s.getPlayerList().getPlayers()) {
+            CompoundTag t = p.getPersistentData();
+            if (!t.contains("utilitypack_credits_disc") || now < t.getLong("utilitypack_credits_at")) continue;
+            Item item = net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(new ResourceLocation(UtilityPack.MODID, t.getString("utilitypack_credits_disc")));
+            t.remove("utilitypack_credits_disc");
+            t.remove("utilitypack_credits_at");
+            if (item == null) continue;
+            give(p, new ItemStack(item));
+            p.sendSystemMessage(Component.literal("The credits ended. A music disc was left with you.").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+        }
+    }
+
     @SubscribeEvent
     public void onServerTick(TickEvent.ServerTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         MinecraftServer s = event.getServer();
+        if (s.overworld().getGameTime() % 20 == 0) deliverDiscs(s);
         RoaringData d = data(s);
         long now = s.overworld().getGameTime();
         switch (d.phase) {
@@ -314,7 +339,7 @@ public class Roaring {
 
     private static void tickActive(MinecraftServer s, RoaringData d, long now) {
         ServerPlayer u = usurperPlayer(s);
-        if (u != null) { // the clock only runs with the Usurper around
+        if (u != null && !paused) { // the clock only runs with the Usurper around (and when a dev hasn't frozen it)
             d.progress = Math.min(100f, d.progress + PER_TICK);
             d.setDirty();
         }
@@ -594,7 +619,10 @@ public class Roaring {
                 chatAll(s, line(last[i], ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
             }
         }
-        if (t == 400) cine(s, Net.RoaringCine.END_DARK, CREDITS_DARK_TICKS, d.usurperName);
+        if (t == 400) {
+            cine(s, Net.RoaringCine.END_DARK, CREDITS_DARK_TICKS, d.usurperName);
+            for (ServerPlayer p : s.getPlayerList().getPlayers()) creditsDisc(p, "music_disc_age_of_darkness", CREDITS_DARK_TICKS);
+        }
         if (t >= 640) {
             // the world stays like this
             if (u != null) {
@@ -681,6 +709,7 @@ public class Roaring {
         if (t == 400) {
             for (ServerPlayer p : s.getPlayerList().getPlayers()) {
                 Net.toPlayer(p, new Net.RoaringCine(p == u ? Net.RoaringCine.END_DEFEAT : Net.RoaringCine.END_LIGHT, CREDITS_LIGHT_TICKS, d.usurperName));
+                creditsDisc(p, "music_disc_last_light", CREDITS_LIGHT_TICKS);
             }
         }
         if (t >= 640) {
@@ -865,6 +894,76 @@ public class Roaring {
         d.progress = Math.max(0, Math.min(99.9f, v));
         d.setDirty();
         sync(s);
+    }
+
+    // ------------------------------------------------------------------ dev tools
+
+    /** Make this player the (secret) Usurper right away, no offer screen. */
+    public static void devBecome(ServerPlayer p) {
+        RoaringData d = data(p.server);
+        if (d.phase != RoaringData.Phase.NONE) reset(p.server);
+        d.phase = RoaringData.Phase.SECRET;
+        d.usurper = p.getUUID();
+        d.usurperName = p.getGameProfile().getName();
+        d.setDirty();
+        objectives(p);
+    }
+
+    public static void devItems(ServerPlayer p) {
+        give(p, new ItemStack(ModItems.SHADOW_CRYSTAL.get()));
+        give(p, new ItemStack(ModItems.ROARING_KEY.get()));
+        give(p, new ItemStack(ModItems.SOVEREIGN_EMBER.get()));
+    }
+
+    /** Start the Roaring with this player as the Usurper, wherever they are: a Fountain appears next to them. */
+    public static void devStart(ServerPlayer p) {
+        devBecome(p);
+        ServerLevel l = p.serverLevel();
+        BlockPos at = p.blockPosition().relative(p.getDirection(), 2);
+        l.setBlock(at, ModBlocks.FOUNTAIN_OF_DARKNESS.get().defaultBlockState(), 3);
+        reveal(p, l, at);
+    }
+
+    /** Jump to a stage (1-4). Stages 3+ transform the Usurper. */
+    public static void devStage(MinecraftServer s, int stage) {
+        RoaringData d = data(s);
+        if (d.phase != RoaringData.Phase.ACTIVE) return;
+        float[] at = {0, 0, 15.5f, 40.5f, 75.5f};
+        d.progress = at[Math.max(1, Math.min(4, stage))];
+        d.setDirty();
+        sync(s);
+    }
+
+    /** Skip straight to an ending: 1 = the Usurper wins, 2 = the survivors win. */
+    public static void devEnding(MinecraftServer s, int which) {
+        RoaringData d = data(s);
+        if (d.phase != RoaringData.Phase.ACTIVE) return;
+        if (which == 2 && !d.transformed) {
+            d.transformed = true;
+            ServerPlayer u = usurperPlayer(s);
+            if (u != null) applyForm(u, true);
+        }
+        startEnding(s, d, which);
+    }
+
+    /** Just the ending screen and credits song, for you only. */
+    public static void devCredits(ServerPlayer p, boolean dark) {
+        Net.toPlayer(p, new Net.RoaringCine(dark ? Net.RoaringCine.END_DARK : Net.RoaringCine.END_LIGHT,
+                dark ? CREDITS_DARK_TICKS : CREDITS_LIGHT_TICKS, p.getGameProfile().getName()));
+    }
+
+    public static void devSpawn(ServerPlayer p, String what) {
+        ServerLevel l = p.serverLevel();
+        Mob m = switch (what) {
+            case "wing" -> ModEntities.ROARING_WING.get().create(l);
+            case "herald" -> ModEntities.TITANS_HERALD.get().create(l);
+            default -> ModEntities.DARKNER_HUSK.get().create(l);
+        };
+        if (m == null) return;
+        Vec3 at = p.position().add(p.getLookAngle().multiply(4, 0, 4)).add(0, what.equals("wing") ? 6 : 0, 0);
+        m.moveTo(at.x, at.y, at.z, p.getYRot() + 180, 0);
+        m.finalizeSpawn(l, l.getCurrentDifficultyAt(m.blockPosition()), MobSpawnType.COMMAND, null, null);
+        l.addFreshEntity(m);
     }
 
     /** Back to nothing: no Usurper, no Roaring, normal sky (also clears a won world's corruption). */

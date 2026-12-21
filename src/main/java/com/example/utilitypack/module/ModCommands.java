@@ -192,6 +192,54 @@ public class ModCommands {
                     c.getSource().sendSuccess(() -> Component.literal("Roaring progress set."), false);
                     return 1;
                 })))
+                .then(Commands.literal("dev")
+                        .then(Commands.literal("become").executes(c -> {
+                            com.example.utilitypack.roaring.Roaring.devBecome(c.getSource().getPlayerOrException());
+                            c.getSource().sendSuccess(() -> Component.literal("You're the secret Usurper now."), false);
+                            return 1;
+                        }))
+                        .then(Commands.literal("items").executes(c -> {
+                            com.example.utilitypack.roaring.Roaring.devItems(c.getSource().getPlayerOrException());
+                            return 1;
+                        }))
+                        .then(Commands.literal("start").executes(c -> {
+                            com.example.utilitypack.roaring.Roaring.devStart(c.getSource().getPlayerOrException());
+                            c.getSource().sendSuccess(() -> Component.literal("The Roaring started with you as the Usurper."), false);
+                            return 1;
+                        }))
+                        .then(Commands.literal("stage").then(Commands.argument("stage", IntegerArgumentType.integer(1, 4)).executes(c -> {
+                            com.example.utilitypack.roaring.Roaring.devStage(c.getSource().getServer(), IntegerArgumentType.getInteger(c, "stage"));
+                            return 1;
+                        })))
+                        .then(Commands.literal("ending")
+                                .then(Commands.literal("usurper").executes(c -> {
+                                    com.example.utilitypack.roaring.Roaring.devEnding(c.getSource().getServer(), 1);
+                                    return 1;
+                                }))
+                                .then(Commands.literal("survivors").executes(c -> {
+                                    com.example.utilitypack.roaring.Roaring.devEnding(c.getSource().getServer(), 2);
+                                    return 1;
+                                })))
+                        .then(Commands.literal("credits")
+                                .then(Commands.literal("dark").executes(c -> {
+                                    com.example.utilitypack.roaring.Roaring.devCredits(c.getSource().getPlayerOrException(), true);
+                                    return 1;
+                                }))
+                                .then(Commands.literal("light").executes(c -> {
+                                    com.example.utilitypack.roaring.Roaring.devCredits(c.getSource().getPlayerOrException(), false);
+                                    return 1;
+                                })))
+                        .then(Commands.literal("spawn").then(Commands.argument("what", StringArgumentType.word())
+                                .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(List.of("husk", "wing", "herald"), b))
+                                .executes(c -> {
+                                    com.example.utilitypack.roaring.Roaring.devSpawn(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "what"));
+                                    return 1;
+                                })))
+                        .then(Commands.literal("pause").executes(c -> {
+                            com.example.utilitypack.roaring.Roaring.paused = !com.example.utilitypack.roaring.Roaring.paused;
+                            c.getSource().sendSuccess(() -> Component.literal("Roaring clock " + (com.example.utilitypack.roaring.Roaring.paused ? "paused" : "running")), false);
+                            return 1;
+                        })))
                 .then(Commands.literal("reset").executes(c -> {
                     com.example.utilitypack.roaring.Roaring.reset(c.getSource().getServer());
                     c.getSource().sendSuccess(() -> Component.literal("The Roaring was reset."), true);

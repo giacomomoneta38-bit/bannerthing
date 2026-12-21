@@ -57,6 +57,13 @@ public final class ModItems {
     public static final RegistryObject<net.minecraft.world.item.RecordItem> MUSIC_DISC_RAISE_UP_YOUR_BAT = ITEMS.register("music_disc_raise_up_your_bat",
             () -> new net.minecraft.world.item.RecordItem(7, ModSounds.RAISE_UP_YOUR_BAT,
                     new Item.Properties().stacksTo(1).rarity(Rarity.RARE), 2672));
+    /** Credits themes: only handed out when someone has sat through the end of the Roaring. */
+    public static final RegistryObject<net.minecraft.world.item.RecordItem> MUSIC_DISC_AGE_OF_DARKNESS = ITEMS.register("music_disc_age_of_darkness",
+            () -> new net.minecraft.world.item.RecordItem(13, ModSounds.CREDITS_DARK,
+                    new Item.Properties().stacksTo(1).rarity(Rarity.EPIC), 1068));
+    public static final RegistryObject<net.minecraft.world.item.RecordItem> MUSIC_DISC_LAST_LIGHT = ITEMS.register("music_disc_last_light",
+            () -> new net.minecraft.world.item.RecordItem(14, ModSounds.CREDITS_LIGHT,
+                    new Item.Properties().stacksTo(1).rarity(Rarity.EPIC), 1168));
     /** Music disc: "Thrash Machine" (54.9 s). */
     public static final RegistryObject<net.minecraft.world.item.RecordItem> MUSIC_DISC_THRASH_MACHINE = ITEMS.register("music_disc_thrash_machine",
             () -> new net.minecraft.world.item.RecordItem(9, ModSounds.THRASH_MACHINE,

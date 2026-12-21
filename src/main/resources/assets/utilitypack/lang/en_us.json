@@ -198,5 +198,9 @@
   "subtitles.utilitypack.rift_step": "Space tears",
   "subtitles.utilitypack.husk_idle": "Darkner Husk stutters",
   "subtitles.utilitypack.dark_pulse": "Darkness pulses",
-  "subtitles.utilitypack.usurper_reveal": "The Usurper is revealed"
+  "subtitles.utilitypack.usurper_reveal": "The Usurper is revealed",
+  "item.utilitypack.music_disc_age_of_darkness": "Music Disc",
+  "item.utilitypack.music_disc_age_of_darkness.desc": "The Age of Darkness",
+  "item.utilitypack.music_disc_last_light": "Music Disc",
+  "item.utilitypack.music_disc_last_light.desc": "The Last Light"
 }
