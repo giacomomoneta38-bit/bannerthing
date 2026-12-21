@@ -10,7 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/** /howcute: everyone online gets the pink "BEST FRIENDS <3" screen and the song; the pair glow with hearts. */
+/** /howcute: the two players and anyone within 30 blocks of them get the pink "BEST FRIENDS <3" screen and the song; the pair glow with hearts. */
 public class HowCute {
     public static final int TICKS = 397; // how_cute.ogg, 19.8 s
 
@@ -21,7 +21,14 @@ public class HowCute {
     public static void start(ServerPlayer a, ServerPlayer b) {
         PAIRS.add(new Pair(a.getUUID(), b.getUUID(), a.server.overworld().getGameTime() + TICKS));
         Net.HowCute msg = new Net.HowCute(a.getGameProfile().getName(), b.getGameProfile().getName(), TICKS);
-        for (ServerPlayer p : a.server.getPlayerList().getPlayers()) Net.toPlayer(p, msg);
+        // the pair, plus anyone within 30 blocks of either of them
+        for (ServerPlayer p : a.server.getPlayerList().getPlayers()) {
+            if (p == a || p == b || near(p, a) || near(p, b)) Net.toPlayer(p, msg);
+        }
+    }
+
+    private static boolean near(ServerPlayer p, ServerPlayer q) {
+        return p.level() == q.level() && p.distanceToSqr(q) <= 30 * 30;
     }
 
     @SubscribeEvent
