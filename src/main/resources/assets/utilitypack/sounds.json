@@ -358,5 +358,29 @@
         "stream": true
       }
     ]
+  },
+  "where_it_rained": {
+    "sounds": [
+      {
+        "name": "utilitypack:where_it_rained",
+        "stream": true
+      }
+    ]
+  },
+  "who_might_you_be": {
+    "sounds": [
+      {
+        "name": "utilitypack:who_might_you_be",
+        "stream": true
+      }
+    ]
+  },
+  "fireplace": {
+    "sounds": [
+      {
+        "name": "utilitypack:fireplace",
+        "stream": true
+      }
+    ]
   }
 }
