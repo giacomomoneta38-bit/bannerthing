@@ -78,6 +78,7 @@ public final class ClientEvents {
         SongLyrics.tick();
         SnowgraveClient.tick();
         PartyClient.tick();
+        JetsClient.tick();
         for (int i = 0; i < ClientSetup.USURPER_KEYS.length; i++) {
             while (ClientSetup.USURPER_KEYS[i].consumeClick()) {
                 if (mc.player != null && com.example.utilitypack.roaring.RoaringShared.isRevealedUsurper(mc.player))
@@ -130,6 +131,7 @@ public final class ClientEvents {
         SwordClient.renderHud(event.getGuiGraphics(), w, h, event.getPartialTick());
         SnowgraveClient.renderHud(event.getGuiGraphics(), w, h, event.getPartialTick());
         PartyClient.renderHud(event.getGuiGraphics(), w, h, event.getPartialTick());
+        JetsClient.renderHud(event.getGuiGraphics(), w, h, event.getPartialTick());
         RoaringClient.renderHud(event.getGuiGraphics(), w, h, event.getPartialTick());
         SongLyrics.render(event.getGuiGraphics(), w, h);
         CyberClient.renderScanHud(event.getGuiGraphics(), w, h, event.getPartialTick());
@@ -229,6 +231,7 @@ public final class ClientEvents {
         RoaringClient.reset();
         SnowgraveClient.reset();
         PartyClient.reset();
+        JetsClient.reset();
         MimicRenderer.clear();
         ClientPackets.reset();
         HoloMessages.clear();

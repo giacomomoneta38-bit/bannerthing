@@ -34,6 +34,9 @@ public final class ModItems {
     public static final RegistryObject<com.example.utilitypack.item.LancerBikeItem> LANCER_BIKE = ITEMS.register("lancer_bike",
             () -> new com.example.utilitypack.item.LancerBikeItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
 
+    public static final RegistryObject<com.example.utilitypack.item.RocketBootsItem> ROCKET_BOOTS = ITEMS.register("rocket_boots",
+            () -> new com.example.utilitypack.item.RocketBootsItem(new Item.Properties().rarity(Rarity.RARE)));
+
     /** /give only: no recipe, no creative tab. */
     public static final RegistryObject<FinalRideItem> FINAL_RIDE = ITEMS.register("final_ride",
             () -> new FinalRideItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));

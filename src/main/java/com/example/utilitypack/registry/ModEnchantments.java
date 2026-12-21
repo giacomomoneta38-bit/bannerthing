@@ -23,7 +23,27 @@ public final class ModEnchantments {
     /** Own category so no creative tab lists Parry books (tabs only list categories they know). */
     public static final EnchantmentCategory PARRY_SWORDS = EnchantmentCategory.create("UTILITYPACK_PARRY_SWORDS", i -> i instanceof SwordItem);
 
+    /** Boots: jump again in mid-air. */
+    public static final RegistryObject<Enchantment> DOUBLE_JUMP =
+            ENCHANTMENTS.register("double_jump", DoubleJumpEnchantment::new);
+
     private ModEnchantments() {}
+
+    public static class DoubleJumpEnchantment extends Enchantment {
+        public DoubleJumpEnchantment() {
+            super(Rarity.RARE, EnchantmentCategory.ARMOR_FEET, new EquipmentSlot[]{EquipmentSlot.FEET});
+        }
+
+        @Override
+        public int getMinCost(int level) {
+            return 20;
+        }
+
+        @Override
+        public int getMaxCost(int level) {
+            return 50;
+        }
+    }
 
     /**
      * Swords only. Parry I/II/III = 0.25 / 0.35 / 0.45 s window.

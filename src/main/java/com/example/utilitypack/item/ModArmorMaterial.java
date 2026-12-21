@@ -22,6 +22,7 @@ public enum ModArmorMaterial implements ArmorMaterial {
     DAWNGUARD("dawnguard", 40, new int[]{3, 6, 8, 3}, 20, SoundEvents.ARMOR_EQUIP_GOLD, 3.0f, 0.1f, () -> Ingredient.of(Items.GOLD_BLOCK)),
     DUSKBORNE("duskborne", 40, new int[]{3, 6, 8, 3}, 20, SoundEvents.ARMOR_EQUIP_NETHERITE, 3.0f, 0.1f, () -> Ingredient.of(Items.NETHERITE_INGOT)),
     GREEN_HAT("green_hat", 15, new int[]{1, 3, 4, 2}, 25, SoundEvents.ARMOR_EQUIP_LEATHER, 0f, 0f, () -> Ingredient.of(Items.LIME_WOOL)),
+    ROCKET("rocket", 20, new int[]{2, 5, 6, 2}, 0, SoundEvents.ARMOR_EQUIP_IRON, 0.5f, 0f, () -> Ingredient.of(Items.IRON_INGOT)),
     CROWN("crown", 0, new int[]{0, 0, 0, 0}, 0, SoundEvents.ARMOR_EQUIP_GOLD, 0f, 0f, () -> Ingredient.EMPTY);
 
     // durability per piece (boots, legs, chest, helmet) like vanilla

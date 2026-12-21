@@ -42,6 +42,7 @@ public class UtilityPack {
         ModBlocks.BLOCKS.register(modBus);
         ModBlocks.BLOCK_ENTITIES.register(modBus);
         ModItems.ITEMS.register(modBus);
+        com.example.utilitypack.registry.ModRecipes.SERIALIZERS.register(modBus);
         ModSounds.SOUNDS.register(modBus);
         ModEnchantments.ENCHANTMENTS.register(modBus);
         ModEntities.ENTITIES.register(modBus);
@@ -86,5 +87,6 @@ public class UtilityPack {
         MinecraftForge.EVENT_BUS.register(new com.example.utilitypack.module.Noelle());
         MinecraftForge.EVENT_BUS.register(new com.example.utilitypack.module.JaKidding());
         MinecraftForge.EVENT_BUS.register(new com.example.utilitypack.party.Parties());
+        MinecraftForge.EVENT_BUS.register(new com.example.utilitypack.module.Jets());
     }
 }

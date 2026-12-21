@@ -25,7 +25,7 @@ import java.util.function.Supplier;
 
 /** Everything the server and the client tell each other. The mod is required on both sides. */
 public final class Net {
-    private static final String PROTOCOL = "17";
+    private static final String PROTOCOL = "18";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
             .named(new ResourceLocation(UtilityPack.MODID, "main"))
@@ -124,6 +124,10 @@ public final class Net {
                 .encoder(PartyTextBox::encode).decoder(PartyTextBox::decode).consumerMainThread(PartyTextBox::handle).add();
         CHANNEL.messageBuilder(PartyMenuAction.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(PartyMenuAction::encode).decoder(PartyMenuAction::decode).consumerMainThread(PartyMenuAction::handle).add();
+        CHANNEL.messageBuilder(RocketThrust.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(RocketThrust::encode).decoder(RocketThrust::decode).consumerMainThread(RocketThrust::handle).add();
+        CHANNEL.messageBuilder(DoubleJump.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(DoubleJump::encode).decoder(DoubleJump::decode).consumerMainThread(DoubleJump::handle).add();
         CHANNEL.messageBuilder(JaronaCancel.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(JaronaCancel::encode).decoder(JaronaCancel::decode).consumerMainThread(JaronaCancel::handle).add();
         CHANNEL.messageBuilder(BikeHonk.class, id++, NetworkDirection.PLAY_TO_SERVER)
@@ -656,6 +660,27 @@ public final class Net {
         static void handle(PartyMenuAction m, Supplier<NetworkEvent.Context> ctx) {
             ServerPlayer p = ctx.get().getSender();
             if (p != null) com.example.utilitypack.party.Parties.menuAction(p, m.force(), m.name());
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** Rocket Boots jet power (0 = off). */
+    public record RocketThrust(float power) {
+        static void encode(RocketThrust m, FriendlyByteBuf b) { b.writeFloat(m.power); }
+        static RocketThrust decode(FriendlyByteBuf b) { return new RocketThrust(b.readFloat()); }
+        static void handle(RocketThrust m, Supplier<NetworkEvent.Context> ctx) {
+            ServerPlayer p = ctx.get().getSender();
+            if (p != null && Float.isFinite(m.power())) com.example.utilitypack.module.Jets.thrust(p, m.power());
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    public record DoubleJump() {
+        static void encode(DoubleJump m, FriendlyByteBuf b) {}
+        static DoubleJump decode(FriendlyByteBuf b) { return new DoubleJump(); }
+        static void handle(DoubleJump m, Supplier<NetworkEvent.Context> ctx) {
+            ServerPlayer p = ctx.get().getSender();
+            if (p != null) com.example.utilitypack.module.Jets.doubleJump(p);
             ctx.get().setPacketHandled(true);
         }
     }
