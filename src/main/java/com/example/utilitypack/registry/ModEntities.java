@@ -33,6 +33,9 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<com.example.utilitypack.entity.MimicKnight>> MIMIC_KNIGHT = ENTITIES.register("mimic_knight",
             () -> EntityType.Builder.<com.example.utilitypack.entity.MimicKnight>of(com.example.utilitypack.entity.MimicKnight::new, MobCategory.MONSTER)
                     .sized(0.6f, 1.8f).clientTrackingRange(8).build("mimic_knight"));
+    public static final RegistryObject<EntityType<com.example.utilitypack.entity.ThrownScythe>> THROWN_SCYTHE = ENTITIES.register("thrown_scythe",
+            () -> EntityType.Builder.<com.example.utilitypack.entity.ThrownScythe>of(com.example.utilitypack.entity.ThrownScythe::new, MobCategory.MISC)
+                    .sized(1.2f, 0.4f).clientTrackingRange(6).updateInterval(1).build("thrown_scythe"));
     public static final RegistryObject<EntityType<StaffBolt>> SUN_BOLT = bolt("sun_bolt", 0.3f, 2);
     public static final RegistryObject<EntityType<StaffBolt>> ECLIPSE_ORB = bolt("eclipse_orb", 0.5f, 2);
 

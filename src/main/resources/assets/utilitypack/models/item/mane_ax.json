@@ -1,0 +1,11 @@
+{
+ "loader": "forge:separate_transforms",
+ "base": {
+  "parent": "utilitypack:item/mane_ax_3d"
+ },
+ "perspectives": {
+  "gui": {
+   "parent": "utilitypack:item/mane_ax_icon"
+  }
+ }
+}

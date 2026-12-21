@@ -170,5 +170,10 @@
   "block.utilitypack.autumn_planks": "Autumn Planks",
   "block.utilitypack.asphalt": "Asphalt",
   "block.utilitypack.asphalt_line": "Asphalt Road Line",
-  "block.utilitypack.sidewalk": "Sidewalk"
+  "block.utilitypack.sidewalk": "Sidewalk",
+  "item.utilitypack.devilsknife": "Devilsknife",
+  "item.utilitypack.heroes_blade": "Heroes Blade",
+  "item.utilitypack.mane_ax": "Mane Ax",
+  "item.utilitypack.green_hat": "Green Hat",
+  "entity.utilitypack.thrown_scythe": "Devilsknife"
 }

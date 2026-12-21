@@ -66,33 +66,13 @@ public class MimicRenderer extends HumanoidMobRenderer<MimicKnight, PlayerModel<
     }
 
     private static ResourceLocation greyCopy(UUID id, ResourceLocation skin) {
-        try {
-            RenderSystem.assertOnRenderThread();
-            AbstractTexture tex = Minecraft.getInstance().getTextureManager().getTexture(skin);
-            tex.bind();
-            NativeImage img = new NativeImage(64, 64, false);
-            img.downloadTexture(0, false);
-            for (int y = 0; y < 64; y++) {
-                for (int x = 0; x < 64; x++) {
-                    int c = img.getPixelRGBA(x, y); // ABGR
-                    int a = (c >>> 24) & 0xFF, b = (c >>> 16) & 0xFF, g = (c >>> 8) & 0xFF, r = c & 0xFF;
-                    int l = (int) (0.3 * r + 0.59 * g + 0.11 * b);
-                    l = Math.min(255, Math.max(0, (int) ((l - 128) * 1.15 + 120))); // a touch of contrast, a touch darker
-                    img.setPixelRGBA(x, y, (a << 24) | (l << 16) | (l << 8) | l);
-                }
-            }
-            ResourceLocation rl = new ResourceLocation(UtilityPack.MODID, "mimic/" + id.toString().toLowerCase());
-            Minecraft.getInstance().getTextureManager().register(rl, new DynamicTexture(img));
-            GREY.put(id, rl);
-            return rl;
-        } catch (Exception ex) {
-            UtilityPack.LOGGER.warn("Couldn't make a grey mimic skin", ex);
-            GREY.put(id, skin);
-            return null;
-        }
+        ResourceLocation rl = GreySkins.get(skin);
+        GREY.put(id, rl);
+        return rl;
     }
 
     public static void clear() {
+        GreySkins.clear();
         GREY.clear();
         TRIES.clear();
     }

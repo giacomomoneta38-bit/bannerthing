@@ -1,0 +1,11 @@
+{
+ "loader": "forge:separate_transforms",
+ "base": {
+  "parent": "utilitypack:item/heroes_blade_3d"
+ },
+ "perspectives": {
+  "gui": {
+   "parent": "utilitypack:item/heroes_blade_icon"
+  }
+ }
+}

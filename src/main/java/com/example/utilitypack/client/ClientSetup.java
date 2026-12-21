@@ -56,6 +56,7 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.SUN_BOLT.get(), ctx -> new ThrownItemRenderer<>(ctx, 0.7f, true));
         event.registerEntityRenderer(ModEntities.FIRST_SOVEREIGN.get(), SovereignRenderer::new);
         event.registerEntityRenderer(ModEntities.MIMIC_KNIGHT.get(), MimicRenderer::new);
+        event.registerEntityRenderer(ModEntities.THROWN_SCYTHE.get(), ThrownScytheRenderer::new);
         event.registerEntityRenderer(ModEntities.ECLIPSE_ORB.get(), ctx -> new ThrownItemRenderer<>(ctx, 1.4f, true));
     }
 
@@ -70,6 +71,7 @@ public final class ClientSetup {
                 renderer.addLayer(new AmethystLayer(renderer));
                 renderer.addLayer(new CrownLayer(renderer));
                 renderer.addLayer(new RegaliaLayer(renderer));
+                renderer.addLayer(new GreenHatLayer(renderer));
             }
         }
     }

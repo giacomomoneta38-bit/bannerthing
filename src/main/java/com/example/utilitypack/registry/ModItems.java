@@ -125,6 +125,14 @@ public final class ModItems {
             () -> new net.minecraft.world.item.BlockItem(ModBlocks.ASPHALT_LINE.get(), new Item.Properties()));
     public static final RegistryObject<net.minecraft.world.item.BlockItem> SIDEWALK = ITEMS.register("sidewalk",
             () -> new net.minecraft.world.item.BlockItem(ModBlocks.SIDEWALK.get(), new Item.Properties()));
+    public static final RegistryObject<Item> DEVILSKNIFE = ITEMS.register("devilsknife",
+            () -> new com.example.utilitypack.item.delta.DeltaWeapon(com.example.utilitypack.item.delta.DeltaWeapon.Kind.DEVILSKNIFE,
+                    net.minecraft.world.item.Tiers.NETHERITE, 4, -2.8f));
+    public static final RegistryObject<Item> HEROES_BLADE = ITEMS.register("heroes_blade",
+            () -> new com.example.utilitypack.item.delta.DeltaWeapon(com.example.utilitypack.item.delta.DeltaWeapon.Kind.HEROES_BLADE,
+                    net.minecraft.world.item.Tiers.DIAMOND, 4, -2.4f));
+    public static final RegistryObject<Item> MANE_AX = ITEMS.register("mane_ax", com.example.utilitypack.item.delta.ManeAxItem::new);
+    public static final RegistryObject<Item> GREEN_HAT = ITEMS.register("green_hat", com.example.utilitypack.item.delta.GreenHatItem::new);
     public static final RegistryObject<Item> CHRONOS = ITEMS.register("chronos",
             () -> new com.example.utilitypack.item.sword.ChronosItem(new Item.Properties()));
     public static final RegistryObject<Item> HEART_OF_DUSK = ITEMS.register("heart_of_dusk",
