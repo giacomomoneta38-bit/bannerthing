@@ -31,6 +31,7 @@ public final class ModTabs {
                 out.accept(ModItems.GENIUS.get());
                 out.accept(ModItems.SALESMAN.get());
                 out.accept(ModItems.AMBIENCE_BLOCK.get());
+                out.accept(ModItems.MUSIC_DISC_RAISE_UP_YOUR_BAT.get());
             })
             .build());
 

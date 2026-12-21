@@ -22,6 +22,7 @@ public final class Songs {
             new Entry("Spider-Man", "utilitypack:spiderman"),
             new Entry("jackmew", "utilitypack:jack_mew"),
             new Entry("mewjack", "utilitypack:mew_jack"),
+            new Entry("Raise Up Your Bat!", "utilitypack:raise_up_your_bat"),
             new Entry("Disc: 13", "minecraft:music_disc.13"),
             new Entry("Disc: cat", "minecraft:music_disc.cat"),
             new Entry("Disc: blocks", "minecraft:music_disc.blocks"),

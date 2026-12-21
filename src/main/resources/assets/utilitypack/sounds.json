@@ -326,5 +326,13 @@
         "stream": true
       }
     ]
+  },
+  "raise_up_your_bat": {
+    "sounds": [
+      {
+        "name": "utilitypack:raise_up_your_bat",
+        "stream": true
+      }
+    ]
   }
 }

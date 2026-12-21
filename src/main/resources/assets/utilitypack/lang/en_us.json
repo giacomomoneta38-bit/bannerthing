@@ -69,5 +69,7 @@
   "block.utilitypack.ambience_block": "Ambience Block",
   "subtitles.utilitypack.how_cute": "How cute",
   "subtitles.utilitypack.jack_mew": "Music",
-  "subtitles.utilitypack.mew_jack": "Music"
+  "subtitles.utilitypack.mew_jack": "Music",
+  "item.utilitypack.music_disc_raise_up_your_bat": "Music Disc",
+  "item.utilitypack.music_disc_raise_up_your_bat.desc": "Raise Up Your Bat!"
 }

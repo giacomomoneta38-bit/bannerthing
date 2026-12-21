@@ -53,6 +53,11 @@ public final class ModItems {
     public static final RegistryObject<net.minecraft.world.item.BlockItem> AMBIENCE_BLOCK = ITEMS.register("ambience_block",
             () -> new net.minecraft.world.item.BlockItem(ModBlocks.AMBIENCE.get(), new Item.Properties().rarity(Rarity.EPIC)));
 
+    /** Music disc: "Raise Up Your Bat!" (133.6 s). */
+    public static final RegistryObject<net.minecraft.world.item.RecordItem> MUSIC_DISC_RAISE_UP_YOUR_BAT = ITEMS.register("music_disc_raise_up_your_bat",
+            () -> new net.minecraft.world.item.RecordItem(7, ModSounds.RAISE_UP_YOUR_BAT,
+                    new Item.Properties().stacksTo(1).rarity(Rarity.RARE), 2672));
+
     // admin items (not obtainable in survival)
     public static final RegistryObject<BullyItem> BULLY = ITEMS.register("bully",
             () -> new BullyItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));

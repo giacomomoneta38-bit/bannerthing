@@ -44,6 +44,7 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> OMEGA_POWERING_UP = make("omega_powering_up");
     public static final RegistryObject<SoundEvent> EVIL_MESSAGE = make("evil_message");
     public static final RegistryObject<SoundEvent> HOW_CUTE = make("how_cute");
+    public static final RegistryObject<SoundEvent> RAISE_UP_YOUR_BAT = make("raise_up_your_bat");
     /** Not used by anything: /playsound utilitypack:spiderman ... */
     public static final RegistryObject<SoundEvent> SPIDERMAN = make("spiderman");
 
