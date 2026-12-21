@@ -126,6 +126,17 @@ public class ModCommands {
                                     c.getSource().sendSuccess(() -> Component.literal(boss + " music: " + label), true);
                                     return 1;
                                 }))));
+        d.register(Commands.literal("howcute")
+                .requires(s -> s.hasPermission(OP))
+                .then(Commands.argument("first", EntityArgument.player())
+                        .then(Commands.argument("second", EntityArgument.player())
+                                .executes(c -> {
+                                    ServerPlayer a = EntityArgument.getPlayer(c, "first");
+                                    ServerPlayer b = EntityArgument.getPlayer(c, "second");
+                                    HowCute.start(a, b);
+                                    c.getSource().sendSuccess(() -> Component.literal("How cute."), true);
+                                    return 1;
+                                }))));
         d.register(Commands.literal("juggernaut")
                 .requires(s -> s.hasPermission(OP))
                 .executes(c -> {

@@ -25,7 +25,7 @@ import java.util.function.Supplier;
 
 /** Everything the server and the client tell each other. The mod is required on both sides. */
 public final class Net {
-    private static final String PROTOCOL = "8";
+    private static final String PROTOCOL = "9";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
             .named(new ResourceLocation(UtilityPack.MODID, "main"))
@@ -86,6 +86,8 @@ public final class Net {
                 .encoder(AmbienceSet::encode).decoder(AmbienceSet::decode).consumerMainThread(AmbienceSet::handle).add();
         CHANNEL.messageBuilder(BossSongs.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(BossSongs::encode).decoder(BossSongs::decode).consumerMainThread(BossSongs::handle).add();
+        CHANNEL.messageBuilder(HowCute.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(HowCute::encode).decoder(HowCute::decode).consumerMainThread(HowCute::handle).add();
         CHANNEL.messageBuilder(Zone.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(Zone::encode).decoder(Zone::decode).consumerMainThread(Zone::handle).add();
         CHANNEL.messageBuilder(Trail.class, id++, NetworkDirection.PLAY_TO_CLIENT)
@@ -229,6 +231,16 @@ public final class Net {
         static BossSongs decode(FriendlyByteBuf b) { return new BossSongs(b.readUtf(256), b.readUtf(256)); }
         static void handle(BossSongs m, Supplier<NetworkEvent.Context> ctx) {
             DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.example.utilitypack.client.WorldMusic.bossSongs(m.dragon(), m.wither()));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** /howcute: pink frame, floating hearts and "BEST FRIENDS <3" for these two. */
+    public record HowCute(String a, String b, int ticks) {
+        static void encode(HowCute m, FriendlyByteBuf buf) { buf.writeUtf(m.a, 64); buf.writeUtf(m.b, 64); buf.writeVarInt(m.ticks); }
+        static HowCute decode(FriendlyByteBuf buf) { return new HowCute(buf.readUtf(64), buf.readUtf(64), buf.readVarInt()); }
+        static void handle(HowCute m, Supplier<NetworkEvent.Context> ctx) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.example.utilitypack.client.HowCuteClient.show(m.a(), m.b(), m.ticks()));
             ctx.get().setPacketHandled(true);
         }
     }

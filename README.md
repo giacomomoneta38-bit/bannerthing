@@ -35,6 +35,7 @@ Install the jar on the **server and every client** (it has client visuals, a key
 - **/evilmessage `<targets> <text>`** [op]: a Deltarune-style message (dark haze, big white letters typed slowly) with its sound.
 - **Boss music**: a song plays while you're near the Ender Dragon or a Wither. Defaults are the Omega Flowery theme and the Bully rage theme; change them with `/bossmusic <dragon|wither> <song|none>` [op].
 - **Ambience Block** (creative / commands only): right-click (creative or op) to pick a song, a radius (1-100) and a volume. Everyone inside the radius hears it, with fades in and out.
+- **/howcute `<player> <player>`** [op]: everyone gets a pink screen frame, floating hearts and "BEST FRIENDS <3" with both names while the song plays. The pair get heart particles.
 - Creative tab "Utility Pack" has every item.
 
 Config: `config/utilitypack-common.toml`.

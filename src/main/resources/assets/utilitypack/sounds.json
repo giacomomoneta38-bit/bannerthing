@@ -299,5 +299,14 @@
         "name": "utilitypack:evil_message"
       }
     ]
+  },
+  "how_cute": {
+    "subtitle": "subtitles.utilitypack.how_cute",
+    "sounds": [
+      {
+        "name": "utilitypack:how_cute",
+        "stream": true
+      }
+    ]
   }
 }
