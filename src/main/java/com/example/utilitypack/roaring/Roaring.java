@@ -186,6 +186,32 @@ public class Roaring {
             if (op.hasPermissions(2) && op != p) op.sendSystemMessage(Component.literal("[Roaring] " + d.usurperName + " accepted.").withStyle(ChatFormatting.DARK_GRAY));
         }
         objectives(p);
+        give(p, guide());
+    }
+
+    private static final String[] GUIDE = {
+            "You said yes.\n\nGood. I knew you would.\n\nKeep this close and keep it hidden. They must never read it. Lose it, and I will simply write it again.",
+            "§4THE GIFTS§r\n\nBring three things to my Fountain:\n\n§8-§r A Shadow Crystal. Echo shards, crying obsidian, amethyst. Shape it yourself.\n§8-§r The Key. It is somewhere in this world. Even I cannot see where.",
+            "§8-§r The Sovereign's Ember. The First Sovereign carries it in his chest. Help them kill him. Smile while you do it.\n\nThen find my Fountain, and touch the water.",
+            "§4THE SIGNS§r\n\nThe moment you touch it, they will know your name. Do not run.\n\nThe Roaring only grows while you walk this world. Leave, and it waits for you.",
+            "Every creature of mine they slay pushes it back. Every blow against my Fountain cracks it. Guard it.\n\n§4THE DARKNESS§r\nAt the second stage I give you hands:\n§5[J]§r Dark Pulse\n§5[K]§r Rift Step",
+            "§4THE ROARING§r\n\nAt the third stage you become what you truly are.\n\n§5[N]§r Titan's Grasp\n§5[U]§r World Corruption\n§5[Y]§r Summon\n\nMy Herald will stand at the Fountain.",
+            "§4THE TITANS§r\n\nAt the fourth stage they arrive. Then you only have to last.\n\nIf they break your true form, it is over for you. If the sky fills, it is over for them.",
+            "One warning.\n\nIf one of them is willing to give everything, truly everything, in one last ride...\n\nI cannot promise what happens next.\n\nDo not let them.",
+            "§4AFTER§r\n\nIf you win, the world stays ours.\n\nIf you ever regret it, return to my Fountain wearing your horns, kneel, and touch the water.\n\nI will listen. Once."
+    };
+
+    /** The Usurper's book: the darkness explaining, in its own voice, how this goes. */
+    public static ItemStack guide() {
+        ItemStack b = new ItemStack(net.minecraft.world.item.Items.WRITTEN_BOOK);
+        CompoundTag t = b.getOrCreateTag();
+        t.putString("title", "What the Dark Remembers");
+        t.putString("author", "???");
+        t.putInt("generation", 3); // "Tattered": it can't be copied
+        net.minecraft.nbt.ListTag pages = new net.minecraft.nbt.ListTag();
+        for (String page : GUIDE) pages.add(net.minecraft.nbt.StringTag.valueOf(Component.Serializer.toJson(Component.literal(page))));
+        t.put("pages", pages);
+        return b;
     }
 
     /** The Usurper's private to-do list. */
@@ -211,6 +237,20 @@ public class Roaring {
     /** Someone used the Fountain of Darkness. */
     public static void useFountain(ServerPlayer p, ServerLevel l, BlockPos pos) {
         RoaringData d = data(p.server);
+        if (d.phase == RoaringData.Phase.CORRUPTED && isUsurper(p)) {
+            boolean horns = p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).is(ModItems.USURPER_HORNS.get());
+            if (!horns || !p.isShiftKeyDown()) {
+                p.displayClientMessage(Component.literal(horns ? "Kneel, if you mean it." : "Come back wearing your horns.")
+                        .withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC), true);
+                return;
+            }
+            if (revertT < 0) {
+                revertT = 0;
+                revertAt = pos;
+                revertLevel = l;
+            }
+            return;
+        }
         if (d.phase != RoaringData.Phase.SECRET || !isUsurper(p)) {
             p.displayClientMessage(Component.literal("The water is still and black.").withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC), true);
             return;
@@ -330,6 +370,7 @@ public class Roaring {
             case ENDING -> tickEnding(s, d);
             case CORRUPTED -> {
                 if (now % 40 == 0) sync(s);
+                if (revertT >= 0) tickRevert(s, d);
             }
             default -> {
                 if (progressBar != null) removeBars();
@@ -339,7 +380,7 @@ public class Roaring {
 
     private static void tickActive(MinecraftServer s, RoaringData d, long now) {
         ServerPlayer u = usurperPlayer(s);
-        if (u != null && !paused) { // the clock only runs with the Usurper around (and when a dev hasn't frozen it)
+        if (u != null && !paused && rideHero == null) { // the clock only runs with the Usurper around (and when a dev hasn't frozen it)
             d.progress = Math.min(100f, d.progress + PER_TICK);
             d.setDirty();
         }
@@ -353,7 +394,14 @@ public class Roaring {
             return;
         }
         // keep the transformed Usurper transformed (relogs, deaths before stage 3 etc.)
-        if (u != null && d.transformed && now % 20 == 0) applyForm(u, true);
+        if (crackedFor > 0) crackedFor--;
+        if (u != null && d.transformed && now % 20 == 0) {
+            applyForm(u, true);
+            if (crackedFor > 0) { // the hero's punch broke the armor for a while
+                modifier(u, Attributes.ARMOR, ARMOR_ID, "Usurper", 10, false);
+                modifier(u, Attributes.KNOCKBACK_RESISTANCE, KB_ID, "Usurper", 0.6, false);
+            }
+        }
 
         ServerLevel fl = fountainLevel(s);
         if (fl != null && d.fountain != null && now % 4 == 0 && fl.isLoaded(d.fountain)) fountainFx(fl, d, now);
@@ -630,7 +678,9 @@ public class Roaring {
                 reward(u, "age_of_darkness");
                 u.getPersistentData().putString("utilitypack_title", "The One Who Started It All");
                 u.refreshDisplayName();
-                give(u, new ItemStack(ModItems.USURPER_HORNS.get()));
+                if (u.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).isEmpty())
+                    u.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new ItemStack(ModItems.USURPER_HORNS.get()));
+                else give(u, new ItemStack(ModItems.USURPER_HORNS.get()));
                 u.sendSystemMessage(line("You are The One Who Started It All.", ChatFormatting.DARK_RED, ChatFormatting.BOLD));
             }
             killRoaringMobs(s);
@@ -896,6 +946,110 @@ public class Roaring {
         sync(s);
     }
 
+    // ------------------------------------------------------------------ the Usurper lets go
+
+    private static int revertT = -1;
+    private static BlockPos revertAt;
+    private static ServerLevel revertLevel;
+
+    private static void tickRevert(MinecraftServer s, RoaringData d) {
+        int t = revertT++;
+        ServerPlayer u = usurperPlayer(s);
+        Vec3 c = revertAt == null ? null : Vec3.atCenterOf(revertAt);
+        if (u != null && t < 120) {
+            u.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, 10, false, false, false));
+            u.setShiftKeyDown(true);
+        }
+        if (t == 0) {
+            titleAll(s, Component.empty(), line("The Fountain is listening.", ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC), 50);
+            if (u != null) u.sendSystemMessage(line("...Are you sure?", ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC));
+        }
+        if (c != null && revertLevel != null && t % 5 == 0 && t < 120) {
+            revertLevel.sendParticles(ParticleTypes.END_ROD, c.x, c.y + 1, c.z, 10 + t / 4, 0.6, 1.5 + t / 40.0, 0.6, 0.08);
+            revertLevel.sendParticles(DARK, c.x, c.y + 1, c.z, 30, 1.2, 1.2, 1.2, 0);
+            if (t % 20 == 0) revertLevel.playSound(null, c.x, c.y, c.z, SoundEvents.BEACON_AMBIENT, SoundSource.BLOCKS, 3f, 0.5f + t / 200f);
+        }
+        if (t == 60) {
+            chatAll(s, line(d.usurperName + " let go.", ChatFormatting.GOLD, ChatFormatting.ITALIC));
+            for (ServerPlayer p : s.getPlayerList().getPlayers()) p.playNotifySound(SoundEvents.BEACON_ACTIVATE, SoundSource.MASTER, 1f, 0.6f);
+        }
+        if (t >= 120) {
+            revertT = -1;
+            if (revertLevel != null && revertAt != null) {
+                revertLevel.setBlock(revertAt, ModBlocks.SEALED_FOUNTAIN.get().defaultBlockState(), 3);
+                revertLevel.sendParticles(ParticleTypes.FLASH, c.x, c.y + 1, c.z, 3, 0.2, 0.2, 0.2, 0);
+                revertLevel.playSound(null, c.x, c.y, c.z, SoundEvents.TOTEM_USE, SoundSource.BLOCKS, 2f, 0.8f);
+            }
+            if (u != null) {
+                u.setShiftKeyDown(false);
+                u.getPersistentData().putString("utilitypack_title", "The One Who Let Go");
+                u.sendSystemMessage(line("The dark is quiet. You are The One Who Let Go.", ChatFormatting.GOLD));
+            }
+            titleAll(s, line("THE SKY REMEMBERS", ChatFormatting.GOLD, ChatFormatting.BOLD), line("The Roaring is undone.", ChatFormatting.GRAY), 70);
+            reset(s);
+        }
+    }
+
+    // ------------------------------------------------------------------ a hero's last ride (Final Ride during stage 4)
+
+    private static UUID rideHero;
+    private static int crackedFor;
+
+    /** Called when someone starts Final Ride. True if this is the special stage-4 ride. */
+    public static boolean heroRide(ServerPlayer hero) {
+        RoaringData d = data(hero.server);
+        if (d.phase != RoaringData.Phase.ACTIVE || d.stage() < 4 || isUsurper(hero) || rideHero != null) return false;
+        rideHero = hero.getUUID();
+        MinecraftServer s = hero.server;
+        cine(s, Net.RoaringCine.HERO_RIDE, 0, hero.getUUID().toString());
+        titleAll(s, Component.empty(), line(hero.getGameProfile().getName() + " rides one last time.", ChatFormatting.GOLD, ChatFormatting.ITALIC), 60);
+        ServerPlayer u = usurperPlayer(s);
+        if (u != null) u.displayClientMessage(line("...No. Not this.", ChatFormatting.DARK_RED, ChatFormatting.ITALIC), true);
+        return true;
+    }
+
+    public static boolean heroRiding() {
+        return rideHero != null;
+    }
+
+    /** The ride is over (the hero is gone). hitUsurper: they reached the Usurper in time. */
+    public static void heroRideEnd(ServerPlayer hero, boolean hitUsurper) {
+        if (rideHero == null || !rideHero.equals(hero.getUUID())) return;
+        rideHero = null;
+        MinecraftServer s = hero.server;
+        RoaringData d = data(s);
+        String name = hero.getGameProfile().getName();
+        cine(s, Net.RoaringCine.HERO_FALTER, hitUsurper ? 1 : 0, "");
+        for (ServerPlayer p : s.getPlayerList().getPlayers()) {
+            p.playNotifySound(SoundEvents.BEACON_ACTIVATE, SoundSource.MASTER, 1f, 1.4f);
+            p.playNotifySound(SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 0.8f, 0.6f);
+            if (p == hero || isUsurper(p)) continue;
+            // what they left behind
+            p.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 600, 1));
+            p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 600, 0));
+            p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 600, 0));
+        }
+        if (d.phase != RoaringData.Phase.ACTIVE) return; // the punch already ended it
+        pushBack(s, hitUsurper ? 20f : 10f);
+        titleAll(s, line("THE ROARING FALTERS", ChatFormatting.GOLD, ChatFormatting.BOLD),
+                line(hitUsurper ? name + " struck the Usurper's heart." : name + " gave everything.", ChatFormatting.YELLOW), 80);
+        chatAll(s, line(name + "'s light lingers with you.", ChatFormatting.GOLD, ChatFormatting.ITALIC));
+        ServerPlayer u = usurperPlayer(s);
+        if (hitUsurper && u != null) {
+            crackedFor = 600;
+            u.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 600, 1));
+            u.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 600, 0));
+            u.addEffect(new MobEffectInstance(MobEffects.GLOWING, 600, 0));
+            u.sendSystemMessage(line("Your armor is cracked. It will mend.", ChatFormatting.DARK_RED, ChatFormatting.ITALIC));
+        }
+        sync(s);
+    }
+
+    /** One of the hero's frozen punches just landed on the Usurper. */
+    public static boolean isRideTarget(LivingEntity e) {
+        return rideHero != null && e instanceof ServerPlayer p && isUsurper(p);
+    }
+
     // ------------------------------------------------------------------ dev tools
 
     /** Make this player the (secret) Usurper right away, no offer screen. */
@@ -907,6 +1061,7 @@ public class Roaring {
         d.usurperName = p.getGameProfile().getName();
         d.setDirty();
         objectives(p);
+        give(p, guide());
     }
 
     public static void devItems(ServerPlayer p) {
@@ -976,6 +1131,9 @@ public class Roaring {
         }
         killRoaringMobs(s);
         removeBars();
+        rideHero = null;
+        crackedFor = 0;
+        revertT = -1;
         d.clear();
         for (ServerPlayer p : s.getPlayerList().getPlayers()) {
             p.refreshDisplayName();

@@ -55,6 +55,7 @@ public class FinalRide {
         final ServerLevel level;
         final Map<UUID, Punch> punched = new LinkedHashMap<>();
         int t;
+        boolean roaring; // stage 4 of the Roaring: the hero's last ride
 
         Ride(ServerPlayer owner) {
             this.owner = owner;
@@ -67,6 +68,7 @@ public class FinalRide {
     public static boolean start(ServerPlayer p) {
         if (active != null || TimeSlow.isFrozen(p)) return false;
         active = new Ride(p);
+        active.roaring = com.example.utilitypack.roaring.Roaring.heroRide(p);
         TimeSlow.setStop(p);
         Net.toLevel(p, new Net.Zone(p.getId(), true, 1.0E7f, 1.0f, true));
         Net.toLevel(p, new Net.FinalRideFx(Net.FinalRideFx.START, ""));
@@ -89,11 +91,12 @@ public class FinalRide {
         if (r.t == BLACK_AT) send(r, Net.FinalRideFx.BLACK, "");
         else if (r.t == LINE1_AT) send(r, Net.FinalRideFx.LINE, "I wish we could go to the moon...");
         else if (r.t == LINE2_AT) send(r, Net.FinalRideFx.LINE, "Together.");
-        else if (r.t == KILL_AT && r.owner.isAlive()) {
+        else if (r.roaring && r.t == LINE2_AT + 60) send(r, Net.FinalRideFx.LINE, "\u00a76Shine on. Without me.");
+        else if (r.t == KILL_AT + (r.roaring ? 60 : 0) && r.owner.isAlive()) {
             DamageSource src = new DamageSource(r.level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(DEATH));
             r.owner.hurt(src, Float.MAX_VALUE);
             if (r.owner.isAlive()) r.owner.kill();
-        } else if (r.t >= END_AT) end(r);
+        } else if (r.t >= END_AT + (r.roaring ? 60 : 0)) end(r);
     }
 
     private static void send(Ride r, byte phase, String text) {
@@ -118,6 +121,19 @@ public class FinalRide {
             Vec3 at = target.getBoundingBox().getCenter();
             r.level.playSound(null, at.x, at.y, at.z, ModSounds.DONUT.get(), SoundSource.PLAYERS, 1.5f, 1.0f);
             r.level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y, at.z, 1, 0, 0, 0, 0);
+            if (r.roaring && com.example.utilitypack.roaring.Roaring.isRideTarget(target)) {
+                r.level.sendParticles(ParticleTypes.END_ROD, at.x, at.y, at.z, 120, 0.4, 0.6, 0.4, 0.35);
+                r.level.sendParticles(ParticleTypes.FLASH, at.x, at.y, at.z, 3, 0.2, 0.2, 0.2, 0);
+                r.level.playSound(null, at.x, at.y, at.z, net.minecraft.sounds.SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 2f, 0.7f);
+            }
+        }
+        if (r.roaring) {
+            boolean hit = false;
+            for (UUID id : r.punched.keySet()) {
+                Entity e = r.level.getEntity(id);
+                if (e instanceof LivingEntity le && com.example.utilitypack.roaring.Roaring.isRideTarget(le)) hit = true;
+            }
+            com.example.utilitypack.roaring.Roaring.heroRideEnd(r.owner, hit);
         }
     }
 
@@ -138,6 +154,11 @@ public class FinalRide {
         Vec3 dir = new Vec3(d.x, 0, d.z);
         dir = dir.lengthSqr() < 1e-4 ? r.owner.getLookAngle() : dir.normalize();
         r.punched.put(target.getUUID(), new Punch(target.getId(), dir, target.getMaxHealth() * 0.5f + 15f));
+        if (r.roaring && com.example.utilitypack.roaring.Roaring.isRideTarget(target)) {
+            Vec3 c = target.getBoundingBox().getCenter();
+            r.level.sendParticles(ParticleTypes.END_ROD, c.x, c.y, c.z, 40, 0.3, 0.5, 0.3, 0.2);
+            r.level.playSound(null, c.x, c.y, c.z, net.minecraft.sounds.SoundEvents.BELL_BLOCK, SoundSource.PLAYERS, 2f, 0.5f);
+        }
 
         Vec3 at = target.getBoundingBox().getCenter();
         r.level.playSound(null, at.x, at.y, at.z, ModSounds.HEAVY_PUNCH.get(), SoundSource.PLAYERS, 1.5f, 1.0f);

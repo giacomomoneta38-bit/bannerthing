@@ -48,6 +48,11 @@ public final class RoaringClient {
     private static int fadeTicks, fadeTotal;
     private static int revealTicks, revealTotal;
     private static int corruptTicks;
+    /** A hero's last ride (Final Ride at stage 4): the sky turns gold, then the Titans flinch. */
+    private static boolean heroRide;
+    private static float gold, prevGold;
+    private static int falterTicks;
+    private static final int FALTER = 220;
     private static int focusTicks;
     private static UUID focus;
     private static byte endKind = -1;
@@ -90,6 +95,8 @@ public final class RoaringClient {
             climax = false;
             finalForm = false;
         }
+        // once it's over the Usurper's armor is gone (only the horns they were given stay)
+        if (RoaringShared.corrupted()) finalForm = false;
         Minecraft mc = Minecraft.getInstance();
         // names above heads follow the state ("THE USURPER" on, then off again)
         if (mc.level != null) for (Player p : mc.level.players()) p.refreshDisplayName();
@@ -117,6 +124,15 @@ public final class RoaringClient {
             }
             case Net.RoaringCine.FINAL_FORM -> finalForm = true;
             case Net.RoaringCine.CORRUPT -> corruptTicks = ticks;
+            case Net.RoaringCine.HERO_RIDE -> {
+                heroRide = true;
+                stopMusic(); // let the ride's own song be the only thing playing
+            }
+            case Net.RoaringCine.HERO_FALTER -> {
+                heroRide = false;
+                falterTicks = FALTER;
+                if (ticks == 1) Minecraft.getInstance().gameRenderer.displayItemActivation(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TOTEM_OF_UNDYING));
+            }
             case Net.RoaringCine.END_DARK, Net.RoaringCine.END_LIGHT, Net.RoaringCine.END_DEFEAT -> {
                 endKind = kind;
                 endTicks = endTotal = ticks;
@@ -138,6 +154,9 @@ public final class RoaringClient {
                 climax = false;
                 finalForm = false;
                 corruptTicks = 0;
+                heroRide = false;
+                falterTicks = 0;
+                gold = prevGold = 0;
             }
             default -> { }
         }
@@ -156,6 +175,10 @@ public final class RoaringClient {
     public static void tick() {
         Minecraft mc = Minecraft.getInstance();
         prevDark = dark;
+        prevGold = gold;
+        if (falterTicks > 0) falterTicks--;
+        float goldWant = heroRide ? 1f : falterTicks > 0 ? falterTicks / (float) FALTER : 0f;
+        gold += Mth.clamp(goldWant - gold, -0.02f, 0.03f);
         if (mc.level == null || mc.player == null) return;
         int stage = RoaringShared.stage;
         float target = switch (stage) {
@@ -208,7 +231,7 @@ public final class RoaringClient {
 
         // music
         SoundEvent want = null;
-        if ((RoaringShared.active() || climax) && !musicStopped) {
+        if ((RoaringShared.active() || climax) && !musicStopped && !heroRide) {
             boolean fight = (RoaringShared.transformed() || RoaringShared.stage >= 3) && !climax && !RoaringShared.usurperWinning();
             want = fight ? ModSounds.USURPER_FIGHT.get() : ModSounds.THE_ROARING.get();
         }
@@ -276,7 +299,8 @@ public final class RoaringClient {
         BufferBuilder bb = Tesselator.getInstance().getBuilder();
         if (k > 0.01f) {
             boolean black = RoaringShared.usurperWinning() && RoaringShared.endingTick < 100;
-            float r0 = black ? 0 : 0.32f, g0 = 0.02f, b0 = black ? 0 : 0.2f;   // deep red-purple
+            float gk = Mth.lerp(partial, prevGold, gold) * 0.75f;
+            float r0 = black ? 0 : Mth.lerp(gk, 0.32f, 0.85f), g0 = Mth.lerp(gk, 0.02f, 0.6f), b0 = black ? 0 : Mth.lerp(gk, 0.2f, 0.18f);   // deep red-purple (gold while a hero rides)
             bb.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
             float s = 90;
             float[][] faces = {{-s, -s, -s, s, -s, -s, s, s, -s, -s, s, -s}, {-s, -s, s, s, -s, s, s, s, s, -s, s, s},
@@ -310,7 +334,10 @@ public final class RoaringClient {
             double ang = Math.toRadians(35 + t * 90 + Math.sin(time * 0.002 + t) * 3);
             Vector3f dir = new Vector3f((float) Math.cos(ang), 0, (float) Math.sin(ang));
             Vector3f right = new Vector3f(-dir.z, 0, dir.x);
-            float d = 85, base = -25, sway = (float) Math.sin(time * 0.01 + t * 1.7) * 1.5f;
+            float gk = Mth.lerp(partial, prevGold, gold);
+            // they flinch back when the hero's ride ends, then slowly stand up again
+            float flinch = falterTicks > 0 ? (float) Math.sin(Math.min(1f, (FALTER - falterTicks + partial) / 12f) * Math.PI / 2) * (falterTicks / (float) FALTER) : 0;
+            float d = 85 + flinch * 25, base = -25 - flinch * 18, sway = (float) Math.sin(time * 0.01 + t * 1.7) * 1.5f * (heroRide ? 0 : 1);
             float h = 60 * size;
             // legs, body, shoulders, head, arms (all in the plane facing you)
             quad(bb, m, dir, right, d, -0.22f * h, -0.05f * h, base, base + 0.42f * h, 0.03f, alpha);
@@ -323,8 +350,9 @@ public final class RoaringClient {
             if (arrived) {
                 float y = base + 0.95f * h;
                 float pulse = 0.7f + 0.3f * (float) Math.sin(time * 0.1 + t);
-                quadC(bb, m, dir, right, d - 0.5f, -0.06f * h + sway * 1.2f, -0.02f * h + sway * 1.2f, y - 0.015f * h, y + 0.015f * h, pulse, 0.05f, 0.05f, 1f);
-                quadC(bb, m, dir, right, d - 0.5f, 0.02f * h + sway * 1.2f, 0.06f * h + sway * 1.2f, y - 0.015f * h, y + 0.015f * h, pulse, 0.05f, 0.05f, 1f);
+                float er = Mth.lerp(gk, pulse, 1f), eg = Mth.lerp(gk, 0.05f, 0.85f), eb = Mth.lerp(gk, 0.05f, 0.3f);
+                quadC(bb, m, dir, right, d - 0.5f, -0.06f * h + sway * 1.2f, -0.02f * h + sway * 1.2f, y - 0.015f * h, y + 0.015f * h, er, eg, eb, 1f);
+                quadC(bb, m, dir, right, d - 0.5f, 0.02f * h + sway * 1.2f, 0.06f * h + sway * 1.2f, y - 0.015f * h, y + 0.015f * h, er, eg, eb, 1f);
             }
         }
         BufferUploader.drawWithShader(bb.end());
@@ -357,9 +385,10 @@ public final class RoaringClient {
     public static void onFogColor(ViewportEvent.ComputeFogColor event) {
         float k = Mth.lerp((float) event.getPartialTick(), prevDark, dark);
         if (k < 0.01f) return;
-        event.setRed(Mth.lerp(k, event.getRed(), 0.22f));
-        event.setGreen(Mth.lerp(k, event.getGreen(), 0.02f));
-        event.setBlue(Mth.lerp(k, event.getBlue(), 0.14f));
+        float gk = Mth.lerp((float) event.getPartialTick(), prevGold, gold) * 0.7f;
+        event.setRed(Mth.lerp(k, event.getRed(), Mth.lerp(gk, 0.22f, 0.7f)));
+        event.setGreen(Mth.lerp(k, event.getGreen(), Mth.lerp(gk, 0.02f, 0.5f)));
+        event.setBlue(Mth.lerp(k, event.getBlue(), Mth.lerp(gk, 0.14f, 0.2f)));
     }
 
     /** Stage 2 onward the world's own ambience goes quiet. */
@@ -451,6 +480,9 @@ public final class RoaringClient {
     }
 
     public static void reset() {
+        heroRide = false;
+        falterTicks = 0;
+        gold = prevGold = 0;
         stopCredits();
         stopMusic();
         dark = prevDark = 0;

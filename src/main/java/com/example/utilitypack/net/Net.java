@@ -25,7 +25,7 @@ import java.util.function.Supplier;
 
 /** Everything the server and the client tell each other. The mod is required on both sides. */
 public final class Net {
-    private static final String PROTOCOL = "13";
+    private static final String PROTOCOL = "14";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
             .named(new ResourceLocation(UtilityPack.MODID, "main"))
@@ -539,7 +539,7 @@ public final class Net {
     /** One-off Roaring moments for the client to show. */
     public record RoaringCine(byte kind, int ticks, String text) {
         public static final byte REVEAL = 0, MUSIC_STOP = 1, FOCUS = 2, FINAL_FORM = 3, MUSIC_CLIMAX = 4, END_DARK = 5,
-                MUSIC_FADE = 6, RESTORE = 7, END_LIGHT = 8, END_DEFEAT = 9, CORRUPT = 10;
+                MUSIC_FADE = 6, RESTORE = 7, END_LIGHT = 8, END_DEFEAT = 9, CORRUPT = 10, HERO_RIDE = 11, HERO_FALTER = 12;
         static void encode(RoaringCine m, FriendlyByteBuf b) { b.writeByte(m.kind); b.writeVarInt(m.ticks); b.writeUtf(m.text, 64); }
         static RoaringCine decode(FriendlyByteBuf b) { return new RoaringCine(b.readByte(), b.readVarInt(), b.readUtf(64)); }
         static void handle(RoaringCine m, Supplier<NetworkEvent.Context> ctx) {
