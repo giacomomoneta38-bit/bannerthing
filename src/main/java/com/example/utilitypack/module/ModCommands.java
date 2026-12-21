@@ -84,6 +84,19 @@ public class ModCommands {
                     Bully.openEditor(c.getSource().getPlayerOrException());
                     return 1;
                 })));
+        d.register(Commands.literal("evilmessage")
+                .requires(s -> s.hasPermission(OP))
+                .then(Commands.argument("targets", EntityArgument.players())
+                        .then(Commands.argument("text", StringArgumentType.greedyString())
+                                .executes(c -> {
+                                    String t = StringArgumentType.getString(c, "text").trim();
+                                    if (t.length() >= 2 && t.startsWith("\"") && t.endsWith("\"")) t = t.substring(1, t.length() - 1);
+                                    if (t.length() > 300) t = t.substring(0, 300);
+                                    Collection<ServerPlayer> targets = EntityArgument.getPlayers(c, "targets");
+                                    for (ServerPlayer p : targets) Net.toPlayer(p, new Net.Evil(t));
+                                    c.getSource().sendSuccess(() -> Component.literal("Evil message sent to " + targets.size()), true);
+                                    return targets.size();
+                                }))));
         d.register(Commands.literal("juggernaut")
                 .requires(s -> s.hasPermission(OP))
                 .executes(c -> {

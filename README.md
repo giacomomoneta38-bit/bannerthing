@@ -32,6 +32,7 @@ Install the jar on the **server and every client** (it has client visuals, a key
 - **/juggernaut** [op]: a GUI to turn a player into a boss.
   - Their health bar (icon + long bar) shows at the top for everyone. Options: name, colour, health, music (every mod song + the vanilla discs, with a preview), loop, and whether it ends on death.
   - Icon: none, their face, or an image from a link, cropped in the icon editor.
+- **/evilmessage `<targets> <text>`** [op]: a Deltarune-style message (dark haze, big white letters typed slowly) with its sound.
 - Creative tab "Utility Pack" has every item.
 
 Config: `config/utilitypack-common.toml`.

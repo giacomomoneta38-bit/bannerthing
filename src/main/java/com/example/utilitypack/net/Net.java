@@ -25,7 +25,7 @@ import java.util.function.Supplier;
 
 /** Everything the server and the client tell each other. The mod is required on both sides. */
 public final class Net {
-    private static final String PROTOCOL = "6";
+    private static final String PROTOCOL = "7";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
             .named(new ResourceLocation(UtilityPack.MODID, "main"))
@@ -80,6 +80,8 @@ public final class Net {
                 .encoder(JuggHealth::encode).decoder(JuggHealth::decode).consumerMainThread(JuggHealth::handle).add();
         CHANNEL.messageBuilder(JuggRemove.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(JuggRemove::encode).decoder(JuggRemove::decode).consumerMainThread(JuggRemove::handle).add();
+        CHANNEL.messageBuilder(Evil.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(Evil::encode).decoder(Evil::decode).consumerMainThread(Evil::handle).add();
         CHANNEL.messageBuilder(Zone.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(Zone::encode).decoder(Zone::decode).consumerMainThread(Zone::handle).add();
         CHANNEL.messageBuilder(Trail.class, id++, NetworkDirection.PLAY_TO_CLIENT)
@@ -201,6 +203,16 @@ public final class Net {
     }
 
     // ------------------------------------------------------------------ server -> client
+
+    /** Deltarune-style "... don't forget, Kris..." message. */
+    public record Evil(String text) {
+        static void encode(Evil m, FriendlyByteBuf b) { b.writeUtf(m.text, 512); }
+        static Evil decode(FriendlyByteBuf b) { return new Evil(b.readUtf(512)); }
+        static void handle(Evil m, Supplier<NetworkEvent.Context> ctx) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.example.utilitypack.client.EvilMessage.show(m.text()));
+            ctx.get().setPacketHandled(true);
+        }
+    }
 
     public record JuggOpen(List<String> players, List<String> juggernauts) {
         static void encode(JuggOpen m, FriendlyByteBuf b) {

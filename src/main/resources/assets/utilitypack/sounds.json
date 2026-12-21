@@ -291,5 +291,13 @@
         "attenuation_distance": 32
       }
     ]
+  },
+  "evil_message": {
+    "subtitle": "subtitles.utilitypack.evil_message",
+    "sounds": [
+      {
+        "name": "utilitypack:evil_message"
+      }
+    ]
   }
 }
