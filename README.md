@@ -28,12 +28,12 @@ Install the jar on the **server and every client** (it has client visuals, a key
   - Sneak + hold 5 s: RAGE for the length of the rage theme.
 - **Genius** [admin]: right-click toggles the theme; sneak + hold 3 s plays theme 2.
 - **Salesman** [admin]: right-click shoots yellow shots. Sneak + hold 3 s plays the theme; do it again during the theme for [BIG] mode ([BIG SHOT]s).
-- **Red Scarf** (crafted: 5 red wool, 2 pink wool, 1 string): hold it in either hand to wear it, and healing is boosted 33 %, both what you receive and what your Healing Staff gives. Sneak + right-click: Scarf Whip, an 8-block lash.
+- **Red Scarf** (crafted: 5 red wool, 2 pink wool, 1 string): wear it in the head slot (it shows around your neck). Healing is boosted 33 %, both what you receive and what your Healing Staff gives. Sneak + right-click with an empty hand: Scarf Whip, an 8-block lash.
 - **/juggernaut** [op]: a GUI to turn a player into a boss.
   - Their health bar (icon + long bar) shows at the top for everyone. Options: name, colour, health, music (every mod song + the vanilla discs, with a preview), loop, and whether it ends on death.
   - Icon: none, their face, or an image from a link, cropped in the icon editor.
 - **/evilmessage `<targets> <text>`** [op]: a Deltarune-style message (dark haze, big white letters typed slowly) with its sound.
-- **Boss music**: a song plays while you're near the Ender Dragon or a Wither. Defaults are the Omega Flowery theme and the Bully rage theme; change them with `/bossmusic <dragon|wither> <song|none>` [op].
+- **Boss music** (off by default; `/bossmusic on|off` [op]): a song plays while you're near the Ender Dragon or a Wither. Change the songs with `/bossmusic <dragon|wither> <song|none>`.
 - **Ambience Block** (creative / commands only): right-click (creative or op) to pick a song, a radius (1-100) and a volume. Everyone inside the radius hears it, with fades in and out.
 - **/howcute `<player> <player>`** [op]: the two players, and anyone within 30 blocks of either, get a pink screen frame, floating hearts and "BEST FRIENDS <3" with both names while the song plays. The pair get heart particles.
 - Creative tab "Utility Pack" has every item.

@@ -99,6 +99,18 @@ public class ModCommands {
                                 }))));
         d.register(Commands.literal("bossmusic")
                 .requires(s -> s.hasPermission(OP))
+                .then(Commands.literal("on").executes(c -> {
+                    com.example.utilitypack.UtilityConfig.setBossMusicOn(true);
+                    BossMusic.syncAll(c.getSource().getServer());
+                    c.getSource().sendSuccess(() -> Component.literal("Boss music on"), true);
+                    return 1;
+                }))
+                .then(Commands.literal("off").executes(c -> {
+                    com.example.utilitypack.UtilityConfig.setBossMusicOn(false);
+                    BossMusic.syncAll(c.getSource().getServer());
+                    c.getSource().sendSuccess(() -> Component.literal("Boss music off"), true);
+                    return 1;
+                }))
                 .then(Commands.argument("boss", StringArgumentType.word())
                         .suggests((ctx, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(new String[]{"dragon", "wither"}, b))
                         .then(Commands.argument("song", StringArgumentType.greedyString())

@@ -26,6 +26,7 @@ public final class UtilityConfig {
     private static final ForgeConfigSpec.ConfigValue<String> JARONA_BASIS;
     private static final ForgeConfigSpec.IntValue JARONA_COOLDOWN;
 
+    private static final ForgeConfigSpec.BooleanValue BOSS_MUSIC_ON;
     private static final ForgeConfigSpec.ConfigValue<String> DRAGON_MUSIC;
     private static final ForgeConfigSpec.ConfigValue<String> WITHER_MUSIC;
 
@@ -85,6 +86,8 @@ public final class UtilityConfig {
         b.pop();
 
         b.push("bossMusic");
+        BOSS_MUSIC_ON = b.comment("Play music during Ender Dragon / Wither fights. Toggle in game with /bossmusic on|off.")
+                .define("enabled", false);
         DRAGON_MUSIC = b.comment("Song during Ender Dragon fights (a sound id, or empty for none). Change in game with /bossmusic.")
                 .define("dragon", "utilitypack:omega_theme");
         WITHER_MUSIC = b.comment("Song during Wither fights.")
@@ -124,6 +127,8 @@ public final class UtilityConfig {
     public static boolean jaronaFromUser() { return "user".equals(JARONA_BASIS.get()); }
     public static int jaronaCooldownTicks() { return JARONA_COOLDOWN.get() * 20; }
 
+    public static boolean bossMusicOn() { return BOSS_MUSIC_ON.get(); }
+    public static void setBossMusicOn(boolean on) { BOSS_MUSIC_ON.set(on); BOSS_MUSIC_ON.save(); }
     public static String dragonMusic() { return DRAGON_MUSIC.get(); }
     public static String witherMusic() { return WITHER_MUSIC.get(); }
     public static void setDragonMusic(String id) { DRAGON_MUSIC.set(id); DRAGON_MUSIC.save(); }

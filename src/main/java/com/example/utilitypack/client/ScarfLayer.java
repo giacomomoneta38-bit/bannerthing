@@ -17,7 +17,7 @@ import org.joml.Matrix4f;
 
 /**
  * Ralsei's scarf, worn: a wrap around the neck with a knot, and two tails that stream out behind
- * you when you move and sway when you stand. Shown while the scarf is held in either hand.
+ * you when you move and sway when you stand. Shown while the scarf is worn in the head slot.
  */
 public class ScarfLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
     public ScarfLayer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent) {

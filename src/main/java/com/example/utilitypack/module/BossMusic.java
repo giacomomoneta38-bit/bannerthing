@@ -10,7 +10,8 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 /** Which song plays during Ender Dragon / Wither fights. Set with /bossmusic; stored in the config. */
 public class BossMusic {
     public static void sync(ServerPlayer p) {
-        Net.toPlayer(p, new Net.BossSongs(UtilityConfig.dragonMusic(), UtilityConfig.witherMusic()));
+        boolean on = UtilityConfig.bossMusicOn();
+        Net.toPlayer(p, new Net.BossSongs(on ? UtilityConfig.dragonMusic() : "", on ? UtilityConfig.witherMusic() : ""));
     }
 
     public static void syncAll(MinecraftServer server) {

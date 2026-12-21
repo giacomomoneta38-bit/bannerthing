@@ -20,6 +20,8 @@ public final class Songs {
             new Entry("Sandevistan loop", "utilitypack:sandevistan_loop"),
             new Entry("Last Jarona clash loop", "utilitypack:last_jarona_clash_loop"),
             new Entry("Spider-Man", "utilitypack:spiderman"),
+            new Entry("jackmew", "utilitypack:jack_mew"),
+            new Entry("mewjack", "utilitypack:mew_jack"),
             new Entry("Disc: 13", "minecraft:music_disc.13"),
             new Entry("Disc: cat", "minecraft:music_disc.cat"),
             new Entry("Disc: blocks", "minecraft:music_disc.blocks"),

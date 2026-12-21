@@ -308,5 +308,23 @@
         "stream": true
       }
     ]
+  },
+  "jack_mew": {
+    "subtitle": "subtitles.utilitypack.jack_mew",
+    "sounds": [
+      {
+        "name": "utilitypack:jack_mew",
+        "stream": true
+      }
+    ]
+  },
+  "mew_jack": {
+    "subtitle": "subtitles.utilitypack.mew_jack",
+    "sounds": [
+      {
+        "name": "utilitypack:mew_jack",
+        "stream": true
+      }
+    ]
   }
 }
