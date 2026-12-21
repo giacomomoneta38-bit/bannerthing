@@ -25,7 +25,7 @@ import java.util.function.Supplier;
 
 /** Everything the server and the client tell each other. The mod is required on both sides. */
 public final class Net {
-    private static final String PROTOCOL = "15";
+    private static final String PROTOCOL = "16";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
             .named(new ResourceLocation(UtilityPack.MODID, "main"))
@@ -116,6 +116,8 @@ public final class Net {
                 .encoder(RoaringAnswer::encode).decoder(RoaringAnswer::decode).consumerMainThread(RoaringAnswer::handle).add();
         CHANNEL.messageBuilder(SnowgraveFx.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(SnowgraveFx::encode).decoder(SnowgraveFx::decode).consumerMainThread(SnowgraveFx::handle).add();
+        CHANNEL.messageBuilder(JaronaCancel.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(JaronaCancel::encode).decoder(JaronaCancel::decode).consumerMainThread(JaronaCancel::handle).add();
         CHANNEL.messageBuilder(BikeHonk.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(BikeHonk::encode).decoder(BikeHonk::decode).consumerMainThread(BikeHonk::handle).add();
         CHANNEL.messageBuilder(UsurperPower.class, id++, NetworkDirection.PLAY_TO_SERVER)
@@ -579,6 +581,17 @@ public final class Net {
         static SnowgraveFx decode(FriendlyByteBuf b) { return new SnowgraveFx(b.readVarInt(), b.readByte()); }
         static void handle(SnowgraveFx m, Supplier<NetworkEvent.Context> ctx) {
             DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.example.utilitypack.client.SnowgraveClient.packet(m));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** Left-click while holding a base-form Jarona. */
+    public record JaronaCancel() {
+        static void encode(JaronaCancel m, FriendlyByteBuf b) {}
+        static JaronaCancel decode(FriendlyByteBuf b) { return new JaronaCancel(); }
+        static void handle(JaronaCancel m, Supplier<NetworkEvent.Context> ctx) {
+            ServerPlayer p = ctx.get().getSender();
+            if (p != null) com.example.utilitypack.module.JaKidding.cancel(p);
             ctx.get().setPacketHandled(true);
         }
     }

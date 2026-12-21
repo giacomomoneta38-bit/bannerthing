@@ -28,12 +28,27 @@ import net.minecraftforge.fml.common.Mod;
 public final class ClientEvents {
     private ClientEvents() {}
 
+    private static boolean jaronaCancelled;
+
     @SubscribeEvent
     public static void onClientTick(TickEvent.ClientTickEvent event) {
         Minecraft mc = Minecraft.getInstance();
         if (event.phase == TickEvent.Phase.START) {
             ClientTimeSlow.tick();
             ClientPackets.tickDash();
+            // holding a base-form Jarona: left-click cancels it (and right-click stays dead until you let go)
+            if (mc.player != null && mc.screen == null && mc.player.isUsingItem()
+                    && mc.player.getUseItem().getItem() instanceof com.example.utilitypack.item.JaronaItem
+                    && !mc.player.isShiftKeyDown() && !com.example.utilitypack.module.Jarona.OMEGA_CLIENT.contains(mc.player.getId())) {
+                boolean cancel = false;
+                while (mc.options.keyAttack.consumeClick()) cancel = true;
+                if (cancel) {
+                    Net.CHANNEL.sendToServer(new Net.JaronaCancel());
+                    mc.player.stopUsingItem();
+                    jaronaCancelled = true;
+                }
+            }
+            if (jaronaCancelled && !mc.options.keyUse.isDown()) jaronaCancelled = false;
             // on Lancer's bike right-click honks (before vanilla gets to use the click)
             if (mc.player != null && mc.screen == null && mc.player.getVehicle() instanceof com.example.utilitypack.entity.LancerBike) {
                 boolean honk = false;
@@ -127,6 +142,11 @@ public final class ClientEvents {
     /** Right-click with a Parry sword: ask the server for a window, whatever you're aiming at. */
     @SubscribeEvent
     public static void onUseKey(InputEvent.InteractionKeyMappingTriggered event) {
+        if (event.isUseItem() && jaronaCancelled) { // a cancelled Jarona doesn't restart while right-click is still held
+            event.setCanceled(true);
+            event.setSwingHand(false);
+            return;
+        }
         if (!event.isUseItem() || event.getHand() != InteractionHand.MAIN_HAND) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;

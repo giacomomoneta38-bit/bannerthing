@@ -39,13 +39,17 @@ public class JaronaItem extends Item {
         boolean omega = omega(level, player);
         if (omega || player.isShiftKeyDown()) {
             // hold to charge (Omega) or to wind up the Last Jarona
+            if (!level.isClientSide() && player instanceof ServerPlayer sp) com.example.utilitypack.module.JaKidding.release(sp); // drop any stale base-form hold
             player.startUsingItem(hand);
             return InteractionResultHolder.consume(stack);
         }
-        if (!level.isClientSide() && player instanceof ServerPlayer sp && !Jarona.start(sp, false)) {
-            return InteractionResultHolder.fail(stack);
+        // base form: hold as long as you like, Jarona goes off when you let go (left-click cancels)
+        if (!level.isClientSide() && player instanceof ServerPlayer sp) {
+            if (Jarona.busy(sp)) return InteractionResultHolder.fail(stack);
+            com.example.utilitypack.module.JaKidding.beginHold(sp);
         }
-        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+        player.startUsingItem(hand);
+        return InteractionResultHolder.consume(stack);
     }
 
     @Override
@@ -59,6 +63,7 @@ public class JaronaItem extends Item {
             }
             return;
         }
+        if (com.example.utilitypack.module.JaKidding.holding(p)) return; // just waiting for you to let go
         if (!p.isShiftKeyDown()) {
             p.stopUsingItem(); // let go of sneak: charge lost
             return;
@@ -70,6 +75,10 @@ public class JaronaItem extends Item {
     public void releaseUsing(ItemStack stack, Level level, LivingEntity entity, int remaining) {
         if (level.isClientSide() || !(entity instanceof ServerPlayer p)) return;
         int elapsed = getUseDuration(stack) - remaining;
+        if (com.example.utilitypack.module.JaKidding.release(p)) {
+            Jarona.start(p, false);
+            return;
+        }
         // as Omega, a quick tap is a (buffed) normal Jarona
         if (Jarona.isOmega(p) && elapsed < Jarona.LAST_HOLD) Jarona.start(p, false);
     }

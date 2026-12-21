@@ -638,5 +638,13 @@
         "name": "utilitypack:bike_honk"
       }
     ]
+  },
+  "jakidding": {
+    "subtitle": "subtitles.utilitypack.jakidding",
+    "sounds": [
+      {
+        "name": "utilitypack:jakidding"
+      }
+    ]
   }
 }
