@@ -25,7 +25,7 @@ import java.util.function.Supplier;
 
 /** Everything the server and the client tell each other. The mod is required on both sides. */
 public final class Net {
-    private static final String PROTOCOL = "18";
+    private static final String PROTOCOL = "19";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
             .named(new ResourceLocation(UtilityPack.MODID, "main"))
@@ -124,6 +124,10 @@ public final class Net {
                 .encoder(PartyTextBox::encode).decoder(PartyTextBox::decode).consumerMainThread(PartyTextBox::handle).add();
         CHANNEL.messageBuilder(PartyMenuAction.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(PartyMenuAction::encode).decoder(PartyMenuAction::decode).consumerMainThread(PartyMenuAction::handle).add();
+        CHANNEL.messageBuilder(WebState.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(WebState::encode).decoder(WebState::decode).consumerMainThread(WebState::handle).add();
+        CHANNEL.messageBuilder(WebLine.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(WebLine::encode).decoder(WebLine::decode).consumerMainThread(WebLine::handle).add();
         CHANNEL.messageBuilder(RocketThrust.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(RocketThrust::encode).decoder(RocketThrust::decode).consumerMainThread(RocketThrust::handle).add();
         CHANNEL.messageBuilder(DoubleJump.class, id++, NetworkDirection.PLAY_TO_SERVER)
@@ -660,6 +664,29 @@ public final class Net {
         static void handle(PartyMenuAction m, Supplier<NetworkEvent.Context> ctx) {
             ServerPlayer p = ctx.get().getSender();
             if (p != null) com.example.utilitypack.party.Parties.menuAction(p, m.force(), m.name());
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** Your web attached (or let go). hand 0 = right, 1 = left. */
+    public record WebState(byte hand, boolean on, double x, double y, double z) {
+        static void encode(WebState m, FriendlyByteBuf b) { b.writeByte(m.hand); b.writeBoolean(m.on); b.writeDouble(m.x); b.writeDouble(m.y); b.writeDouble(m.z); }
+        static WebState decode(FriendlyByteBuf b) { return new WebState(b.readByte(), b.readBoolean(), b.readDouble(), b.readDouble(), b.readDouble()); }
+        static void handle(WebState m, Supplier<NetworkEvent.Context> ctx) {
+            ServerPlayer p = ctx.get().getSender();
+            if (p != null && Double.isFinite(m.x()) && Double.isFinite(m.y()) && Double.isFinite(m.z()))
+                com.example.utilitypack.module.Webs.state(p, m.hand(), m.on(), new net.minecraft.world.phys.Vec3(m.x(), m.y(), m.z()));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** Someone's web line, for drawing. */
+    public record WebLine(int entityId, byte hand, boolean on, double x, double y, double z) {
+        static void encode(WebLine m, FriendlyByteBuf b) { b.writeVarInt(m.entityId); b.writeByte(m.hand); b.writeBoolean(m.on); b.writeDouble(m.x); b.writeDouble(m.y); b.writeDouble(m.z); }
+        static WebLine decode(FriendlyByteBuf b) { return new WebLine(b.readVarInt(), b.readByte(), b.readBoolean(), b.readDouble(), b.readDouble(), b.readDouble()); }
+        static void handle(WebLine m, Supplier<NetworkEvent.Context> ctx) {
+            if (m.hand() >= 0 && m.hand() <= 1)
+                DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.example.utilitypack.client.WebClient.packet(m));
             ctx.get().setPacketHandled(true);
         }
     }

@@ -219,5 +219,7 @@
   "subtitles.utilitypack.partyjoin": "Someone joined the party",
   "item.utilitypack.rocket_boots": "Rocket Boots",
   "enchantment.utilitypack.double_jump": "Double Jump",
-  "enchantment.utilitypack.double_jump.desc": "Jump again in mid-air."
+  "enchantment.utilitypack.double_jump.desc": "Jump again in mid-air.",
+  "item.utilitypack.right_hand": "Right Hand",
+  "item.utilitypack.dual_hand": "Dual Hand"
 }

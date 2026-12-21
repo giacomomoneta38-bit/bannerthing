@@ -37,6 +37,11 @@ public final class ModItems {
     public static final RegistryObject<com.example.utilitypack.item.RocketBootsItem> ROCKET_BOOTS = ITEMS.register("rocket_boots",
             () -> new com.example.utilitypack.item.RocketBootsItem(new Item.Properties().rarity(Rarity.RARE)));
 
+    public static final RegistryObject<com.example.utilitypack.item.WebShooterItem> RIGHT_HAND = ITEMS.register("right_hand",
+            () -> new com.example.utilitypack.item.WebShooterItem(false, new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
+    public static final RegistryObject<com.example.utilitypack.item.WebShooterItem> DUAL_HAND = ITEMS.register("dual_hand",
+            () -> new com.example.utilitypack.item.WebShooterItem(true, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
+
     /** /give only: no recipe, no creative tab. */
     public static final RegistryObject<FinalRideItem> FINAL_RIDE = ITEMS.register("final_ride",
             () -> new FinalRideItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));

@@ -1,0 +1,11 @@
+{
+ "loader": "forge:separate_transforms",
+ "base": {
+  "parent": "utilitypack:item/noelle_empty"
+ },
+ "perspectives": {
+  "gui": {
+   "parent": "utilitypack:item/dual_hand_icon"
+  }
+ }
+}

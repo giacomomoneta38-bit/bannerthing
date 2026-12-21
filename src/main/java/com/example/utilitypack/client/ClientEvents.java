@@ -49,6 +49,7 @@ public final class ClientEvents {
                 }
             }
             if (jaronaCancelled && !mc.options.keyUse.isDown()) jaronaCancelled = false;
+            WebClient.tickStart();
             // on Lancer's bike right-click honks (before vanilla gets to use the click)
             if (mc.player != null && mc.screen == null && mc.player.getVehicle() instanceof com.example.utilitypack.entity.LancerBike) {
                 boolean honk = false;
@@ -79,6 +80,7 @@ public final class ClientEvents {
         SnowgraveClient.tick();
         PartyClient.tick();
         JetsClient.tick();
+        WebClient.tick();
         for (int i = 0; i < ClientSetup.USURPER_KEYS.length; i++) {
             while (ClientSetup.USURPER_KEYS[i].consumeClick()) {
                 if (mc.player != null && com.example.utilitypack.roaring.RoaringShared.isRevealedUsurper(mc.player))
@@ -106,6 +108,7 @@ public final class ClientEvents {
             HealNumbers.render(event.getPoseStack(), event.getCamera(), event.getPartialTick());
             ScarfClient.render(event.getPoseStack(), event.getCamera(), event.getPartialTick());
             SnowgraveClient.renderWorld(event.getPoseStack(), event.getCamera(), event.getPartialTick());
+            WebClient.render(event.getPoseStack(), event.getCamera(), event.getPartialTick());
             CyberClient.renderCamo(event.getPoseStack(), event.getCamera(), event.getPartialTick());
             CyberClient.renderScan(event.getPoseStack(), event.getCamera(), event.getPartialTick());
         }
@@ -146,6 +149,12 @@ public final class ClientEvents {
     /** Right-click with a Parry sword: ask the server for a window, whatever you're aiming at. */
     @SubscribeEvent
     public static void onUseKey(InputEvent.InteractionKeyMappingTriggered event) {
+        // web shooters: the buttons are for swinging, never for using, placing or breaking
+        if ((event.isUseItem() && WebClient.holdingAny()) || (event.isAttack() && WebClient.holdingDual())) {
+            event.setCanceled(true);
+            event.setSwingHand(false);
+            return;
+        }
         if (event.isUseItem() && jaronaCancelled) { // a cancelled Jarona doesn't restart while right-click is still held
             event.setCanceled(true);
             event.setSwingHand(false);
@@ -232,6 +241,7 @@ public final class ClientEvents {
         SnowgraveClient.reset();
         PartyClient.reset();
         JetsClient.reset();
+        WebClient.reset();
         MimicRenderer.clear();
         ClientPackets.reset();
         HoloMessages.clear();
