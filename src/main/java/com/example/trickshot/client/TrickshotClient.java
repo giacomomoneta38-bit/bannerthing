@@ -94,7 +94,7 @@ public final class TrickshotClient {
             if (mc.player == null || mc.screen != null || !Screen.hasAltDown() || !holdingLauncher(mc.player)) return;
             int d = event.getScrollDelta() > 0 ? 1 : -1;
             Shot o = Settings.shot;
-            Settings.shot = new Shot(o.curve(), o.strength() + d, o.start(), o.range(), o.power(), o.homing());
+            Settings.shot = new Shot(o.curve(), o.strength() + d, o.start(), o.range(), o.power(), o.homing(), o.bounces());
             Settings.save();
             sendShot();
             styleShownUntil = System.currentTimeMillis() + 2500;
@@ -151,7 +151,7 @@ public final class TrickshotClient {
             PoseStack ps = event.getPoseStack();
             MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
             boolean onTarget = path.target() != null;
-            boolean homing = Aim.activeShot().homing();
+            boolean homing = Aim.activeShot().seeks();
 
             // the whole shot as a solid line from the bow to where it stops, coloured by what it's doing:
             // white = flying, orange = curving, red = falling past its range, gold = homing
@@ -166,11 +166,12 @@ public final class TrickshotClient {
                     case Aim.CURVING -> new float[]{1f, 0.6f, 0.15f};
                     case Aim.FALLING -> new float[]{1f, 0.25f, 0.25f};
                     case Aim.HOMING -> new float[]{1f, 0.85f, 0.3f};
+                    case Aim.RICOCHET -> new float[]{0.35f, 0.9f, 1f};
                     default -> onTarget && !homing ? new float[]{1f, 0.45f, 0.4f} : new float[]{1f, 1f, 1f};
                 };
                 ribbon(vc, m, a, b, 0.025f, c[0], c[1], c[2], 0.85f);
                 // a marker wherever the shot changes what it's doing (the curve kicking in, the drop)
-                if (lastPhase >= 0 && phase != lastPhase) diamond(vc, m, a, event.getCamera().getLeftVector(), event.getCamera().getUpVector(), 0.12f, c[0], c[1], c[2]);
+                if (lastPhase >= 0 && (phase != lastPhase || path.bounces().contains(i - 1))) diamond(vc, m, a, event.getCamera().getLeftVector(), event.getCamera().getUpVector(), 0.12f, c[0], c[1], c[2]);
                 lastPhase = phase;
             }
             buffers.endBatch(RenderType.lightning());

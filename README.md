@@ -16,6 +16,8 @@ join and play normally: Trickshot adds no items, blocks or sounds, so nothing el
   - Range: a normal arc, or dead straight with no drop for 10-150 blocks, then it falls
   - Shot power 50-250% (damage goes with speed)
   - Homing: the arrow chases what you aimed at (or the closest thing in front of you) at full speed
+  - Ricochet 1-10: flies dead straight, bounces off that many walls, then dives for your target, and keeps
+    bouncing and chasing until it hits (up to a minute)
   Alt + scroll with a bow in hand changes curve strength. Everything except a normal shot needs the
   server to have Trickshot; other players see your arrows curve even without the mod.
 - **Power meter** under the crosshair, with a perfect-release window just after full draw:

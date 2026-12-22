@@ -14,8 +14,10 @@ import net.minecraft.world.phys.Vec3;
  * range     0 = a normal arc; otherwise it flies dead straight (no drop) for this many blocks, then falls
  * power     launch speed in percent (50..250); damage goes with speed, like vanilla
  * homing    chases the target you aimed at (or the closest one in front of you) at full speed, no drop
+ * bounces   ricochet: flies straight at full speed, bounces off this many walls, then dives for the target
+ *           (and keeps bouncing and chasing until it hits). 0 = off
  */
-public record Shot(Curve curve, int strength, int start, int range, int power, boolean homing) {
+public record Shot(Curve curve, int strength, int start, int range, int power, boolean homing, int bounces) {
     public enum Curve {
         NONE("No curve"), LEFT("Left"), RIGHT("Right"), UP("Up"), DOWN("Down"), SPIRAL("Spiral"), ZIGZAG("Zigzag");
 
@@ -30,8 +32,9 @@ public record Shot(Curve curve, int strength, int start, int range, int power, b
         }
     }
 
+    public static final int MAX_BOUNCES = 10;
     public static final int MAX_STRENGTH = 10, MAX_START = 40, MAX_RANGE = 150, MIN_RANGE = 10, MIN_POWER = 50, MAX_POWER = 250;
-    public static final Shot DEFAULT = new Shot(Curve.NONE, 5, 0, 0, 100, false);
+    public static final Shot DEFAULT = new Shot(Curve.NONE, 5, 0, 0, 100, false, 0);
 
     public Shot {
         if (curve == null) curve = Curve.NONE;
@@ -39,10 +42,16 @@ public record Shot(Curve curve, int strength, int start, int range, int power, b
         start = Mth.clamp(start, 0, MAX_START);
         range = range < MIN_RANGE ? 0 : Math.min(range, MAX_RANGE);
         power = Mth.clamp(power, MIN_POWER, MAX_POWER);
+        bounces = Mth.clamp(bounces, 0, MAX_BOUNCES);
+    }
+
+    /** Needs a target picked when it's fired. */
+    public boolean seeks() {
+        return homing || bounces > 0;
     }
 
     public boolean plain() {
-        return (curve == Curve.NONE || strength == 0) && range == 0 && power == 100 && !homing;
+        return (curve == Curve.NONE || strength == 0) && range == 0 && power == 100 && !homing && bounces == 0;
     }
 
     public void write(FriendlyByteBuf b) {
@@ -52,12 +61,13 @@ public record Shot(Curve curve, int strength, int start, int range, int power, b
         b.writeShort(range);
         b.writeShort(power);
         b.writeBoolean(homing);
+        b.writeByte(bounces);
     }
 
     public static Shot read(FriendlyByteBuf b) {
         int c = b.readByte();
         Curve[] cs = Curve.values();
-        return new Shot(c >= 0 && c < cs.length ? cs[c] : Curve.NONE, b.readByte(), b.readByte(), b.readShort(), b.readShort(), b.readBoolean());
+        return new Shot(c >= 0 && c < cs.length ? cs[c] : Curve.NONE, b.readByte(), b.readByte(), b.readShort(), b.readShort(), b.readBoolean(), b.readByte());
     }
 
     /** One arrow's progress through its flight. */
@@ -65,8 +75,31 @@ public record Shot(Curve curve, int strength, int start, int range, int power, b
         public final Shot shot;
         public final double speed;
         public double travelled;
-        public int age, bendAge;
+        public int age, bendAge, bounced;
         public boolean dropped;
+
+        /** Ricochet: still working through its walls (flies dead straight, no drop). */
+        public boolean ricocheting() {
+            return shot.bounces > 0 && bounced < shot.bounces;
+        }
+
+        /** Chasing its target now. */
+        public boolean chasing() {
+            return shot.homing || (shot.bounces > 0 && bounced >= shot.bounces);
+        }
+
+        /** Should hitting a block bounce it (instead of sticking)? */
+        public boolean bounceOffBlocks(boolean hasTarget) {
+            return ricocheting() || (shot.bounces > 0 && hasTarget);
+        }
+
+        /** Bounce: mirror the velocity off the face it hit, keeping full speed. */
+        public Vec3 bounce(Vec3 v, net.minecraft.core.Direction face) {
+            bounced++;
+            Vec3 n = new Vec3(face.getStepX(), face.getStepY(), face.getStepZ());
+            Vec3 r = v.subtract(n.scale(2 * v.dot(n)));
+            return r.lengthSqr() > 1e-6 ? r.normalize().scale(speed) : n.scale(speed);
+        }
 
         public Flight(Shot shot, Vec3 launch) {
             this.shot = shot;
@@ -80,7 +113,12 @@ public record Shot(Curve curve, int strength, int start, int range, int power, b
         public Vec3 step(Vec3 v, Vec3 moved, Vec3 pos, Vec3 target) {
             travelled += moved.length();
             age++;
-            if (shot.homing && target != null) {
+            if (ricocheting()) {
+                // dead straight at full speed until it's used up its walls
+                v = v.add(0, 0.05, 0);
+                return v.lengthSqr() > 1e-6 ? v.normalize().scale(speed) : v;
+            }
+            if (chasing() && target != null) {
                 // turn hard toward the target and keep full launch speed
                 Vec3 want = target.subtract(pos);
                 if (want.lengthSqr() > 1e-6) {
