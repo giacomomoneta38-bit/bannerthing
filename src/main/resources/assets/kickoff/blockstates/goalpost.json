@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "axis=y": {
+   "model": "kickoff:block/goalpost"
+  },
+  "axis=z": {
+   "model": "kickoff:block/goalpost",
+   "x": 90
+  },
+  "axis=x": {
+   "model": "kickoff:block/goalpost",
+   "x": 90,
+   "y": 90
+  }
+ }
+}

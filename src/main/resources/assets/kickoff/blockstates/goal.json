@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "team=red": {
+   "model": "kickoff:block/goal_red"
+  },
+  "team=blue": {
+   "model": "kickoff:block/goal_blue"
+  }
+ }
+}
