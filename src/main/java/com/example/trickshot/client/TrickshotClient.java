@@ -185,11 +185,15 @@ public final class TrickshotClient {
             } else if (path.end() != null && path.face() != null) {
                 Vec3 e = path.end();
                 Direction f = path.face();
-                double s = 0.25;
-                AABB mark = new AABB(e.x - s, e.y - s, e.z - s, e.x + s, e.y + s, e.z + s)
-                        .contract(f.getStepX() * 2 * s * Math.signum(f.getStepX()) * 0.98, f.getStepY() * 2 * s * Math.signum(f.getStepY()) * 0.98,
-                                f.getStepZ() * 2 * s * Math.signum(f.getStepZ()) * 0.98)
-                        .move(f.getStepX() * 0.01, f.getStepY() * 0.01, f.getStepZ() * 0.01);
+                double s = 0.25, lift = 0.02;
+                // a flat square lying on the face it hits, lifted just off the surface
+                double x0 = e.x - s, x1 = e.x + s, y0 = e.y - s, y1 = e.y + s, z0 = e.z - s, z1 = e.z + s;
+                switch (f.getAxis()) {
+                    case X -> x0 = x1 = e.x + f.getStepX() * lift;
+                    case Y -> y0 = y1 = e.y + f.getStepY() * lift;
+                    case Z -> z0 = z1 = e.z + f.getStepZ() * lift;
+                }
+                AABB mark = new AABB(x0, y0, z0, x1, y1, z1);
                 LevelRenderer.renderLineBox(ps, lines, mark, 1f, 1f, 1f, 0.9f);
             }
             ps.popPose();
