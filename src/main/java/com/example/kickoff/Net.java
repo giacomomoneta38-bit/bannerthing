@@ -25,6 +25,8 @@ public final class Net {
         int id = 0;
         CHANNEL.messageBuilder(KickPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(KickPacket::encode).decoder(KickPacket::decode).consumerMainThread(KickPacket::handle).add();
+        CHANNEL.messageBuilder(ShakePacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(ShakePacket::encode).decoder(ShakePacket::decode).consumerMainThread(ShakePacket::handle).add();
         CHANNEL.messageBuilder(GoalPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(GoalPacket::encode).decoder(GoalPacket::decode).consumerMainThread(GoalPacket::handle).add();
     }
@@ -34,7 +36,8 @@ public final class Net {
     }
 
     /** Kick (or pass) a ball. */
-    public record KickPacket(int ball, float yaw, float pitch, float power, float curl, float top, boolean chip, boolean pass) {
+    public record KickPacket(int ball, float yaw, float pitch, float power, float curl, float top, boolean chip, boolean pass,
+                             boolean perfect, boolean volley) {
         static void encode(KickPacket m, FriendlyByteBuf b) {
             b.writeVarInt(m.ball);
             b.writeFloat(m.yaw);
@@ -44,10 +47,12 @@ public final class Net {
             b.writeFloat(m.top);
             b.writeBoolean(m.chip);
             b.writeBoolean(m.pass);
+            b.writeBoolean(m.perfect);
+            b.writeBoolean(m.volley);
         }
 
         static KickPacket decode(FriendlyByteBuf b) {
-            return new KickPacket(b.readVarInt(), b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat(), b.readBoolean(), b.readBoolean());
+            return new KickPacket(b.readVarInt(), b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat(), b.readBoolean(), b.readBoolean(), b.readBoolean(), b.readBoolean());
         }
 
         static void handle(KickPacket m, Supplier<NetworkEvent.Context> ctx) {
@@ -55,8 +60,18 @@ public final class Net {
             if (p != null && Float.isFinite(m.yaw) && Float.isFinite(m.pitch) && Float.isFinite(m.power) && Float.isFinite(m.curl) && Float.isFinite(m.top)) {
                 Entity e = p.level().getEntity(m.ball);
                 if (e instanceof SoccerBall ball)
-                    ball.kick(p, new BallPhysics.Kick(m.yaw, m.pitch, m.power, m.curl, m.top, m.chip, m.pass));
+                    ball.kick(p, new BallPhysics.Kick(m.yaw, m.pitch, m.power, m.curl, m.top, m.chip, m.pass, false, m.perfect, m.volley));
             }
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** Shake the screen (a super shot nearby). */
+    public record ShakePacket(int ticks) {
+        static void encode(ShakePacket m, FriendlyByteBuf b) { b.writeVarInt(m.ticks); }
+        static ShakePacket decode(FriendlyByteBuf b) { return new ShakePacket(b.readVarInt()); }
+        static void handle(ShakePacket m, Supplier<NetworkEvent.Context> ctx) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.example.kickoff.client.KickoffClient.shake(m.ticks()));
             ctx.get().setPacketHandled(true);
         }
     }

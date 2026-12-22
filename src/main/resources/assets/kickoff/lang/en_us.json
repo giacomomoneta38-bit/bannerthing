@@ -4,5 +4,7 @@
   "block.kickoff.goalpost": "Goalpost",
   "entity.kickoff.soccer_ball": "Soccer Ball",
   "key.categories.kickoff": "Kickoff",
-  "key.kickoff.shoulder": "Toggle shoulder view"
+  "key.kickoff.shoulder": "Toggle shoulder view",
+  "item.kickoff.strong_ball": "Strong Ball",
+  "block.kickoff.goal_wiring": "Goal Wiring"
 }

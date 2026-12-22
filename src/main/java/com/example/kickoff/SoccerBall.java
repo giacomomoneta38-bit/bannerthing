@@ -35,12 +35,16 @@ public class SoccerBall extends Entity {
     private static final EntityDataAccessor<Integer> RED = SynchedEntityData.defineId(SoccerBall.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> BLUE = SynchedEntityData.defineId(SoccerBall.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> FROZEN = SynchedEntityData.defineId(SoccerBall.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> STRONG = SynchedEntityData.defineId(SoccerBall.class, EntityDataSerializers.BOOLEAN);
+    /** 0 none, 1 power (sparks), 2 perfect (flames), 3 SUPER (fire storm) */
+    private static final EntityDataAccessor<Integer> TRAIL = SynchedEntityData.defineId(SoccerBall.class, EntityDataSerializers.INT);
 
     private final BallPhysics.State state = new BallPhysics.State(Vec3.ZERO, Vec3.ZERO, Vec3.ZERO);
     private Vec3 home;
     private UUID lastKicker;
     private String lastKickerName = "";
-    private int noTrap, ownedFor, stealCooldown;
+    private int noTrap, ownedFor, stealCooldown, trailTicks;
+    private ServerPlayer kicker;
     private ServerPlayer owner;
 
     private double lx, ly, lz;
@@ -72,6 +76,21 @@ public class SoccerBall extends Entity {
         entityData.define(RED, 0);
         entityData.define(BLUE, 0);
         entityData.define(FROZEN, 0);
+        entityData.define(STRONG, false);
+        entityData.define(TRAIL, 0);
+    }
+
+    public boolean strong() {
+        return entityData.get(STRONG);
+    }
+
+    public void setStrong(boolean s) {
+        entityData.set(STRONG, s);
+        state.magnus = s ? BallPhysics.STRONG_SPIN : 1;
+    }
+
+    public int trail() {
+        return entityData.get(TRAIL);
     }
 
     public int ownerId() {
@@ -108,6 +127,7 @@ public class SoccerBall extends Entity {
         ServerLevel level = (ServerLevel) level();
         if (home == null) home = center();
         state.pos = center();
+        state.magnus = strong() ? BallPhysics.STRONG_SPIN : 1;
         if (noTrap > 0) noTrap--;
         if (stealCooldown > 0) stealCooldown--;
 
@@ -132,12 +152,16 @@ public class SoccerBall extends Entity {
 
         BallPhysics.step(level, state, new BallPhysics.Events() {
             @Override
-            public void bounce(BlockPos at, double impact, boolean post) {
-                if (post) level.playSound(null, at, SoundEvents.ANVIL_LAND, SoundSource.NEUTRAL, (float) Math.min(0.6, impact), 1.9f);
+            public void bounce(BlockPos at, double impact, boolean post, boolean net) {
+                if (net) level.playSound(null, at, SoundEvents.WOOL_PLACE, SoundSource.NEUTRAL, 1f, 0.7f);
+                else if (post) level.playSound(null, at, SoundEvents.ANVIL_LAND, SoundSource.NEUTRAL, (float) Math.min(0.6, impact), 1.9f);
                 else level.playSound(null, state.pos.x, state.pos.y, state.pos.z, SoundEvents.SLIME_BLOCK_STEP, SoundSource.NEUTRAL,
                         (float) Math.min(1.0, impact * 1.5), 1.3f);
             }
         });
+
+        bodies(level);
+        trails(level);
 
         BlockPos goal = BallPhysics.inGoal(level, state.pos);
         if (goal != null) scored(level, goal);
@@ -152,6 +176,74 @@ public class SoccerBall extends Entity {
     private void commit() {
         setPos(state.pos.x, state.pos.y - BallPhysics.R, state.pos.z);
         setDeltaMovement(state.vel);
+    }
+
+    /**
+     * Players get in the way: a fast ball cannons off whoever it hits (blocks, saves). A SUPER SHOT from the
+     * Strong Ball doesn't stop: it bowls them over and keeps going.
+     */
+    private void bodies(ServerLevel level) {
+        double speed = state.vel.length();
+        if (speed < 0.35) return;
+        var box = new net.minecraft.world.phys.AABB(state.pos, state.pos).inflate(BallPhysics.R + 0.1);
+        for (Player o : level.getEntitiesOfClass(Player.class, box, pl -> !pl.isSpectator())) {
+            if (o == kicker && noTrap > 3) continue; // not your own foot as it leaves
+            Vec3 c = o.getBoundingBox().getCenter();
+            Vec3 n = state.pos.subtract(c);
+            n = new Vec3(n.x, n.y * 0.5, n.z);
+            if (n.lengthSqr() < 1e-6) n = state.vel.scale(-1);
+            n = n.normalize();
+            Vec3 push = state.vel.normalize().scale(Math.min(2.0, speed * (strong() ? 1.1 : 0.5))).add(0, 0.25, 0);
+            if (trail() == 3) {
+                o.push(push.x * 1.6, push.y + 0.3, push.z * 1.6);
+                o.hurtMarked = true;
+                level.playSound(null, c.x, c.y, c.z, SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 1.2f, 0.6f);
+                level.sendParticles(ParticleTypes.EXPLOSION, c.x, c.y, c.z, 1, 0, 0, 0, 0);
+                continue;
+            }
+            double vn = state.vel.dot(n);
+            if (vn < 0) state.vel = state.vel.subtract(n.scale(1.4 * vn)).scale(0.6);
+            if (strong()) {
+                o.push(push.x, push.y, push.z);
+                o.hurtMarked = true;
+            }
+            state.spin = state.spin.scale(0.3);
+            noTrap = 4;
+            setTrail(0, 0);
+            level.playSound(null, state.pos.x, state.pos.y, state.pos.z, SoundEvents.WOOL_HIT, SoundSource.PLAYERS, 1.2f, 0.8f);
+            o.displayClientMessage(Component.literal(speed > 1.0 ? "What a save!" : "Blocked!").withStyle(s -> s.withColor(0x55FFFF)), true);
+            break;
+        }
+    }
+
+    private void setTrail(int kind, int ticks) {
+        entityData.set(TRAIL, kind);
+        trailTicks = ticks;
+    }
+
+    private void trails(ServerLevel level) {
+        int kind = trail();
+        Vec3 c = state.pos;
+        if (kind > 0) {
+            if (--trailTicks <= 0 || state.vel.lengthSqr() < 0.09) setTrail(0, 0);
+            switch (kind) {
+                case 1 -> level.sendParticles(ParticleTypes.CRIT, c.x, c.y, c.z, 3, 0.05, 0.05, 0.05, 0.02);
+                case 2 -> {
+                    level.sendParticles(ParticleTypes.FLAME, c.x, c.y, c.z, 4, 0.06, 0.06, 0.06, 0.01);
+                    level.sendParticles(ParticleTypes.SMOKE, c.x, c.y, c.z, 1, 0.05, 0.05, 0.05, 0.0);
+                }
+                case 3 -> {
+                    level.sendParticles(ParticleTypes.FLAME, c.x, c.y, c.z, 10, 0.12, 0.12, 0.12, 0.03);
+                    level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, c.x, c.y, c.z, 6, 0.1, 0.1, 0.1, 0.02);
+                    level.sendParticles(ParticleTypes.LAVA, c.x, c.y, c.z, 1, 0.05, 0.05, 0.05, 0);
+                    if (tickCount % 3 == 0) level.sendParticles(ParticleTypes.LARGE_SMOKE, c.x, c.y, c.z, 2, 0.1, 0.1, 0.1, 0.01);
+                }
+                default -> {
+                }
+            }
+        } else if (state.vel.lengthSqr() > 1.0) {
+            level.sendParticles(ParticleTypes.CLOUD, c.x, c.y, c.z, 1, 0.02, 0.02, 0.02, 0.0);
+        }
     }
 
     /** The ball at your feet, running ahead of you as you move. */
@@ -215,10 +307,14 @@ public class SoccerBall extends Entity {
         Vec3 fromFeet = state.pos.subtract(p.position());
         if (!mine && fromFeet.lengthSqr() > 2.6 * 2.6) return;
         if (!mine && owner != null && stealCooldown > 0) return;
+        boolean airborne = !state.onGround && state.pos.y - p.getY() > 0.6;
+        if (k.volley() && !airborne && !mine) return;
         setOwner(null);
+        k = new BallPhysics.Kick(k.yaw(), k.pitch(), k.power(), k.curl(), k.top(), k.chip(), k.pass(), strong(), k.perfect(), k.volley());
         state.vel = k.velocity();
         state.spin = k.spin();
         state.onGround = false;
+        kicker = p;
         // lift it off the turf so the shot starts clean
         state.pos = state.pos.add(0, 0.02, 0);
         noTrap = 10;
@@ -226,9 +322,32 @@ public class SoccerBall extends Entity {
         lastKickerName = p.getGameProfile().getName();
         ServerLevel level = (ServerLevel) level();
         float pitch = k.pass() ? 1.3f : 0.8f + k.power() * 0.4f;
-        level.playSound(null, state.pos.x, state.pos.y, state.pos.z, SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 0.6f + k.power() * 0.6f, pitch);
-        if (!k.pass() && k.power() > 0.85f)
-            level.sendParticles(ParticleTypes.CLOUD, state.pos.x, state.pos.y, state.pos.z, 8, 0.1, 0.1, 0.1, 0.05);
+        Vec3 c = state.pos;
+        level.playSound(null, c.x, c.y, c.z, SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 0.6f + k.power() * 0.6f, pitch);
+        if (k.superShot()) {
+            // SUPER SHOT: a boom, a shockwave that knocks everyone nearby off their feet, and the screen shakes
+            setTrail(3, 60);
+            level.playSound(null, c.x, c.y, c.z, SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 1.6f, 1.3f);
+            level.playSound(null, c.x, c.y, c.z, SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 1.5f, 0.6f);
+            level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, c.x, c.y, c.z, 1, 0, 0, 0, 0);
+            level.sendParticles(ParticleTypes.FLAME, c.x, c.y, c.z, 60, 0.3, 0.2, 0.3, 0.25);
+            for (Player o : level.getEntitiesOfClass(Player.class, getBoundingBox().inflate(4.5), pl -> pl != p && !pl.isSpectator())) {
+                Vec3 away = o.position().subtract(c).multiply(1, 0, 1);
+                away = away.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : away.normalize();
+                o.push(away.x * 1.2, 0.5, away.z * 1.2);
+                o.hurtMarked = true;
+            }
+            for (ServerPlayer o : level.players()) if (o.distanceToSqr(this) < 24 * 24) Net.to(o, new Net.ShakePacket(o == p ? 10 : 7));
+        } else if (k.perfect() && !k.pass()) {
+            setTrail(2, 40);
+            level.playSound(null, c.x, c.y, c.z, SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.8f, 1.3f);
+            level.sendParticles(ParticleTypes.FLAME, c.x, c.y, c.z, 20, 0.15, 0.1, 0.15, 0.12);
+            Net.to(p, new Net.ShakePacket(4));
+        } else if (!k.pass() && k.power() > 0.7f) {
+            setTrail(1, 30);
+            level.sendParticles(ParticleTypes.CLOUD, c.x, c.y, c.z, 8, 0.1, 0.1, 0.1, 0.05);
+        }
+        if (k.volley()) level.playSound(null, c.x, c.y, c.z, SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 1f, 0.9f);
         commit();
     }
 
@@ -267,8 +386,9 @@ public class SoccerBall extends Entity {
     public InteractionResult interact(Player p, InteractionHand hand) {
         if (p.isSecondaryUseActive() && p.getItemInHand(hand).isEmpty()) {
             if (!level().isClientSide()) {
-                if (!p.getAbilities().instabuild || !p.getInventory().contains(new ItemStack(Kickoff.BALL_ITEM.get())))
-                    if (!p.getInventory().add(new ItemStack(Kickoff.BALL_ITEM.get()))) spawnAtLocation(Kickoff.BALL_ITEM.get());
+                var item = strong() ? Kickoff.STRONG_BALL_ITEM.get() : Kickoff.BALL_ITEM.get();
+                if (!p.getAbilities().instabuild || !p.getInventory().contains(new ItemStack(item)))
+                    if (!p.getInventory().add(new ItemStack(item))) spawnAtLocation(item);
                 discard();
             }
             return InteractionResult.sidedSuccess(level().isClientSide());
@@ -293,7 +413,7 @@ public class SoccerBall extends Entity {
 
     @Override
     public ItemStack getPickResult() {
-        return new ItemStack(Kickoff.BALL_ITEM.get());
+        return new ItemStack(strong() ? Kickoff.STRONG_BALL_ITEM.get() : Kickoff.BALL_ITEM.get());
     }
 
     // ------------------------------------------------------------------ client: rolling
@@ -329,6 +449,7 @@ public class SoccerBall extends Entity {
         if (tag.contains("HomeX")) home = new Vec3(tag.getDouble("HomeX"), tag.getDouble("HomeY"), tag.getDouble("HomeZ"));
         entityData.set(RED, tag.getInt("Red"));
         entityData.set(BLUE, tag.getInt("Blue"));
+        setStrong(tag.getBoolean("Strong"));
     }
 
     @Override
@@ -340,5 +461,6 @@ public class SoccerBall extends Entity {
         }
         tag.putInt("Red", redScore());
         tag.putInt("Blue", blueScore());
+        tag.putBoolean("Strong", strong());
     }
 }

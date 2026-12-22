@@ -1,0 +1,23 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  " G ",
+  "BSB",
+  " G "
+ ],
+ "key": {
+  "G": {
+   "item": "minecraft:gold_ingot"
+  },
+  "B": {
+   "item": "minecraft:blaze_powder"
+  },
+  "S": {
+   "item": "kickoff:soccer_ball"
+  }
+ },
+ "result": {
+  "item": "kickoff:strong_ball"
+ }
+}

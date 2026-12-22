@@ -1,16 +1,60 @@
 {
- "variants": {
-  "axis=y": {
-   "model": "kickoff:block/goalpost"
+ "multipart": [
+  {
+   "apply": {
+    "model": "kickoff:block/goalpost_core"
+   }
   },
-  "axis=z": {
-   "model": "kickoff:block/goalpost",
-   "x": 90
+  {
+   "when": {
+    "north": "true"
+   },
+   "apply": {
+    "model": "kickoff:block/goalpost_arm"
+   }
   },
-  "axis=x": {
-   "model": "kickoff:block/goalpost",
-   "x": 90,
-   "y": 90
+  {
+   "when": {
+    "east": "true"
+   },
+   "apply": {
+    "model": "kickoff:block/goalpost_arm",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "south": "true"
+   },
+   "apply": {
+    "model": "kickoff:block/goalpost_arm",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "west": "true"
+   },
+   "apply": {
+    "model": "kickoff:block/goalpost_arm",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "up": "true"
+   },
+   "apply": {
+    "model": "kickoff:block/goalpost_arm_up"
+   }
+  },
+  {
+   "when": {
+    "down": "true"
+   },
+   "apply": {
+    "model": "kickoff:block/goalpost_arm_down"
+   }
   }
- }
+ ]
 }

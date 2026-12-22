@@ -12,19 +12,32 @@ Soccer in Minecraft (Forge 1.20.1). Everyone on the server needs it.
   - W: topspin (it dips)   S: backspin (it floats)
   - hold sneak when you let go: chip shot
   A line shows exactly where it'll go, with markers on each bounce. It turns green when it's going in.
+  Let go in the **sweet spot** (the marked part of the bar, right at full power) for a PERFECT strike: faster,
+  with a flaming trail. Hold too long and it's an overhit.
+- **Volleys and headers**: right-click a ball in the air near you to hit it first time (headers when it's high).
+- **Blocks and saves**: a fast ball cannons off any player it hits, so you can block shots and play keeper.
 - **Pass**: left-click while dribbling.
 - **Pick up**: sneak + right-click the ball.
 - **Shoulder view**: H.
+
+## The Strong Ball
+Hits harder, bends way more, and takes longer to wind up. A perfect release at full power is a **SUPER SHOT**:
+a boom, a shockwave that knocks nearby players off their feet, screen shake, and a fireball that bowls over
+anyone in its way. Its shots knock players back when they block them.
 
 ## Building a pitch
 - **Goal**: fill the goal mouth (and a block or two of depth) with Goal blocks. A ball that gets into one is a
   goal for the other team, and the net catches it. Right-click a Goal with an empty hand to switch it
   between the red and blue team.
-- **Goalpost**: posts and crossbars (place against a side to lay it down). The ball rings off them with a
-  bouncier bounce.
+- **Goalpost**: they join up with each other in any direction, so posts and crossbars make one frame. The ball
+  rings off them with a bouncier bounce.
+- **Goal Wiring**: a proper net. Thin panels that join each other and hook onto the goalposts. The ball barely
+  bounces off it.
 - The score shows at the top of the screen near the ball. Picking the ball up resets it.
 
 ## Recipes
 - Soccer Ball: 4 leather, white wool, black dye (shapeless)
 - Goal x8: string in a ring
 - Goalpost x6: three white concrete in a column
+- Goal Wiring x12: string in an X with white wool in the middle
+- Strong Ball: soccer ball with gold ingots above and below, blaze powder on the sides

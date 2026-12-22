@@ -21,13 +21,17 @@ public final class BallPhysics {
     public static final double R = 0.25;          // ball radius, blocks
     public static final double GRAVITY = 0.04;
     public static final double MAGNUS = 0.011;
-    public static final double BOUNCE = 0.55, POST_BOUNCE = 0.85;
+    public static final double BOUNCE = 0.55, POST_BOUNCE = 0.85, NET_BOUNCE = 0.08;
+    /** The Strong Ball: harder, and it bends a lot more. */
+    public static final double STRONG_SPEED = 1.35, STRONG_SPIN = 1.7, SUPER_SPEED = 1.35, PERFECT_SPEED = 1.15, MAX_SPEED = 3.6;
 
     private BallPhysics() {}
 
     public static final class State {
         public Vec3 pos, vel, spin;
         public boolean onGround;
+        /** How strongly spin bends this ball (the Strong Ball bends more). */
+        public double magnus = 1;
 
         public State(Vec3 pos, Vec3 vel, Vec3 spin) {
             this.pos = pos;
@@ -37,8 +41,8 @@ public final class BallPhysics {
     }
 
     public interface Events {
-        /** It hit a block hard enough to bounce. post = a goalpost (the bouncy ding). */
-        default void bounce(BlockPos at, double impact, boolean post) {}
+        /** It hit a block hard enough to bounce. post = a goalpost (the bouncy ding), net = goal wiring. */
+        default void bounce(BlockPos at, double impact, boolean post, boolean net) {}
     }
 
     private static final Events NONE = new Events() {};
@@ -50,7 +54,7 @@ public final class BallPhysics {
     public static void step(Level level, State s, Events ev) {
         Vec3 v = s.vel;
         // spin bends the flight
-        if (s.spin.lengthSqr() > 1e-6 && !s.onGround) v = v.add(s.spin.cross(v).scale(MAGNUS));
+        if (s.spin.lengthSqr() > 1e-6 && !s.onGround) v = v.add(s.spin.cross(v).scale(MAGNUS * s.magnus));
         if (!s.onGround) v = v.add(0, -GRAVITY, 0);
         v = v.scale(0.993);
 
@@ -70,13 +74,16 @@ public final class BallPhysics {
             pos = pos.add(dir.scale(travel));
             Direction face = hit.getDirection();
             Vec3 n = new Vec3(face.getStepX(), face.getStepY(), face.getStepZ());
-            boolean post = level.getBlockState(hit.getBlockPos()).is(Kickoff.GOALPOST.get());
-            double e = post ? POST_BOUNCE : BOUNCE;
+            var hitState = level.getBlockState(hit.getBlockPos());
+            boolean post = hitState.is(Kickoff.GOALPOST.get());
+            boolean net = hitState.is(Kickoff.WIRING.get());
+            double e = post ? POST_BOUNCE : net ? NET_BOUNCE : BOUNCE;
             double vn = v.dot(n);
             if (vn < 0) {
                 Vec3 normal = n.scale(vn), tangent = v.subtract(normal);
-                v = tangent.scale(face == Direction.UP ? 0.92 : 0.85).subtract(normal.scale(e));
-                if (-vn > 0.08) ev.bounce(hit.getBlockPos(), -vn, post);
+                // the net swallows the ball; the turf and walls just scuff it a little
+                v = tangent.scale(net ? 0.35 : face == Direction.UP ? 0.92 : 0.85).subtract(normal.scale(e));
+                if (-vn > 0.08) ev.bounce(hit.getBlockPos(), -vn, post, net);
                 s.spin = s.spin.scale(0.7);
             }
             move = v.lengthSqr() > 1e-8 ? v.normalize().scale(left) : Vec3.ZERO;
@@ -120,7 +127,18 @@ public final class BallPhysics {
      * power 0..1, curl -1..1 (+ = bends right), top -1..1 (+ = topspin, dips; - = backspin, floats),
      * chip = a lofted chip shot, pass = a quick low pass along the ground.
      */
-    public record Kick(float yaw, float pitch, float power, float curl, float top, boolean chip, boolean pass) {
+    public record Kick(float yaw, float pitch, float power, float curl, float top, boolean chip, boolean pass,
+                       boolean strong, boolean perfect, boolean volley) {
+        /** A plain kick on a normal ball. */
+        public Kick(float yaw, float pitch, float power, float curl, float top, boolean chip, boolean pass) {
+            this(yaw, pitch, power, curl, top, chip, pass, false, false, false);
+        }
+
+        /** A perfect release on the Strong Ball. */
+        public boolean superShot() {
+            return strong && perfect && !pass && !chip;
+        }
+
         public Kick {
             power = Mth.clamp(power, 0, 1);
             curl = Mth.clamp(curl, -1, 1);
@@ -141,6 +159,13 @@ public final class BallPhysics {
                 speed = 0.35 + power * 1.45;
                 el = Mth.clamp(-pitch + 4, -4, 40);
             }
+            if (volley) {
+                speed = 0.5 + power * 1.1;
+                el = Mth.clamp(-pitch, -25, 35);
+            }
+            if (strong) speed *= STRONG_SPEED;
+            if (perfect && !pass) speed *= superShot() ? PERFECT_SPEED * SUPER_SPEED : PERFECT_SPEED;
+            speed = Math.min(speed, MAX_SPEED);
             double er = Math.toRadians(el);
             return f.scale(Math.cos(er) * speed).add(0, Math.sin(er) * speed, 0);
         }
@@ -151,7 +176,7 @@ public final class BallPhysics {
             Vec3 right = new Vec3(-f.z, 0, f.x);
             double t = chip ? Math.min(top, 0) - 0.5 : top;
             // about the vertical: curl (sign so + bends right); about the sideways axis: dip or float
-            return new Vec3(0, -curl, 0).add(right.scale(-t)).scale(pass ? 0.4 : 1.0);
+            return new Vec3(0, -curl, 0).add(right.scale(-t)).scale(pass ? 0.4 : volley ? 0.6 : 1.0);
         }
     }
 }

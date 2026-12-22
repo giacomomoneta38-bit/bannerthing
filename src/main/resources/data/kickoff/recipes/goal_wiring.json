@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "S S",
+  "SWS",
+  "S S"
+ ],
+ "key": {
+  "S": {
+   "item": "minecraft:string"
+  },
+  "W": {
+   "item": "minecraft:white_wool"
+  }
+ },
+ "result": {
+  "item": "kickoff:goal_wiring",
+  "count": 12
+ }
+}

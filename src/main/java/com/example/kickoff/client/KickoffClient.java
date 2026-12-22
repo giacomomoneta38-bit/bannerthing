@@ -61,6 +61,10 @@ public final class KickoffClient {
 
     private static String goalText = "", goalSub = "";
     private static int goalColor, goalTicks;
+    /** A shot's name popping up for a moment ("CURLER!", "SUPER SHOT!"). */
+    private static String callout = "";
+    private static int calloutColor, calloutTicks;
+    private static int shakeTicks, shakeMax;
 
     private record Path(List<Vec3> points, List<Integer> bounces, boolean goal) {}
 
@@ -125,6 +129,15 @@ public final class KickoffClient {
                 if (!mine && !p.getMainHandItem().isEmpty()) return;
                 event.setCanceled(true);
                 event.setSwingHand(false);
+                // a ball in the air: no time to wind up, hit it first time
+                double up = b.center().y - p.getY();
+                if (!mine && !charging && up > 0.6 && b.getDeltaMovement().y > -2) {
+                    boolean header = up > 1.3;
+                    Net.CHANNEL.sendToServer(new Net.KickPacket(b.getId(), p.getYRot(), p.getXRot(), header ? 0.55f : 0.9f, 0, 0, false, false, false, true));
+                    p.swing(InteractionHand.MAIN_HAND);
+                    callout(header ? "HEADER!" : "VOLLEY!", 0xFFFFFF55);
+                    return;
+                }
                 if (!charging) {
                     charging = true;
                     chargeTicks = 0;
@@ -134,7 +147,7 @@ public final class KickoffClient {
             } else if (event.isAttack() && mine) {
                 event.setCanceled(true);
                 event.setSwingHand(true);
-                Net.CHANNEL.sendToServer(new Net.KickPacket(b.getId(), p.getYRot(), p.getXRot(), 0.5f, 0, 0, false, true));
+                Net.CHANNEL.sendToServer(new Net.KickPacket(b.getId(), p.getYRot(), p.getXRot(), 0.5f, 0, 0, false, true, false, false));
                 charging = false;
             }
         }
@@ -145,6 +158,8 @@ public final class KickoffClient {
             Minecraft mc = Minecraft.getInstance();
             LocalPlayer p = mc.player;
             if (goalTicks > 0) goalTicks--;
+            if (calloutTicks > 0) calloutTicks--;
+            if (shakeTicks > 0) shakeTicks--;
             if (p == null) {
                 charging = false;
                 return;
@@ -173,12 +188,14 @@ public final class KickoffClient {
                 if (mc.options.keyDown.isDown()) top -= rate;
                 curl = Mth.clamp(curl, -1, 1);
                 top = Mth.clamp(top, -1, 1);
-                lineup = simulate(b, kick(p));
+                lineup = simulate(b, kick(p, b));
             } else {
                 // let go: shoot
-                BallPhysics.Kick k = kick(p);
-                Net.CHANNEL.sendToServer(new Net.KickPacket(b.getId(), k.yaw(), k.pitch(), k.power(), k.curl(), k.top(), k.chip(), false));
+                BallPhysics.Kick k = kick(p, b);
+                Net.CHANNEL.sendToServer(new Net.KickPacket(b.getId(), k.yaw(), k.pitch(), k.power(), k.curl(), k.top(), k.chip(), false, k.perfect(), false));
                 p.swing(InteractionHand.MAIN_HAND);
+                String name = shotName(k);
+                if (!name.isEmpty()) callout(name, k.superShot() ? 0xFFFF7A1A : k.perfect() ? 0xFFFFD34A : 0xFFFFFFFF);
                 charging = false;
                 lineup = null;
             }
@@ -191,6 +208,15 @@ public final class KickoffClient {
             event.getInput().forwardImpulse = 0;
             event.getInput().leftImpulse = 0;
             event.getInput().up = event.getInput().down = event.getInput().left = event.getInput().right = false;
+        }
+
+        @SubscribeEvent
+        public static void onCamera(net.minecraftforge.client.event.ViewportEvent.ComputeCameraAngles event) {
+            float[] s = shakeAngles((float) event.getPartialTick());
+            if (s == null) return;
+            event.setYaw(event.getYaw() + s[0]);
+            event.setPitch(event.getPitch() + s[1]);
+            event.setRoll(event.getRoll() + s[2]);
         }
 
         @SubscribeEvent
@@ -227,21 +253,32 @@ public final class KickoffClient {
                 g.fill(cx, cy - 4, cx + 1, cy + 5, 0xC0FFFFFF);
             }
             SoccerBall b = kickable(p);
-            if (charging) {
-                float power = power();
-                int bw = 60, y = cy + 14;
-                g.fill(cx - bw / 2 - 1, y - 1, cx + bw / 2 + 1, y + 4, 0xA0000000);
-                int col = power < 0.5f ? 0xFF6BE36B : power < 0.85f ? 0xFFF2D24A : 0xFFFF5A4A;
-                g.fill(cx - bw / 2, y, cx - bw / 2 + (int) (bw * power), y + 3, col);
+            if (charging && chargeBall != null) {
+                boolean strong = chargeBall.strong();
+                int full = fullAt(strong), max = full + 15;
+                float fill = Math.min(1f, chargeTicks / (float) max);
+                int bw = 120, y = h - 60;
+                int x0 = cx - bw / 2;
+                g.fill(x0 - 1, y - 1, x0 + bw + 1, y + 5, 0xB0000000);
+                // the sweet spot
+                int s0 = x0 + bw * (full - 2) / max, s1 = x0 + bw * (full + 3) / max;
+                g.fill(s0, y, s1, y + 4, strong ? 0x80FF7A1A : 0x80FFD34A);
+                boolean perfect = perfect(strong);
+                boolean over = chargeTicks > full + 3;
+                int col = perfect ? (strong ? 0xFFFF7A1A : 0xFFFFD34A) : over ? 0xFFB0B0B0 : power() < 0.5f ? 0xFF6BE36B : 0xFFF2F2F2;
+                g.fill(x0, y, x0 + (int) (bw * fill), y + 4, col);
+                if (perfect) g.drawCenteredString(mc.font, strong ? "SUPER!" : "PERFECT", cx, y - 11, col);
+                else if (over) g.drawCenteredString(mc.font, "overhit", cx, y - 11, 0xFF9A9A9A);
+                y += 8;
                 StringBuilder s = new StringBuilder();
                 if (Math.abs(curl) > 0.05f) s.append(curl < 0 ? "\u25C0 curl " : "curl \u25B6 ").append(Math.round(Math.abs(curl) * 100)).append("%  ");
                 if (Math.abs(top) > 0.05f) s.append(top > 0 ? "\u25BC dip " : "\u25B2 float ").append(Math.round(Math.abs(top) * 100)).append("%  ");
                 if (p.isShiftKeyDown()) s.append("CHIP");
                 if (s.length() > 0) g.drawCenteredString(mc.font, s.toString().trim(), cx, y + 7, 0xFFFFFFFF);
-                if (lineup != null && lineup.goal()) g.drawCenteredString(mc.font, "ON TARGET", cx, y + 18, 0xFF6BE36B);
+                if (lineup != null && lineup.goal()) g.drawCenteredString(mc.font, "ON TARGET", cx, y - 30, 0xFF6BE36B);
             } else if (b != null && mine(p, b)) {
                 g.pose().pushPose();
-                g.pose().translate(cx, cy + 14, 0);
+                g.pose().translate(cx, h - 60, 0);
                 g.pose().scale(0.75f, 0.75f, 1);
                 g.drawCenteredString(mc.font, "Hold right-click to shoot \u00b7 left-click to pass", 0, 0, 0xB0FFFFFF);
                 g.pose().popPose();
@@ -265,6 +302,16 @@ public final class KickoffClient {
                 g.drawString(mc.font, " - ", x + mc.font.width(red), 7, 0xFFFFFFFF, true);
                 g.drawString(mc.font, blue, x + mc.font.width(red + " - "), 7, 0xFF5599FF, true);
             }
+            // the shot's name
+            if (calloutTicks > 0 && goalTicks <= 0) {
+                float a = Math.min(1f, calloutTicks / 8f);
+                float pop = calloutTicks > 22 ? 1f + (calloutTicks - 22) * 0.12f : 1f;
+                g.pose().pushPose();
+                g.pose().translate(cx, h * 0.36f, 0);
+                g.pose().scale(2.2f * pop, 2.2f * pop, 1);
+                g.drawCenteredString(mc.font, callout, 0, -4, ((int) (a * 255) << 24) | (calloutColor & 0xFFFFFF));
+                g.pose().popPose();
+            }
             // GOAL!
             if (goalTicks > 0) {
                 float a = Math.min(1f, goalTicks / 15f);
@@ -280,17 +327,64 @@ public final class KickoffClient {
         }
     }
 
-    private static float power() {
-        return Math.min(1f, chargeTicks / 25f);
+    /** Full power after this many ticks (the Strong Ball takes longer to wind up). */
+    private static int fullAt(boolean strong) {
+        return strong ? 34 : 24;
     }
 
-    private static BallPhysics.Kick kick(LocalPlayer p) {
-        return new BallPhysics.Kick(p.getYRot(), p.getXRot(), power(), curl, top, p.isShiftKeyDown(), false);
+    /** Released in the sweet spot, right at full power? */
+    private static boolean perfect(boolean strong) {
+        int full = fullAt(strong);
+        return chargeTicks >= full - 2 && chargeTicks <= full + 3;
+    }
+
+    private static float power() {
+        boolean strong = chargeBall != null && chargeBall.strong();
+        int full = fullAt(strong);
+        float p = Math.min(1f, chargeTicks / (float) full);
+        // holding on too long: the shot gets away from you
+        if (chargeTicks > full + 3) p = Math.max(0.6f, 1f - (chargeTicks - full - 3) * 0.03f);
+        return p;
+    }
+
+    private static BallPhysics.Kick kick(LocalPlayer p, SoccerBall b) {
+        boolean strong = b.strong();
+        return new BallPhysics.Kick(p.getYRot(), p.getXRot(), power(), curl, top, p.isShiftKeyDown(), false, strong, perfect(strong), false);
+    }
+
+    private static String shotName(BallPhysics.Kick k) {
+        if (k.superShot()) return "SUPER SHOT!";
+        if (k.chip()) return k.power() > 0.6f ? "CHIP!" : "";
+        if (Math.abs(k.curl()) > 0.6f && k.power() > 0.5f) return "CURLER!";
+        if (k.top() > 0.6f && k.power() > 0.7f) return "DIPPER!";
+        if (k.top() < -0.6f && k.power() > 0.5f) return "FLOATER!";
+        if (k.perfect()) return "ROCKET!";
+        return "";
+    }
+
+    static void callout(String text, int color) {
+        callout = text;
+        calloutColor = color;
+        calloutTicks = 30;
+    }
+
+    public static void shake(int ticks) {
+        shakeTicks = Math.max(shakeTicks, ticks);
+        shakeMax = Math.max(1, shakeTicks);
+    }
+
+    /** Screen shake for a super shot: a few degrees of jitter that dies away. */
+    public static float[] shakeAngles(float partial) {
+        if (shakeTicks <= 0) return null;
+        float k = (shakeTicks - partial) / shakeMax;
+        float t = (System.nanoTime() % 1_000_000_000L) / 1e9f * 60f;
+        return new float[]{Mth.sin(t * 2.3f) * 2.2f * k, Mth.cos(t * 3.1f) * 1.6f * k, Mth.sin(t * 1.7f) * 2.5f * k};
     }
 
     /** Where this kick takes the ball: the same physics the server will run. */
     private static Path simulate(SoccerBall b, BallPhysics.Kick k) {
         BallPhysics.State s = new BallPhysics.State(b.center().add(0, 0.02, 0), k.velocity(), k.spin());
+        s.magnus = b.strong() ? BallPhysics.STRONG_SPIN : 1;
         List<Vec3> pts = new ArrayList<>();
         List<Integer> bounces = new ArrayList<>();
         pts.add(s.pos);
@@ -299,7 +393,7 @@ public final class KickoffClient {
             final int idx = pts.size();
             BallPhysics.step(level, s, new BallPhysics.Events() {
                 @Override
-                public void bounce(net.minecraft.core.BlockPos at, double impact, boolean post) {
+                public void bounce(net.minecraft.core.BlockPos at, double impact, boolean post, boolean net) {
                     bounces.add(idx);
                 }
             });

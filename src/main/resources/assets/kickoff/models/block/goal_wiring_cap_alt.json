@@ -1,0 +1,9 @@
+{
+ "parent": "minecraft:block/iron_bars_cap_alt",
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "bars": "kickoff:block/goal_wiring",
+  "edge": "kickoff:block/goal_wiring_edge",
+  "particle": "kickoff:block/goal_wiring"
+ }
+}

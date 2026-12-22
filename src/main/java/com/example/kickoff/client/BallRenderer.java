@@ -60,14 +60,25 @@ public class BallRenderer extends EntityRenderer<SoccerBall> {
         VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(WHITE));
         Matrix4f m = ps.last().pose();
         Matrix3f n = ps.last().normal();
+        boolean strong = ball.strong();
+        // the Strong Ball: black with fiery patches, and it glows when it's flying hot
+        int lit = strong && ball.trail() >= 2 ? net.minecraft.client.renderer.LightTexture.FULL_BRIGHT : light;
         for (int i = 0; i < LAT; i++) {
             for (int j = 0; j < LON; j++) {
-                float c = BLACK[i][j] ? 0.09f : 0.96f;
+                boolean patch = BLACK[i][j];
+                float cr, cg, cb;
+                if (strong) {
+                    cr = patch ? 1f : 0.12f;
+                    cg = patch ? 0.5f : 0.1f;
+                    cb = patch ? 0.08f : 0.12f;
+                } else {
+                    cr = cg = cb = patch ? 0.09f : 0.96f;
+                }
                 Vector3f a = dir(i / (float) LAT, j / (float) LON), b = dir((i + 1) / (float) LAT, j / (float) LON),
                         cc = dir((i + 1) / (float) LAT, (j + 1) / (float) LON), d = dir(i / (float) LAT, (j + 1) / (float) LON);
                 for (Vector3f p : new Vector3f[]{a, b, cc, d}) {
-                    vc.vertex(m, p.x() * r, p.y() * r, p.z() * r).color(c, c, c, 1f).uv(0.5f, 0.5f).overlayCoords(OverlayTexture.NO_OVERLAY)
-                            .uv2(light).normal(n, p.x(), p.y(), p.z()).endVertex();
+                    vc.vertex(m, p.x() * r, p.y() * r, p.z() * r).color(cr, cg, cb, 1f).uv(0.5f, 0.5f).overlayCoords(OverlayTexture.NO_OVERLAY)
+                            .uv2(lit).normal(n, p.x(), p.y(), p.z()).endVertex();
                 }
             }
         }

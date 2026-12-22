@@ -35,11 +35,17 @@ public class Kickoff {
     public static final RegistryObject<GoalpostBlock> GOALPOST = BLOCKS.register("goalpost",
             () -> new GoalpostBlock(BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).strength(1.5f).sound(SoundType.METAL).noOcclusion()));
 
+    public static final RegistryObject<GoalWiringBlock> WIRING = BLOCKS.register("goal_wiring",
+            () -> new GoalWiringBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOL).strength(0.3f).sound(SoundType.WOOL).noOcclusion()));
+
     public static final RegistryObject<EntityType<SoccerBall>> BALL = ENTITIES.register("soccer_ball",
             () -> EntityType.Builder.<SoccerBall>of(SoccerBall::new, MobCategory.MISC).sized(0.5f, 0.5f)
                     .clientTrackingRange(10).updateInterval(1).build("soccer_ball"));
 
-    public static final RegistryObject<Item> BALL_ITEM = ITEMS.register("soccer_ball", () -> new BallItem(new Item.Properties().stacksTo(16)));
+    public static final RegistryObject<Item> BALL_ITEM = ITEMS.register("soccer_ball", () -> new BallItem(false, new Item.Properties().stacksTo(16)));
+    public static final RegistryObject<Item> STRONG_BALL_ITEM = ITEMS.register("strong_ball",
+            () -> new BallItem(true, new Item.Properties().stacksTo(16).rarity(net.minecraft.world.item.Rarity.EPIC)));
+    public static final RegistryObject<Item> WIRING_ITEM = ITEMS.register("goal_wiring", () -> new BlockItem(WIRING.get(), new Item.Properties()));
     public static final RegistryObject<Item> GOAL_ITEM = ITEMS.register("goal", () -> new BlockItem(GOAL.get(), new Item.Properties()));
     public static final RegistryObject<Item> GOALPOST_ITEM = ITEMS.register("goalpost", () -> new BlockItem(GOALPOST.get(), new Item.Properties()));
 
@@ -48,8 +54,10 @@ public class Kickoff {
             .icon(() -> BALL_ITEM.get().getDefaultInstance())
             .displayItems((params, out) -> {
                 out.accept(BALL_ITEM.get());
+                out.accept(STRONG_BALL_ITEM.get());
                 out.accept(GOAL_ITEM.get());
                 out.accept(GOALPOST_ITEM.get());
+                out.accept(WIRING_ITEM.get());
             }).build());
 
     public Kickoff() {

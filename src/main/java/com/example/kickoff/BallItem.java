@@ -16,8 +16,11 @@ import java.util.List;
 
 /** Puts a ball down. That spot is where it comes back to after a goal (the kickoff spot). */
 public class BallItem extends Item {
-    public BallItem(Properties props) {
+    public final boolean strong;
+
+    public BallItem(boolean strong, Properties props) {
         super(props);
+        this.strong = strong;
     }
 
     @Override
@@ -27,6 +30,7 @@ public class BallItem extends Item {
         SoccerBall ball = Kickoff.BALL.get().create(level);
         if (ball == null) return InteractionResult.FAIL;
         ball.placeAt(at.getX() + 0.5, at.getY() + BallPhysics.R, at.getZ() + 0.5);
+        ball.setStrong(strong);
         level.addFreshEntity(ball);
         if (ctx.getPlayer() == null || !ctx.getPlayer().getAbilities().instabuild) ctx.getItemInHand().shrink(1);
         return InteractionResult.CONSUME;
@@ -34,6 +38,10 @@ public class BallItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tip, TooltipFlag flag) {
+        if (strong) {
+            tip.add(Component.literal("Hits harder and bends way more").withStyle(ChatFormatting.GOLD));
+            tip.add(Component.literal("Perfect release at full power: SUPER SHOT").withStyle(ChatFormatting.RED));
+        }
         tip.add(Component.literal("Place it: that spot is the kickoff spot").withStyle(ChatFormatting.GRAY));
         tip.add(Component.literal("Walk into it to dribble, hold right-click to shoot").withStyle(ChatFormatting.GRAY));
         tip.add(Component.literal("Sneak + right-click it to pick it up").withStyle(ChatFormatting.DARK_GRAY));
