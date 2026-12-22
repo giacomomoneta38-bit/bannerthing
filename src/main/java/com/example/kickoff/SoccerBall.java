@@ -211,7 +211,6 @@ public class SoccerBall extends Entity {
             noTrap = 4;
             setTrail(0, 0);
             level.playSound(null, state.pos.x, state.pos.y, state.pos.z, SoundEvents.WOOL_HIT, SoundSource.PLAYERS, 1.2f, 0.8f);
-            o.displayClientMessage(Component.literal(speed > 1.0 ? "What a save!" : "Blocked!").withStyle(s -> s.withColor(0x55FFFF)), true);
             break;
         }
     }
@@ -310,7 +309,7 @@ public class SoccerBall extends Entity {
         boolean airborne = !state.onGround && state.pos.y - p.getY() > 0.6;
         if (k.volley() && !airborne && !mine) return;
         setOwner(null);
-        k = new BallPhysics.Kick(k.yaw(), k.pitch(), k.power(), k.curl(), k.top(), k.chip(), k.pass(), strong(), k.perfect(), k.volley());
+        k = new BallPhysics.Kick(k.yaw(), k.pitch(), k.power(), k.curl(), k.top(), k.chip(), k.pass(), strong(), strong() && k.perfect() && k.power() >= 1f, k.volley());
         state.vel = k.velocity();
         state.spin = k.spin();
         state.onGround = false;
@@ -338,11 +337,6 @@ public class SoccerBall extends Entity {
                 o.hurtMarked = true;
             }
             for (ServerPlayer o : level.players()) if (o.distanceToSqr(this) < 24 * 24) Net.to(o, new Net.ShakePacket(o == p ? 10 : 7));
-        } else if (k.perfect() && !k.pass()) {
-            setTrail(2, 40);
-            level.playSound(null, c.x, c.y, c.z, SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.8f, 1.3f);
-            level.sendParticles(ParticleTypes.FLAME, c.x, c.y, c.z, 20, 0.15, 0.1, 0.15, 0.12);
-            Net.to(p, new Net.ShakePacket(4));
         } else if (!k.pass() && k.power() > 0.7f) {
             setTrail(1, 30);
             level.sendParticles(ParticleTypes.CLOUD, c.x, c.y, c.z, 8, 0.1, 0.1, 0.1, 0.05);

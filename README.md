@@ -12,8 +12,6 @@ Soccer in Minecraft (Forge 1.20.1). Everyone on the server needs it.
   - W: topspin (it dips)   S: backspin (it floats)
   - hold sneak when you let go: chip shot
   A line shows exactly where it'll go, with markers on each bounce. It turns green when it's going in.
-  Let go in the **sweet spot** (the marked part of the bar, right at full power) for a PERFECT strike: faster,
-  with a flaming trail. Hold too long and it's an overhit.
 - **Volleys and headers**: right-click a ball in the air near you to hit it first time (headers when it's high).
 - **Blocks and saves**: a fast ball cannons off any player it hits, so you can block shots and play keeper.
 - **Pass**: left-click while dribbling.
@@ -21,7 +19,7 @@ Soccer in Minecraft (Forge 1.20.1). Everyone on the server needs it.
 - **Shoulder view**: H.
 
 ## The Strong Ball
-Hits harder, bends way more, and takes longer to wind up. A perfect release at full power is a **SUPER SHOT**:
+Hits harder, bends way more, and takes longer to wind up. A fully charged shot is a **SUPER SHOT** (the bar turns orange when it's ready):
 a boom, a shockwave that knocks nearby players off their feet, screen shake, and a fireball that bowls over
 anyone in its way. Its shots knock players back when they block them.
 
