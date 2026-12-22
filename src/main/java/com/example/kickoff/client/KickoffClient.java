@@ -60,6 +60,8 @@ public final class KickoffClient {
     private static Path lineup;
 
     private static int shakeTicks, shakeMax;
+    /** /formerstriker: the next shot is already fully charged and dead straight. */
+    private static boolean armed;
 
     private record Path(List<Vec3> points, List<Integer> bounces, boolean goal) {}
 
@@ -126,7 +128,7 @@ public final class KickoffClient {
                 event.setSwingHand(false);
                 // a ball in the air: no time to wind up, hit it first time
                 double up = b.center().y - p.getY();
-                if (!mine && !charging && up > 0.6 && b.getDeltaMovement().y > -2) {
+                if (!armed && !mine && !charging && up > 0.6 && b.getDeltaMovement().y > -2) {
                     boolean header = up > 1.3;
                     Net.CHANNEL.sendToServer(new Net.KickPacket(b.getId(), p.getYRot(), p.getXRot(), header ? 0.55f : 0.9f, 0, 0, false, false, false, true));
                     p.swing(InteractionHand.MAIN_HAND);
@@ -171,7 +173,12 @@ public final class KickoffClient {
                 lineup = null;
                 return;
             }
-            if (mc.options.keyUse.isDown()) {
+            if (mc.options.keyUse.isDown() && armed) {
+                // the Former Striker: full power from the start, no curl, no spin
+                chargeTicks = fullAt(b.strong());
+                curl = top = 0;
+                lineup = null;
+            } else if (mc.options.keyUse.isDown()) {
                 chargeTicks++;
                 float rate = 0.07f;
                 if (mc.options.keyLeft.isDown()) curl -= rate;
@@ -183,6 +190,10 @@ public final class KickoffClient {
                 lineup = simulate(b, kick(p, b));
             } else {
                 // let go: shoot
+                if (armed) {
+                    curl = top = 0;
+                    chargeTicks = fullAt(b.strong());
+                }
                 BallPhysics.Kick k = kick(p, b);
                 Net.CHANNEL.sendToServer(new Net.KickPacket(b.getId(), k.yaw(), k.pitch(), k.power(), k.curl(), k.top(), k.chip(), false, k.perfect(), false));
                 p.swing(InteractionHand.MAIN_HAND);
@@ -194,7 +205,7 @@ public final class KickoffClient {
         /** Charging a shot plants your feet (WASD sets the spin instead). */
         @SubscribeEvent
         public static void onInput(MovementInputUpdateEvent event) {
-            if (!charging) return;
+            if (!charging || Cutscene.mine()) return;
             event.getInput().forwardImpulse = 0;
             event.getInput().leftImpulse = 0;
             event.getInput().up = event.getInput().down = event.getInput().left = event.getInput().right = false;
@@ -202,6 +213,7 @@ public final class KickoffClient {
 
         @SubscribeEvent
         public static void onCamera(net.minecraftforge.client.event.ViewportEvent.ComputeCameraAngles event) {
+            if (Cutscene.mine()) return; // the cutscene sets the camera (and adds the shake itself)
             float[] s = shakeAngles((float) event.getPartialTick());
             if (s == null) return;
             event.setYaw(event.getYaw() + s[0]);
@@ -250,7 +262,7 @@ public final class KickoffClient {
                 int x0 = cx - bw / 2;
                 g.fill(x0 - 1, y - 1, x0 + bw + 1, y + 5, 0xB0000000);
                 // the Strong Ball's bar turns orange when it's charged enough for a super shot
-                int col = strong && power >= 1f ? 0xFFFF7A1A : power < 0.5f ? 0xFF6BE36B : power < 0.85f ? 0xFFF2D24A : 0xFFFF5A4A;
+                int col = armed ? 0xFFFFD34A : strong && power >= 1f ? 0xFFFF7A1A : power < 0.5f ? 0xFF6BE36B : power < 0.85f ? 0xFFF2D24A : 0xFFFF5A4A;
                 g.fill(x0, y, x0 + (int) (bw * power), y + 4, col);
                 y += 8;
                 StringBuilder s = new StringBuilder();
@@ -303,6 +315,10 @@ public final class KickoffClient {
         // the Strong Ball's super shot: a fully charged strike ("perfect" in the kick)
         boolean full = strong && power() >= 1f;
         return new BallPhysics.Kick(p.getYRot(), p.getXRot(), power(), curl, top, p.isShiftKeyDown(), false, strong, full, false);
+    }
+
+    public static void armed(boolean a) {
+        armed = a;
     }
 
     public static void shake(int ticks) {

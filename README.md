@@ -23,6 +23,11 @@ Hits harder, bends way more, and takes longer to wind up. A fully charged shot i
 a boom, a shockwave that knocks nearby players off their feet, screen shake, and a fireball that bowls over
 anyone in its way. Its shots knock players back when they block them.
 
+## Former Striker
+`/formerstriker <player>` (operators): that player's next shot is the Former Striker. The charge is already full and
+the shot is dead straight: they just let go of right-click. A cutscene plays with its own music, camera and
+animation, and at the strike the ball leaves at 6 blocks a tick, by far the strongest shot in the game.
+
 ## Building a pitch
 - **Goal**: fill the goal mouth (and a block or two of depth) with Goal blocks. A ball that gets into one is a
   goal for the other team, and the net catches it. Right-click a Goal with an empty hand to switch it

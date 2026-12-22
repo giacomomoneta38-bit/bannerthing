@@ -5,6 +5,11 @@
   "compatibilityLevel": "JAVA_17",
   "refmap": "kickoff.refmap.json",
   "mixins": [],
-  "client": ["CameraMixin"],
-  "injectors": {"defaultRequire": 1}
+  "client": [
+    "CameraMixin",
+    "HumanoidModelMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
 }

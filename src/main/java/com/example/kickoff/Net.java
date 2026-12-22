@@ -25,10 +25,18 @@ public final class Net {
         int id = 0;
         CHANNEL.messageBuilder(KickPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(KickPacket::encode).decoder(KickPacket::decode).consumerMainThread(KickPacket::handle).add();
+        CHANNEL.messageBuilder(ArmedPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(ArmedPacket::encode).decoder(ArmedPacket::decode).consumerMainThread(ArmedPacket::handle).add();
+        CHANNEL.messageBuilder(CutscenePacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(CutscenePacket::encode).decoder(CutscenePacket::decode).consumerMainThread(CutscenePacket::handle).add();
         CHANNEL.messageBuilder(ShakePacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(ShakePacket::encode).decoder(ShakePacket::decode).consumerMainThread(ShakePacket::handle).add();
         CHANNEL.messageBuilder(GoalPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(GoalPacket::encode).decoder(GoalPacket::decode).consumerMainThread(GoalPacket::handle).add();
+    }
+
+    public static void toTrackingAndSelf(Entity e, Object msg) {
+        CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> e), msg);
     }
 
     public static void to(ServerPlayer p, Object msg) {
@@ -62,6 +70,30 @@ public final class Net {
                 if (e instanceof SoccerBall ball)
                     ball.kick(p, new BallPhysics.Kick(m.yaw, m.pitch, m.power, m.curl, m.top, m.chip, m.pass, false, m.perfect, m.volley));
             }
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** Your next shot is (or isn't any more) the Former Striker. */
+    public record ArmedPacket(boolean armed) {
+        static void encode(ArmedPacket m, FriendlyByteBuf b) { b.writeBoolean(m.armed); }
+        static ArmedPacket decode(FriendlyByteBuf b) { return new ArmedPacket(b.readBoolean()); }
+        static void handle(ArmedPacket m, Supplier<NetworkEvent.Context> ctx) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.example.kickoff.client.KickoffClient.armed(m.armed()));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** A player's Former Striker cutscene starts (with where they stood and which way they faced) or ends. */
+    public record CutscenePacket(int player, boolean start, double x, double y, double z, float yaw) {
+        static void encode(CutscenePacket m, FriendlyByteBuf b) {
+            b.writeVarInt(m.player); b.writeBoolean(m.start); b.writeDouble(m.x); b.writeDouble(m.y); b.writeDouble(m.z); b.writeFloat(m.yaw);
+        }
+        static CutscenePacket decode(FriendlyByteBuf b) {
+            return new CutscenePacket(b.readVarInt(), b.readBoolean(), b.readDouble(), b.readDouble(), b.readDouble(), b.readFloat());
+        }
+        static void handle(CutscenePacket m, Supplier<NetworkEvent.Context> ctx) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.example.kickoff.client.Cutscene.packet(m));
             ctx.get().setPacketHandled(true);
         }
     }

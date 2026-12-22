@@ -19,6 +19,11 @@ public abstract class CameraMixin {
 
     @Inject(method = "setup", at = @At("TAIL"))
     private void kickoff$shoulder(BlockGetter level, Entity entity, boolean detached, boolean mirrored, float partial, CallbackInfo ci) {
+        Vec3 cut = com.example.kickoff.client.Cutscene.cameraPos();
+        if (cut != null) {
+            setPosition(cut);
+            return;
+        }
         if (!detached || mirrored) return;
         Vec3 p = KickoffClient.shoulderCamera((Camera) (Object) this, entity, partial);
         if (p != null) setPosition(p);

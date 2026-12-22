@@ -46,6 +46,8 @@ public class SoccerBall extends Entity {
     private int noTrap, ownedFor, stealCooldown, trailTicks;
     private ServerPlayer kicker;
     private ServerPlayer owner;
+    /** Moved by the Former Striker cutscene, not by physics. */
+    private boolean scripted;
 
     private double lx, ly, lz;
     private int lerpSteps;
@@ -147,6 +149,10 @@ public class SoccerBall extends Entity {
             return;
         }
 
+        if (scripted) {
+            commit();
+            return;
+        }
         if (owner != null) dribble(level);
         else trap(level);
 
@@ -299,9 +305,60 @@ public class SoccerBall extends Entity {
         return state.onGround ? state.pos.y - BallPhysics.R : state.pos.y - 99;
     }
 
+    // ------------------------------------------------------------------ Former Striker
+
+    public void beginScript() {
+        scripted = true;
+        setOwner(null);
+        state.vel = Vec3.ZERO;
+        state.spin = Vec3.ZERO;
+    }
+
+    public void scriptTo(Vec3 c) {
+        state.vel = c.subtract(state.pos);
+        state.pos = c;
+        commit();
+    }
+
+    public void endScript() {
+        scripted = false;
+    }
+
+    /** The strike: dead straight, no spin, faster than anything else. */
+    public void formerStrike(ServerPlayer p, Vec3 vel) {
+        scripted = false;
+        setOwner(null);
+        state.vel = vel;
+        state.spin = Vec3.ZERO;
+        state.onGround = false;
+        noTrap = 20;
+        kicker = p;
+        lastKicker = p.getUUID();
+        lastKickerName = p.getGameProfile().getName();
+        setTrail(3, 120);
+        ServerLevel level = (ServerLevel) level();
+        Vec3 c = state.pos;
+        level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, c.x, c.y, c.z, 1, 0, 0, 0, 0);
+        level.sendParticles(ParticleTypes.SONIC_BOOM, c.x, c.y, c.z, 1, 0, 0, 0, 0);
+        for (Player o : level.getEntitiesOfClass(Player.class, getBoundingBox().inflate(5), pl -> pl != p && !pl.isSpectator())) {
+            Vec3 away = o.position().subtract(c).multiply(1, 0, 1);
+            away = away.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : away.normalize();
+            o.push(away.x * 1.5, 0.6, away.z * 1.5);
+            o.hurtMarked = true;
+        }
+        for (ServerPlayer o : level.players()) if (o.distanceToSqr(this) < 32 * 32) Net.to(o, new Net.ShakePacket(o == p ? 14 : 10));
+        commit();
+    }
+
     /** A kick from a player (already checked by the packet handler). */
     public void kick(ServerPlayer p, BallPhysics.Kick k) {
-        if (frozen()) return;
+        if (frozen() || scripted || FormerStriker.inCutscene(p)) return;
+        if (FormerStriker.armed(p) && !k.pass() && !k.volley()) {
+            boolean mine0 = owner == p;
+            if (!mine0 && state.pos.subtract(p.position()).lengthSqr() > 2.6 * 2.6) return;
+            FormerStriker.start(p, this);
+            return;
+        }
         boolean mine = owner == p;
         Vec3 fromFeet = state.pos.subtract(p.position());
         if (!mine && fromFeet.lengthSqr() > 2.6 * 2.6) return;
@@ -369,7 +426,7 @@ public class SoccerBall extends Entity {
     @Override
     public boolean hurt(DamageSource src, float amount) {
         // a left-click on the ball: a quick toe-poke where you're looking (knocks it off whoever had it)
-        if (!level().isClientSide() && src.getEntity() instanceof ServerPlayer p) {
+        if (!level().isClientSide() && !scripted && src.getEntity() instanceof ServerPlayer p) {
             if (owner != null && owner != p && stealCooldown > 0) return true;
             kick(p, new BallPhysics.Kick(p.getYRot(), p.getXRot(), 0.25f, 0, 0, false, true));
         }

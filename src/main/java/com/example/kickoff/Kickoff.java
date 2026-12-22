@@ -27,6 +27,9 @@ public class Kickoff {
     public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, MODID);
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, MODID);
     public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, MODID);
+    public static final DeferredRegister<net.minecraft.sounds.SoundEvent> SOUNDS = DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, MODID);
+    public static final RegistryObject<net.minecraft.sounds.SoundEvent> FORMER_STRIKER = SOUNDS.register("former_striker",
+            () -> net.minecraft.sounds.SoundEvent.createVariableRangeEvent(new net.minecraft.resources.ResourceLocation(MODID, "former_striker")));
     public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
 
     public static final RegistryObject<GoalBlock> GOAL = BLOCKS.register("goal",
@@ -66,7 +69,9 @@ public class Kickoff {
         ITEMS.register(modBus);
         ENTITIES.register(modBus);
         TABS.register(modBus);
+        SOUNDS.register(modBus);
         Net.register();
         MinecraftForge.EVENT_BUS.register(new BallEvents());
+        MinecraftForge.EVENT_BUS.register(new FormerStriker());
     }
 }
