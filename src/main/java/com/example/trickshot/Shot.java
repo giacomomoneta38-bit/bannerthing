@@ -162,6 +162,14 @@ public record Shot(Curve curve, int strength, int start, int range, int power, b
 
     /** Who a homing shot goes after: whatever's under your aim (up to 96 blocks), else the closest thing within 30 degrees, 64 blocks. */
     public static net.minecraft.world.entity.LivingEntity homingTarget(net.minecraft.world.entity.player.Player shooter, Vec3 eye, Vec3 look) {
+        return homingTarget(shooter, eye, look, false);
+    }
+
+    /**
+     * ricochet = you're aiming at a wall, so the target may be out of sight: anything within 30 degrees counts
+     * even behind blocks, and failing that, the closest thing within 48 blocks in any direction.
+     */
+    public static net.minecraft.world.entity.LivingEntity homingTarget(net.minecraft.world.entity.player.Player shooter, Vec3 eye, Vec3 look, boolean ricochet) {
         var level = shooter.level();
         Vec3 end = eye.add(look.scale(96));
         var wall = level.clip(new net.minecraft.world.level.ClipContext(eye, end, net.minecraft.world.level.ClipContext.Block.COLLIDER,
@@ -181,9 +189,20 @@ public record Shot(Curve curve, int strength, int start, int range, int power, b
             double cos = to.normalize().dot(look);
             if (cos < Math.cos(Math.toRadians(30))) continue;
             double score = dist * (2 - cos);
-            if (score < bestScore && shooter.hasLineOfSight(e)) {
+            if (score < bestScore && (ricochet || shooter.hasLineOfSight(e))) {
                 bestScore = score;
                 best = e;
+            }
+        }
+        if (best == null && ricochet) {
+            double bestD = 48 * 48;
+            for (var e : level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, shooter.getBoundingBox().inflate(48),
+                    le -> le != shooter && le.isAlive() && !le.isSpectator() && !(le instanceof net.minecraft.world.entity.decoration.ArmorStand))) {
+                double d = e.distanceToSqr(shooter);
+                if (d < bestD) {
+                    bestD = d;
+                    best = e;
+                }
             }
         }
         return best;

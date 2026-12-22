@@ -79,7 +79,7 @@ public final class Aim {
         }
         Shot shot = activeShot();
         if (shot.power() != 100) v = v.scale(shot.power() / 100.0);
-        LivingEntity target = shot.seeks() ? Shot.homingTarget(p, p.getEyePosition(partial), p.getViewVector(partial)) : null;
+        LivingEntity target = shot.seeks() ? Shot.homingTarget(p, p.getEyePosition(partial), p.getViewVector(partial), shot.bounces() > 0) : null;
         return simulate(p, start, v, shot, target);
     }
 

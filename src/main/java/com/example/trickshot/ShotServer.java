@@ -79,7 +79,7 @@ public class ShotServer {
         if (shot.power() != 100) arrow.setDeltaMovement(arrow.getDeltaMovement().scale(shot.power() / 100.0));
         Tracked t = new Tracked(arrow, shot);
         if (shot.seeks()) {
-            t.target = Shot.homingTarget(p, p.getEyePosition(), p.getLookAngle());
+            t.target = Shot.homingTarget(p, p.getEyePosition(), p.getLookAngle(), shot.bounces() > 0);
             if (t.target != null || shot.bounces() > 0) arrow.setNoGravity(true);
         }
         FLYING.add(t);
