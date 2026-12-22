@@ -16,6 +16,7 @@ public class ShotScreen extends Screen {
     private Shot.Curve curve;
     private int strength, start, range, power;
     private boolean homing;
+    private int bounces;
 
     public ShotScreen() {
         super(Component.literal("Trickshot"));
@@ -26,11 +27,12 @@ public class ShotScreen extends Screen {
         range = s.range();
         power = s.power();
         homing = s.homing();
+        bounces = s.bounces();
     }
 
     @Override
     protected void init() {
-        int x = width / 2 - 206, y = height / 2 - 82, w = 200;
+        int x = width / 2 - 206, y = height / 2 - 94, w = 200;
         addRenderableWidget(Button.builder(curveLabel(), b -> {
             curve = curve.next();
             b.setMessage(curveLabel());
@@ -51,7 +53,10 @@ public class ShotScreen extends Screen {
             b.setMessage(homingLabel());
             apply();
         }).bounds(x, y, w, 20).build());
-        y += 30;
+        y += 24;
+        addRenderableWidget(new Slider(x, y, w, 0, Shot.MAX_BOUNCES, bounces,
+                v -> v == 0 ? "Ricochet: off" : "Ricochet: " + v + (v == 1 ? " wall" : " walls") + ", then dive", v -> bounces = v));
+        y += 28;
         addRenderableWidget(Button.builder(Component.literal("Reset"), b -> {
             Settings.shot = Shot.DEFAULT;
             Settings.save();
@@ -70,7 +75,7 @@ public class ShotScreen extends Screen {
     }
 
     private void apply() {
-        Settings.shot = new Shot(curve, strength, start, range, power, homing);
+        Settings.shot = new Shot(curve, strength, start, range, power, homing, bounces);
         Settings.save();
         TrickshotClient.sendShot();
     }
@@ -78,18 +83,20 @@ public class ShotScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mx, int my, float partial) {
         renderBackground(g);
-        g.drawCenteredString(font, title, width / 2, height / 2 - 104, 0xFFFFD34A);
+        g.drawCenteredString(font, title, width / 2, height / 2 - 114, 0xFFFFD34A);
         if (!Aim.serverHasMod())
             g.drawCenteredString(font, "This server doesn't have Trickshot: shots stay normal here", width / 2, height / 2 + 96, 0xFFFF7060);
+        else if (bounces > 0)
+            g.drawCenteredString(font, "Aim at a wall: it bounces off " + bounces + ", then dives for your target until it hits", width / 2, height / 2 + 100, 0xFF60E0FF);
         else if (homing)
-            g.drawCenteredString(font, "Homing ignores the curve and range settings", width / 2, height / 2 + 96, 0xFFAAAAAA);
-        drawShape(g, width / 2 + 6, height / 2 - 82, 200, 172);
+            g.drawCenteredString(font, "Homing ignores the curve and range settings", width / 2, height / 2 + 100, 0xFFAAAAAA);
+        drawShape(g, width / 2 + 6, height / 2 - 94, 200, 188);
         super.render(g, mx, my, partial);
     }
 
     /** The flight of a full-power shot fired level into open air, from above and from the side. */
     private void drawShape(GuiGraphics g, int x, int y, int w, int h) {
-        Shot shot = new Shot(curve, strength, start, range, power, homing);
+        Shot shot = new Shot(curve, strength, start, range, power, homing, bounces);
         java.util.List<net.minecraft.world.phys.Vec3> pts = new java.util.ArrayList<>();
         net.minecraft.world.phys.Vec3 pos = net.minecraft.world.phys.Vec3.ZERO;
         net.minecraft.world.phys.Vec3 v = new net.minecraft.world.phys.Vec3(0, 0, 3.0 * power / 100.0);

@@ -25,10 +25,11 @@ import java.util.List;
 /** Works out the arrow's path the same way the game will fly it (plus your curve, if the server has Trickshot). */
 public final class Aim {
     /** What the arrow is doing along each stretch of the path. */
-    public static final int FLYING = 0, CURVING = 1, FALLING = 2, HOMING = 3;
+    public static final int FLYING = 0, CURVING = 1, FALLING = 2, HOMING = 3, RICOCHET = 4;
 
-    /** points.get(i) is reached with phases.get(i). */
-    public record Path(List<Vec3> points, List<Integer> phases, Vec3 end, Entity target, net.minecraft.core.Direction face) {}
+    /** points.get(i) is reached with phases.get(i); bounces = indexes of the points where it bounced. */
+    public record Path(List<Vec3> points, List<Integer> phases, java.util.Set<Integer> bounces, Vec3 end, Entity target,
+                       net.minecraft.core.Direction face) {}
 
     private Aim() {}
 
@@ -78,7 +79,7 @@ public final class Aim {
         }
         Shot shot = activeShot();
         if (shot.power() != 100) v = v.scale(shot.power() / 100.0);
-        LivingEntity target = shot.homing() ? Shot.homingTarget(p, p.getEyePosition(partial), p.getViewVector(partial)) : null;
+        LivingEntity target = shot.seeks() ? Shot.homingTarget(p, p.getEyePosition(partial), p.getViewVector(partial)) : null;
         return simulate(p, start, v, shot, target);
     }
 
@@ -87,10 +88,11 @@ public final class Aim {
         List<Integer> ph = new ArrayList<>();
         pts.add(pos);
         ph.add(FLYING);
+        java.util.Set<Integer> bounces = new java.util.HashSet<>();
         Shot.Flight flight = shot.plain() ? null : new Shot.Flight(shot, v);
-        int phase = target != null ? HOMING : FLYING;
-        boolean noGravity = target != null;
-        for (int age = 0; age < 300; age++) {
+        boolean noGravity = target != null || shot.bounces() > 0;
+        int phase = shot.bounces() > 0 ? RICOCHET : target != null ? HOMING : FLYING;
+        for (int age = 0; age < 400; age++) {
             Vec3 next = pos.add(v);
             BlockHitResult block = p.level().clip(new ClipContext(pos, next, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
             Vec3 stop = block.getType() != HitResult.Type.MISS ? block.getLocation() : next;
@@ -99,12 +101,24 @@ public final class Aim {
             if (ent != null) {
                 pts.add(ent.getLocation());
                 ph.add(phase);
-                return new Path(pts, ph, ent.getLocation(), ent.getEntity(), null);
+                return new Path(pts, ph, bounces, ent.getLocation(), ent.getEntity(), null);
             }
             if (block.getType() != HitResult.Type.MISS) {
+                if (flight != null && flight.bounceOffBlocks(target != null && target.isAlive())) {
+                    // ricochet off the wall, the same way the server will
+                    var face = block.getDirection();
+                    pos = block.getLocation().add(face.getStepX() * 0.06, face.getStepY() * 0.06, face.getStepZ() * 0.06);
+                    v = flight.bounce(v, face);
+                    pts.add(pos);
+                    ph.add(phase);
+                    bounces.add(pts.size() - 1);
+                    if (!flight.ricocheting()) phase = target != null ? HOMING : FLYING;
+                    if (target == null && !flight.ricocheting()) noGravity = false;
+                    continue;
+                }
                 pts.add(block.getLocation());
                 ph.add(phase);
-                return new Path(pts, ph, block.getLocation(), null, block.getDirection());
+                return new Path(pts, ph, bounces, block.getLocation(), null, block.getDirection());
             }
             Vec3 moved = next.subtract(pos);
             pos = next;
@@ -116,13 +130,14 @@ public final class Aim {
             if (flight != null && !water) {
                 Vec3 aim = target != null && target.isAlive() ? target.getBoundingBox().getCenter() : null;
                 v = flight.step(v, moved, pos, aim);
-                if (aim != null) phase = HOMING;
+                if (flight.ricocheting()) phase = RICOCHET;
+                else if (aim != null && flight.chasing()) phase = HOMING;
                 else if (flight.dropped) phase = FALLING;
                 else if (shot.curve() != Shot.Curve.NONE && shot.strength() > 0 && flight.travelled >= shot.start()) phase = CURVING;
                 else phase = FLYING;
             } else if (water) flight = null;
             if (pos.y < p.level().getMinBuildHeight() - 16) break;
         }
-        return new Path(pts, ph, null, null, null);
+        return new Path(pts, ph, bounces, null, null, null);
     }
 }
