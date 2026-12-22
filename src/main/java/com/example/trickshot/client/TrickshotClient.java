@@ -152,22 +152,26 @@ public final class TrickshotClient {
             MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
             boolean onTarget = path.target() != null;
             boolean homing = Aim.activeShot().homing();
-            float cr = 1f, cg = onTarget ? (homing ? 0.8f : 0.35f) : 1f, cb = onTarget ? 0.3f : 1f;
 
-            // dots along the path, getting fainter the farther out they are
+            // the whole shot as a solid line from the bow to where it stops, coloured by what it's doing:
+            // white = flying, orange = curving, red = falling past its range, gold = homing
             VertexConsumer vc = buffers.getBuffer(RenderType.lightning());
             Matrix4f m = ps.last().pose();
-            Vector3f left = event.getCamera().getLeftVector(), up = event.getCamera().getUpVector();
             int n = path.points().size();
-            for (int i = 2; i < n; i++) {
-                Vec3 a = path.points().get(i - 1), b = path.points().get(i);
-                double len = a.distanceTo(b);
-                int dots = Math.max(1, (int) (len / 0.6));
-                for (int k = 0; k < dots; k++) {
-                    Vec3 d = a.lerp(b, k / (double) dots).subtract(cam);
-                    float fade = 1f - 0.7f * (i / (float) n);
-                    dot(vc, m, d, left, up, 0.035f, cr, cg, cb, 0.75f * fade);
-                }
+            int lastPhase = -1;
+            for (int i = 1; i < n; i++) {
+                Vec3 a = path.points().get(i - 1).subtract(cam), b = path.points().get(i).subtract(cam);
+                int phase = path.phases().get(i);
+                float[] c = switch (phase) {
+                    case Aim.CURVING -> new float[]{1f, 0.6f, 0.15f};
+                    case Aim.FALLING -> new float[]{1f, 0.25f, 0.25f};
+                    case Aim.HOMING -> new float[]{1f, 0.85f, 0.3f};
+                    default -> onTarget && !homing ? new float[]{1f, 0.45f, 0.4f} : new float[]{1f, 1f, 1f};
+                };
+                ribbon(vc, m, a, b, 0.025f, c[0], c[1], c[2], 0.85f);
+                // a marker wherever the shot changes what it's doing (the curve kicking in, the drop)
+                if (lastPhase >= 0 && phase != lastPhase) diamond(vc, m, a, event.getCamera().getLeftVector(), event.getCamera().getUpVector(), 0.12f, c[0], c[1], c[2]);
+                lastPhase = phase;
             }
             buffers.endBatch(RenderType.lightning());
 
@@ -194,6 +198,26 @@ public final class TrickshotClient {
             }
             ps.popPose();
             buffers.endBatch(RenderType.lines());
+        }
+
+        /** A flat strip from a to b, turned to face the camera (which sits at the origin here). */
+        private static void ribbon(VertexConsumer vc, Matrix4f m, Vec3 a, Vec3 b, float w, float r, float g, float bl, float al) {
+            Vec3 dir = b.subtract(a);
+            Vec3 side = dir.cross(a.add(b).scale(0.5));
+            if (side.lengthSqr() < 1e-9) return;
+            side = side.normalize().scale(w);
+            vc.vertex(m, (float) (a.x + side.x), (float) (a.y + side.y), (float) (a.z + side.z)).color(r, g, bl, al).endVertex();
+            vc.vertex(m, (float) (a.x - side.x), (float) (a.y - side.y), (float) (a.z - side.z)).color(r, g, bl, al).endVertex();
+            vc.vertex(m, (float) (b.x - side.x), (float) (b.y - side.y), (float) (b.z - side.z)).color(r, g, bl, al).endVertex();
+            vc.vertex(m, (float) (b.x + side.x), (float) (b.y + side.y), (float) (b.z + side.z)).color(r, g, bl, al).endVertex();
+        }
+
+        private static void diamond(VertexConsumer vc, Matrix4f m, Vec3 c, Vector3f left, Vector3f up, float s, float r, float g, float b) {
+            float x = (float) c.x, y = (float) c.y, z = (float) c.z;
+            vc.vertex(m, x + up.x() * s, y + up.y() * s, z + up.z() * s).color(r, g, b, 1f).endVertex();
+            vc.vertex(m, x + left.x() * s, y + left.y() * s, z + left.z() * s).color(r, g, b, 1f).endVertex();
+            vc.vertex(m, x - up.x() * s, y - up.y() * s, z - up.z() * s).color(r, g, b, 1f).endVertex();
+            vc.vertex(m, x - left.x() * s, y - left.y() * s, z - left.z() * s).color(r, g, b, 1f).endVertex();
         }
 
         private static void dot(VertexConsumer vc, Matrix4f m, Vec3 c, Vector3f left, Vector3f up, float s, float r, float g, float b, float a) {

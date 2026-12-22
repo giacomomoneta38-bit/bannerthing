@@ -24,7 +24,11 @@ import java.util.List;
 
 /** Works out the arrow's path the same way the game will fly it (plus your curve, if the server has Trickshot). */
 public final class Aim {
-    public record Path(List<Vec3> points, Vec3 end, Entity target, net.minecraft.core.Direction face) {}
+    /** What the arrow is doing along each stretch of the path. */
+    public static final int FLYING = 0, CURVING = 1, FALLING = 2, HOMING = 3;
+
+    /** points.get(i) is reached with phases.get(i). */
+    public record Path(List<Vec3> points, List<Integer> phases, Vec3 end, Entity target, net.minecraft.core.Direction face) {}
 
     private Aim() {}
 
@@ -80,8 +84,11 @@ public final class Aim {
 
     private static Path simulate(LocalPlayer p, Vec3 pos, Vec3 v, Shot shot, LivingEntity target) {
         List<Vec3> pts = new ArrayList<>();
+        List<Integer> ph = new ArrayList<>();
         pts.add(pos);
+        ph.add(FLYING);
         Shot.Flight flight = shot.plain() ? null : new Shot.Flight(shot, v);
+        int phase = target != null ? HOMING : FLYING;
         boolean noGravity = target != null;
         for (int age = 0; age < 300; age++) {
             Vec3 next = pos.add(v);
@@ -91,24 +98,31 @@ public final class Aim {
                     e -> e != p && !e.isSpectator() && e.isPickable() && e instanceof LivingEntity, 0.3f);
             if (ent != null) {
                 pts.add(ent.getLocation());
-                return new Path(pts, ent.getLocation(), ent.getEntity(), null);
+                ph.add(phase);
+                return new Path(pts, ph, ent.getLocation(), ent.getEntity(), null);
             }
             if (block.getType() != HitResult.Type.MISS) {
                 pts.add(block.getLocation());
-                return new Path(pts, block.getLocation(), null, block.getDirection());
+                ph.add(phase);
+                return new Path(pts, ph, block.getLocation(), null, block.getDirection());
             }
             Vec3 moved = next.subtract(pos);
             pos = next;
             pts.add(pos);
+            ph.add(phase);
             boolean water = p.level().getFluidState(net.minecraft.core.BlockPos.containing(pos)).is(net.minecraft.tags.FluidTags.WATER);
             v = v.scale(water ? 0.6 : 0.99);
             if (!noGravity) v = v.add(0, -0.05, 0);
             if (flight != null && !water) {
                 Vec3 aim = target != null && target.isAlive() ? target.getBoundingBox().getCenter() : null;
                 v = flight.step(v, moved, pos, aim);
+                if (aim != null) phase = HOMING;
+                else if (flight.dropped) phase = FALLING;
+                else if (shot.curve() != Shot.Curve.NONE && shot.strength() > 0 && flight.travelled >= shot.start()) phase = CURVING;
+                else phase = FLYING;
             } else if (water) flight = null;
             if (pos.y < p.level().getMinBuildHeight() - 16) break;
         }
-        return new Path(pts, null, null, null);
+        return new Path(pts, ph, null, null, null);
     }
 }
