@@ -1,7 +1,7 @@
 package com.example.trickshot.client;
 
 import com.example.trickshot.Net;
-import com.example.trickshot.Style;
+import com.example.trickshot.Shot;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
@@ -33,9 +33,9 @@ public final class Aim {
         return mc.getConnection() != null && Net.CHANNEL.isRemotePresent(mc.getConnection().getConnection());
     }
 
-    /** The style that will actually apply (curves need the server to have the mod). */
-    public static Style activeStyle() {
-        return serverHasMod() ? Settings.style : Style.STRAIGHT;
+    /** The settings that will actually apply (everything but a normal shot needs the server to have the mod). */
+    public static Shot activeShot() {
+        return serverHasMod() ? Settings.shot : Shot.DEFAULT;
     }
 
     /** How charged the held bow is, 0..1 (-1 = not drawing a bow). */
@@ -72,16 +72,18 @@ public final class Aim {
             if (speed < 3f) return null; // fireworks fly their own way
             v = p.getViewVector(partial).scale(speed);
         }
-        Style style = activeStyle();
-        if (style == Style.FLAT_SHOT) v = v.scale(Style.FLAT_SPEED);
-        return simulate(p, start, v, style, Settings.strength);
+        Shot shot = activeShot();
+        if (shot.power() != 100) v = v.scale(shot.power() / 100.0);
+        LivingEntity target = shot.homing() ? Shot.homingTarget(p, p.getEyePosition(partial), p.getViewVector(partial)) : null;
+        return simulate(p, start, v, shot, target);
     }
 
-    private static Path simulate(LocalPlayer p, Vec3 pos, Vec3 v, Style style, int strength) {
+    private static Path simulate(LocalPlayer p, Vec3 pos, Vec3 v, Shot shot, LivingEntity target) {
         List<Vec3> pts = new ArrayList<>();
         pts.add(pos);
-        Vec3 right = Style.rightOf(v);
-        for (int age = 0; age < 160; age++) {
+        Shot.Flight flight = shot.plain() ? null : new Shot.Flight(shot, v);
+        boolean noGravity = target != null;
+        for (int age = 0; age < 300; age++) {
             Vec3 next = pos.add(v);
             BlockHitResult block = p.level().clip(new ClipContext(pos, next, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
             Vec3 stop = block.getType() != HitResult.Type.MISS ? block.getLocation() : next;
@@ -95,11 +97,16 @@ public final class Aim {
                 pts.add(block.getLocation());
                 return new Path(pts, block.getLocation(), null, block.getDirection());
             }
+            Vec3 moved = next.subtract(pos);
             pos = next;
             pts.add(pos);
             boolean water = p.level().getFluidState(net.minecraft.core.BlockPos.containing(pos)).is(net.minecraft.tags.FluidTags.WATER);
-            v = v.scale(water ? 0.6 : 0.99).add(0, -0.05, 0);
-            if (!water) v = v.add(style.push(right, strength, age));
+            v = v.scale(water ? 0.6 : 0.99);
+            if (!noGravity) v = v.add(0, -0.05, 0);
+            if (flight != null && !water) {
+                Vec3 aim = target != null && target.isAlive() ? target.getBoundingBox().getCenter() : null;
+                v = flight.step(v, moved, pos, aim);
+            } else if (water) flight = null;
             if (pos.y < p.level().getMinBuildHeight() - 16) break;
         }
         return new Path(pts, null, null, null);

@@ -7,17 +7,24 @@ join and play normally: Trickshot adds no items, blocks or sounds, so nothing el
 
 ## What it does
 - **Trajectory preview**: while you draw a bow (or hold a loaded crossbow), a dotted line shows exactly
-  where the arrow will go. It turns red and boxes the mob or player it would hit, or marks the block it lands on.
-- **Shot styles** (V to switch, Alt + scroll to set strength 1-5): Straight, Left hook, Right hook,
-  Drop shot (floats, then dives), Flat shot (faster, flatter, a little less damage). Curves need the
-  server to have Trickshot; the preview always shows the real path.
+  where the arrow will go, curves and all. It boxes the mob or player it would hit (red, or gold when
+  homing), or marks the block it lands on.
+- **Trickshot menu** (V):
+  - Curve: none, left, right, up, down, spiral or zigzag
+  - Curve strength 0-10 (10 bends hard enough to loop back)
+  - Curve starts after 0-40 blocks
+  - Range: a normal arc, or dead straight with no drop for 10-150 blocks, then it falls
+  - Shot power 50-250% (damage goes with speed)
+  - Homing: the arrow chases what you aimed at (or the closest thing in front of you) at full speed
+  Alt + scroll with a bow in hand changes curve strength. Everything except a normal shot needs the
+  server to have Trickshot; other players see your arrows curve even without the mod.
 - **Power meter** under the crosshair, with a perfect-release window just after full draw:
   let go there for a chime and +30% damage.
 - **Score** (only you see it): hits, accuracy, streak, best streak and your longest hit, with a ding
   that gets higher the farther the shot.
 
 ## Keys and commands
-- V: next shot style
+- V: Trickshot menu
 - B: preview on/off
 - Alt + scroll with a bow in hand: curve strength
 - `/trickshot reset`, `/trickshot score`, `/trickshot preview` (client-side, anyone can use them)

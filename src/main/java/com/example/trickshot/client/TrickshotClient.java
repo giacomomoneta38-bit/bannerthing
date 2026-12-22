@@ -2,7 +2,7 @@ package com.example.trickshot.client;
 
 import com.example.trickshot.Net;
 import com.example.trickshot.ShotServer;
-import com.example.trickshot.Style;
+import com.example.trickshot.Shot;
 import com.example.trickshot.Trickshot;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -47,10 +47,10 @@ import org.lwjgl.glfw.GLFW;
 /**
  * Everything you see: the dotted line to where your arrow lands (and what it'll hit), the power meter
  * with its perfect-release window, your shot style, and your score.
- * Keys: V = next shot style, B = preview on/off, Alt + scroll (bow in hand) = curve strength.
+ * Keys: V = Trickshot menu, B = preview on/off, Alt + scroll (bow in hand) = curve strength.
  */
 public final class TrickshotClient {
-    static final KeyMapping CYCLE = new KeyMapping("key.trickshot.style", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, "key.categories.trickshot");
+    static final KeyMapping CYCLE = new KeyMapping("key.trickshot.menu", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, "key.categories.trickshot");
     static final KeyMapping PREVIEW = new KeyMapping("key.trickshot.preview", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, "key.categories.trickshot");
 
     private static long styleShownUntil;
@@ -79,13 +79,7 @@ public final class TrickshotClient {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null) return;
             while (CYCLE.consumeClick()) {
-                Settings.style = Settings.style.next();
-                Settings.save();
-                sendStyle();
-                styleShownUntil = System.currentTimeMillis() + 2500;
-                if (!Aim.serverHasMod() && Settings.style != Style.STRAIGHT)
-                    mc.player.displayClientMessage(Component.literal("This server doesn't have Trickshot, so shots fly straight here.").withStyle(ChatFormatting.GRAY), true);
-                else mc.player.displayClientMessage(Component.literal("Shot: " + label()).withStyle(ChatFormatting.GOLD), true);
+                if (mc.screen == null) mc.setScreen(new ShotScreen());
             }
             while (PREVIEW.consumeClick()) {
                 Settings.preview = !Settings.preview;
@@ -99,16 +93,17 @@ public final class TrickshotClient {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null || mc.screen != null || !Screen.hasAltDown() || !holdingLauncher(mc.player)) return;
             int d = event.getScrollDelta() > 0 ? 1 : -1;
-            Settings.strength = Mth.clamp(Settings.strength + d, Style.MIN_STRENGTH, Style.MAX_STRENGTH);
+            Shot o = Settings.shot;
+            Settings.shot = new Shot(o.curve(), o.strength() + d, o.start(), o.range(), o.power(), o.homing());
             Settings.save();
-            sendStyle();
+            sendShot();
             styleShownUntil = System.currentTimeMillis() + 2500;
             event.setCanceled(true);
         }
 
         @SubscribeEvent
         public static void login(ClientPlayerNetworkEvent.LoggingIn event) {
-            sendStyle();
+            sendShot();
         }
 
         /** A perfect release: a little chime the moment you let go. */
@@ -156,7 +151,8 @@ public final class TrickshotClient {
             PoseStack ps = event.getPoseStack();
             MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
             boolean onTarget = path.target() != null;
-            float cr = onTarget ? 1f : 1f, cg = onTarget ? 0.35f : 1f, cb = onTarget ? 0.3f : 1f;
+            boolean homing = Aim.activeShot().homing();
+            float cr = 1f, cg = onTarget ? (homing ? 0.8f : 0.35f) : 1f, cb = onTarget ? 0.3f : 1f;
 
             // dots along the path, getting fainter the farther out they are
             VertexConsumer vc = buffers.getBuffer(RenderType.lightning());
@@ -181,7 +177,7 @@ public final class TrickshotClient {
             ps.translate(-cam.x, -cam.y, -cam.z);
             if (onTarget) {
                 AABB bb = path.target().getBoundingBox().inflate(0.05);
-                LevelRenderer.renderLineBox(ps, lines, bb, 1f, 0.3f, 0.25f, 1f);
+                LevelRenderer.renderLineBox(ps, lines, bb, 1f, homing ? 0.8f : 0.3f, 0.25f, 1f);
             } else if (path.end() != null && path.face() != null) {
                 Vec3 e = path.end();
                 Direction f = path.face();
@@ -234,12 +230,12 @@ public final class TrickshotClient {
                 y += perfect ? 16 : 6;
             }
             // your shot style, for a moment after changing it, or while lining up a curve
-            boolean curved = Aim.activeStyle() != Style.STRAIGHT;
-            if (holding && (System.currentTimeMillis() < styleShownUntil || curved)) {
+            boolean special = !Aim.activeShot().plain();
+            if (holding && (System.currentTimeMillis() < styleShownUntil || special)) {
                 g.pose().pushPose();
                 g.pose().translate(cx, y, 0);
                 g.pose().scale(0.75f, 0.75f, 1);
-                g.drawCenteredString(mc.font, label(), 0, 0, curved ? 0xFFFFC060 : 0xFFCCCCCC);
+                g.drawCenteredString(mc.font, Settings.summary(), 0, 0, special ? 0xFFFFC060 : 0xFFCCCCCC);
                 g.pose().popPose();
             }
             // score: top right, while you've got a bow out or just after a shot lands
@@ -258,19 +254,12 @@ public final class TrickshotClient {
         }
     }
 
-    static String label() {
-        Style s = Settings.style;
-        if (s == Style.STRAIGHT) return s.label;
-        String bars = "\u25AE".repeat(Settings.strength) + "\u25AF".repeat(Style.MAX_STRENGTH - Settings.strength);
-        return s.label + " " + bars;
-    }
-
     static boolean holdingLauncher(Player p) {
         return p.getMainHandItem().getItem() instanceof BowItem || p.getMainHandItem().getItem() instanceof CrossbowItem
                 || p.getOffhandItem().getItem() instanceof BowItem || p.getOffhandItem().getItem() instanceof CrossbowItem;
     }
 
-    static void sendStyle() {
-        if (Aim.serverHasMod()) Net.CHANNEL.sendToServer(new Net.SetStyle((byte) Settings.style.ordinal(), (byte) Settings.strength));
+    static void sendShot() {
+        if (Aim.serverHasMod()) Net.CHANNEL.sendToServer(new Net.SetShot(Settings.shot));
     }
 }

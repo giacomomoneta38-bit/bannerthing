@@ -15,7 +15,7 @@ import java.util.function.Supplier;
 
 /** Optional on both ends: a server or client without Trickshot is fine (it just doesn't talk). */
 public final class Net {
-    private static final String VERSION = "1";
+    private static final String VERSION = "2";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Trickshot.MODID, "main"), () -> VERSION, v -> true, v -> true);
 
@@ -23,8 +23,8 @@ public final class Net {
 
     static void register() {
         int id = 0;
-        CHANNEL.messageBuilder(SetStyle.class, id++, NetworkDirection.PLAY_TO_SERVER)
-                .encoder(SetStyle::encode).decoder(SetStyle::decode).consumerMainThread(SetStyle::handle).add();
+        CHANNEL.messageBuilder(SetShot.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(SetShot::encode).decoder(SetShot::decode).consumerMainThread(SetShot::handle).add();
         CHANNEL.messageBuilder(Landed.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(Landed::encode).decoder(Landed::decode).consumerMainThread(Landed::handle).add();
     }
@@ -38,13 +38,13 @@ public final class Net {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), msg);
     }
 
-    /** Your shot style. */
-    public record SetStyle(byte style, byte strength) {
-        static void encode(SetStyle m, FriendlyByteBuf b) { b.writeByte(m.style); b.writeByte(m.strength); }
-        static SetStyle decode(FriendlyByteBuf b) { return new SetStyle(b.readByte(), b.readByte()); }
-        static void handle(SetStyle m, Supplier<NetworkEvent.Context> ctx) {
+    /** Your shot settings. */
+    public record SetShot(Shot shot) {
+        static void encode(SetShot m, FriendlyByteBuf b) { m.shot.write(b); }
+        static SetShot decode(FriendlyByteBuf b) { return new SetShot(Shot.read(b)); }
+        static void handle(SetShot m, Supplier<NetworkEvent.Context> ctx) {
             ServerPlayer p = ctx.get().getSender();
-            if (p != null) ShotServer.setStyle(p, Style.byId(m.style()), m.strength());
+            if (p != null) ShotServer.setShot(p, m.shot());
             ctx.get().setPacketHandled(true);
         }
     }
